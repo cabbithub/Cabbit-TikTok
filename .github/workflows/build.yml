@@ -1,0 +1,117 @@
+name: Build CabbitTok APK
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  PYTHONUNBUFFERED: "1"
+  MARGYT_ART: "1"
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Python 3
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Python dependencies
+        run: python3 -m pip install --disable-pip-version-check pillow cryptography
+
+      - name: Download base.apk
+        env:
+          BASE_APK_URL: ${{ secrets.BASE_APK_URL }}
+        run: |
+          set -euo pipefail
+          if [ -z "$BASE_APK_URL" ]; then
+            echo "BASE_APK_URL secret is not set" >&2
+            exit 1
+          fi
+          curl -fsSL --retry 3 --retry-delay 2 -o "$RUNNER_TEMP/base.apk" "$BASE_APK_URL"
+          cp "$RUNNER_TEMP/base.apk" base.apk
+
+      - name: Run unit tests
+        run: python3 -m unittest discover tests
+
+      - name: Locate Android build-tools
+        run: |
+          set -euo pipefail
+          SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          TOOLS_DIR="$(find "$SDK/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -n 1)"
+          test -x "$TOOLS_DIR/zipalign"
+          test -x "$TOOLS_DIR/apksigner"
+          echo "$TOOLS_DIR" >> "$GITHUB_PATH"
+
+      - name: Build CabbitTok
+        run: chmod +x build.sh && ./build.sh base.apk --accent E85D75
+
+      - name: Align and sign APK
+        env:
+          KEYSTORE_B64: ${{ secrets.KEYSTORE_B64 }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEYSTORE_PASS: ${{ secrets.KEYSTORE_PASS }}
+          KEY_PASS: ${{ secrets.KEY_PASS }}
+        run: |
+          set -euo pipefail
+          KEYSTORE="$RUNNER_TEMP/release.keystore"
+          ALIGNED="$RUNNER_TEMP/aligned.apk"
+          OUT="build/CabbitTok-v0.0.1-arm64-v8a.apk"
+          trap 'rm -f "$KEYSTORE" "$ALIGNED"' EXIT
+
+          if [ -z "$KEYSTORE_B64" ] || [ -z "$KEY_ALIAS" ] || [ -z "$KEYSTORE_PASS" ] || [ -z "$KEY_PASS" ]; then
+            echo "Signing secrets are not set" >&2
+            exit 1
+          fi
+
+          printf '%s' "$KEYSTORE_B64" | base64 -d > "$KEYSTORE"
+
+          APK="$(find build -maxdepth 1 -type f -name '*.apk' | sort | head -n 1)"
+          if [ -z "$APK" ]; then
+            echo "No built APK found in build/" >&2
+            exit 1
+          fi
+          echo "Built APK: $APK"
+
+          zipalign -p -f 4 "$APK" "$ALIGNED"
+          apksigner sign \
+            --ks "$KEYSTORE" \
+            --ks-key-alias "$KEY_ALIAS" \
+            --ks-pass env:KEYSTORE_PASS \
+            --key-pass env:KEY_PASS \
+            --out "$OUT" \
+            "$ALIGNED"
+
+          rm -f "$KEYSTORE"
+          echo "Signed APK: $OUT"
+
+      - name: Verify alignment and signature
+        run: |
+          set -euo pipefail
+          APK="build/CabbitTok-v0.0.1-arm64-v8a.apk"
+          zipalign -c -v 4 "$APK"
+          apksigner verify --verbose "$APK"
+
+      - name: Upload APK to Release v0.0.1
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          APK="build/CabbitTok-v0.0.1-arm64-v8a.apk"
+          if ! gh release view v0.0.1 >/dev/null 2>&1; then
+            gh release create v0.0.1 --title "CabbitTok v0.0.1" --generate-notes
+          fi
+          gh release upload v0.0.1 "$APK" --clobber
