@@ -5,6 +5,7 @@ import java.io.IOException;
 import java.util.Iterator;
 import java.util.LinkedHashSet;
 import java.util.List;
+import util.PkgBridge;
 
 public abstract class c {
 
@@ -34,21 +35,24 @@ public abstract class c {
                     }
                 }
                 fileInputStream.close();
-                for (String str : b.a(file)) {
+                for (Object o : PkgBridge.a(file)) {
+                    String str = (String) o;
                     for (String str2 : b) {
                         if (str.startsWith(str2)) {
                             throw new IOException(new StringBuilder().append("Dynamic dex contains stable/runtime class: ").append(str).toString());
                         }
                     }
                 }
-                for (String str3 : b.b(file)) {
+                for (Object o : PkgBridge.b(file)) {
+                    String str3 = (String) o;
                     for (String str4 : c) {
                         if (str3.startsWith(str4)) {
                             throw new IOException(new StringBuilder().append("Dynamic dex contains unrelocated reference: ").append(str3).toString());
                         }
                     }
                 }
-                for (String str5 : b.a(file)) {
+                for (Object o : PkgBridge.a(file)) {
+                    String str5 = (String) o;
                     if (!linkedHashSet.add(str5)) {
                         throw new IOException(new StringBuilder().append("Dynamic dex set contains duplicate class: ").append(str5).toString());
                     }

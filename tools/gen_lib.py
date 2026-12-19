@@ -15,6 +15,8 @@ Usage:
                            [--dex2jar /path/to/d2j-dex2jar.sh]
 """
 import argparse
+import concurrent.futures
+import os
 import pathlib
 import re
 import shutil
@@ -32,10 +34,16 @@ DEX_RE = re.compile(r"^classes(\d*)\.dex$")
 
 
 def dex2jar_single(dex2jar: str, inp: pathlib.Path, out: pathlib.Path) -> bool:
-    print(f"$ {dex2jar} -f {inp} -o {out}")
-    r = subprocess.run([dex2jar, "-f", str(inp), "-o", str(out)])
+    # -nc (--no-code) only emits class/member signatures and flags, which is all
+    # javac needs for a compile-time host jar and is an order of magnitude faster.
+    r = subprocess.run(
+        [dex2jar, "-f", "-nc", str(inp), "-o", str(out)],
+        stdout=subprocess.PIPE,
+        stderr=subprocess.STDOUT,
+        text=True)
     if r.returncode != 0 or not out.is_file():
         print(f"ERROR: dex2jar failed for {inp.name}")
+        print((r.stdout or "")[-4000:])
         return False
     return True
 
@@ -54,17 +62,27 @@ def dex2jar_apk(dex2jar: str, apk: pathlib.Path, raw: pathlib.Path) -> bool:
             with tempfile.TemporaryDirectory(prefix="dex2jar-") as tmp:
                 tmp_dir = pathlib.Path(tmp)
                 part_jars = []
+                jobs = []
                 for name in dex_names:
                     dex_path = tmp_dir / name
                     with z.open(name) as src, open(dex_path, "wb") as dst:
                         shutil.copyfileobj(src, dst)
                     part_jar = tmp_dir / f"{name}.jar"
-                    if not dex2jar_single(dex2jar, dex_path, part_jar):
-                        return False
                     part_jars.append(part_jar)
+                    jobs.append((dex_path, part_jar))
+
+                workers = max(1, min(4, os.cpu_count() or 1, len(jobs)))
+                print(f"converting {len(jobs)} dex files with {workers} workers (-nc)")
+                with concurrent.futures.ThreadPoolExecutor(max_workers=workers) as pool:
+                    results = list(pool.map(
+                        lambda job: dex2jar_single(dex2jar, job[0], job[1]),
+                        jobs))
+                if not all(results):
+                    return False
 
                 seen = set()
-                with zipfile.ZipFile(raw, "w", zipfile.ZIP_DEFLATED) as zout:
+                with zipfile.ZipFile(raw, "w", zipfile.ZIP_DEFLATED,
+                                     compresslevel=1) as zout:
                     for part_jar in part_jars:
                         with zipfile.ZipFile(part_jar) as zin:
                             for info in zin.infolist():

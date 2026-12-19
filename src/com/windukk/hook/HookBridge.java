@@ -210,7 +210,11 @@ public final class HookBridge {
             for (int i2 = 0; i2 < i; i2++) {
                 UNSAFE.putLong(declaredMethod, EXECUTABLE_ART_METHOD_OFFSET, ART_METHOD_BIAS + (((long) i2) * ART_METHOD_SIZE) + j);
                 if (str.equals(declaredMethod.getName()) && parametersMatch(declaredMethod.getParameterTypes(), objArr)) {
-                    return declaredMethod.invoke(obj, objArr);
+                    try {
+                        return declaredMethod.invoke(obj, objArr);
+                    } catch (ReflectiveOperationException e) {
+                        throw new IllegalStateException("Hidden API invocation failed", e);
+                    }
                 }
             }
             throw new NoSuchMethodException(cls.getName() + "." + str);
@@ -456,7 +460,7 @@ public final class HookBridge {
             }
             hookInfo.callbacks.add(hookMethod);
         }
-        return new HookMethod.Unhook(hookMethod, member);
+        return hookMethod.new Unhook(member);
     }
 
     private static native boolean initialize0(String str);
@@ -468,11 +472,19 @@ public final class HookBridge {
         if (member instanceof Method) {
             Method method = (Method) member;
             method.setAccessible(true);
-            return method.invoke(obj, objArr);
+            try {
+                return method.invoke(obj, objArr);
+            } catch (ReflectiveOperationException e) {
+                throw new IllegalStateException("Method invocation failed", e);
+            }
         }
         Constructor constructor = (Constructor) member;
         constructor.setAccessible(true);
-        return constructor.newInstance(objArr);
+        try {
+            return constructor.newInstance(objArr);
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException("Constructor invocation failed", e);
+        }
     }
 
     public static Object invokeOriginalMethod(Member member, Object obj, Object[] objArr) {
@@ -490,8 +502,8 @@ public final class HookBridge {
                 objArr = EMPTY_ARRAY;
             }
             return backupMethod.invoke(obj, objArr);
-        } catch (InstantiationException e) {
-            throw new IllegalArgumentException("Constructor invocation failed", e);
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalArgumentException("Method invocation failed", e);
         }
     }
 
@@ -558,6 +570,12 @@ public final class HookBridge {
         } catch (Throwable th) {
             Log.w("HookBridge", "Failed to pause native logging", th);
             return false;
+        }
+    }
+
+    public static void setCrashStartup(boolean z) {
+        if (nativeLoaded && !z) {
+            resumeNativeLoggingAfterSnapshot();
         }
     }
 

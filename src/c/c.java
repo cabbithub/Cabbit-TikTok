@@ -23,7 +23,7 @@ public final class c {
         }
     }
 
-    public final String b() {
+    public final String b() throws IOException {
         b('\"');
         StringBuilder sb = new StringBuilder();
         while (this.b < this.a.length()) {
@@ -85,7 +85,6 @@ public final class c {
                             throw null;
                         }
                         break;
-                        break;
                     default:
                         a("Invalid escape");
                         throw null;
@@ -96,7 +95,7 @@ public final class c {
         throw null;
     }
 
-    public final Serializable c() {
+    public final Serializable c() throws IOException {
         boolean z;
         a();
         if (this.b >= this.a.length()) {
@@ -235,11 +234,11 @@ public final class c {
         return true;
     }
 
-    public final void a(String str) {
+    public final void a(String str) throws IOException {
         throw new IOException(str + " at JSON offset " + this.b);
     }
 
-    public final void b(char c2) {
+    public final void b(char c2) throws IOException {
         if (a(c2)) {
             return;
         }

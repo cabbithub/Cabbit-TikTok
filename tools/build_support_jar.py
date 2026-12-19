@@ -26,7 +26,7 @@ sys.path.insert(0, str(TOOLS))
 import env  # noqa: E402
 
 ROOTS = [
-    "src/a", "src/b", "src/c", "src/org", "src/util",
+    "src/a", "src/b", "src/c", "src/org", "src/dalvik", "src/util",
     "src/com/windukk/stable", "src/com/windukk/hook", "src/com/vapro",
     "src/com/ss/android/ugc/aweme/utils",
 ]
@@ -139,9 +139,16 @@ def main() -> int:
               f"({len(excluded)} total)")
         if len(sources) == before:
             print("ERROR: no progress excluding files")
+            print(err[:8000])
             return 1
     else:
         print("ERROR: still failing after 40 exclusion passes")
+        return 1
+
+    if excluded and not use_vendored:
+        print(f"ERROR: {len(excluded)} support source files failed to compile "
+              "and no vendored fallback jar is available")
+        print("\n".join(sorted(excluded)))
         return 1
 
     out_jar = args.out

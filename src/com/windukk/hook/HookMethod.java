@@ -23,7 +23,13 @@ public abstract class HookMethod extends HookCallback {
             if (th == null) {
                 return this.result;
             }
-            throw th;
+            HookMethodParam.<RuntimeException>throwUnchecked(th);
+            return null;
+        }
+
+        @SuppressWarnings("unchecked")
+        private static <T extends Throwable> void throwUnchecked(Throwable th) throws T {
+            throw (T) th;
         }
 
         public Throwable getThrowable() {

@@ -23,14 +23,11 @@ import java.util.HashMap;
 import java.util.List;
 
 /* compiled from: r8-map-id-69448eb6f2504119d311518b317409d872b3ae8e2f56c21957484f4f1da54b46 */
-/* loaded from: D:\Miha\Projects\reverse\tiktokyou\build\extract\TikTok_You-5.2_47.9.3\apk\classes58.dex */
 public final class NativeCrashGuard {
     public static final String REPORT_FILE = "report.txt";
 
-    /* renamed from: a */
     public static volatile boolean f28a;
 
-    /* renamed from: b */
     public static File f29b;
 
     static {
@@ -41,8 +38,7 @@ public final class NativeCrashGuard {
     }
 
     public static void attachTombstone(Context context, File file) {
-        int parseInt;
-        Object a2;
+        Object exitInfo;
         if (Build.VERSION.SDK_INT < 30) {
             return;
         }
@@ -50,26 +46,26 @@ public final class NativeCrashGuard {
         if (file2.isFile()) {
             return;
         }
+        int pid = -1;
         String str = (String) c(new File(file, "report.txt")).get("pid");
         if (str != null) {
             try {
-                parseInt = Integer.parseInt(str.trim());
-            } catch (NumberFormatException e) {
+                pid = Integer.parseInt(str.trim());
+            } catch (NumberFormatException ignored) {
             }
-            String str2 = (String) c(new File(file, "meta.txt")).get("process");
-            if (parseInt > 0 || str2 == null || (a2 = a(context, str2, parseInt, 0L)) == null) {
-                return;
-            }
-            a((ApplicationExitInfo) a2, file2);
+        }
+        String process = (String) c(new File(file, "meta.txt")).get("process");
+        if (process == null) {
             return;
         }
-        parseInt = -1;
-        String str22 = (String) c(new File(file, "meta.txt")).get("process");
-        if (parseInt > 0) {
+        exitInfo = a(context, process, pid, 0L);
+        if (exitInfo == null) {
+            return;
         }
+        a((ApplicationExitInfo) exitInfo, file2);
     }
 
-    public static  void b() {
+    public static void b() {
         HookBridge.setCrashStartup(false);
         File file = f29b;
         if (file == null || !file.exists() || file.delete()) {
@@ -94,12 +90,10 @@ public final class NativeCrashGuard {
         File[] listFiles = reportsDir(context).listFiles(new NativeCrashGuard$$ExternalSyntheticLambda1());
         ArrayList arrayList = new ArrayList();
         if (listFiles != null) {
-            Arrays.sort(listFiles, new Comparator() {
+            Arrays.sort(listFiles, new Comparator<File>() {
                 @Override
-                public final int compare(Object obj, Object obj2) {
-                    int compareTo;
-                    compareTo = ((File) obj2).getName().compareTo(((File) obj).getName());
-                    return compareTo;
+                public int compare(File file, File file2) {
+                    return file2.getName().compareTo(file.getName());
                 }
             });
             for (File file : listFiles) {
@@ -124,6 +118,10 @@ public final class NativeCrashGuard {
         }, 15000L);
     }
 
+    public static boolean $r8$lambda$phMJnUSDNE1oaCR8Amcd4RFLhw0(File file) {
+        return file != null && file.isDirectory() && file.getName().startsWith("session_");
+    }
+
     public static HashMap c(File file) {
         HashMap hashMap = new HashMap();
         if (!file.isFile()) {
@@ -131,18 +129,14 @@ public final class NativeCrashGuard {
         }
         int min = (int) Math.min(file.length(), 8192L);
         byte[] bArr = new byte[min];
-        try {
-            FileInputStream fileInputStream = new FileInputStream(file);
+        try (FileInputStream fileInputStream = new FileInputStream(file)) {
             int i = 0;
             while (i < min) {
-                try {
-                    int read = fileInputStream.read(bArr, i, min - i);
-                    if (read == -1) {
-                        break;
-                    }
-                    i += read;
-                } finally {
+                int read = fileInputStream.read(bArr, i, min - i);
+                if (read == -1) {
+                    break;
                 }
+                i += read;
             }
             String[] split = new String(bArr, 0, i, StandardCharsets.UTF_8).split("\n");
             for (String str : split) {
@@ -154,7 +148,6 @@ public final class NativeCrashGuard {
                     hashMap.put(str.substring(0, indexOf), str.substring(indexOf + 1));
                 }
             }
-            fileInputStream.close();
             return hashMap;
         } catch (IOException e) {
             Log.w("TTModCrashGuard", "Cannot read " + file, e);
@@ -162,8 +155,7 @@ public final class NativeCrashGuard {
         }
     }
 
-    public static boolean a(android.content.Context r16, java.io.File r17, java.lang.String r18, java.lang.String r19, java.io.File r20, java.util.HashMap r21, java.util.HashMap r22, java.lang.Object r23) {
-
+    public static boolean a(Context context, File file, String str, String str2, File file2, HashMap hashMap, HashMap hashMap2, Object obj) {
         throw new UnsupportedOperationException("Method not decompiled: com.windukk.stable.NativeCrashGuard.a(android.content.Context, java.io.File, java.lang.String, java.lang.String, java.io.File, java.util.HashMap, java.util.HashMap, java.lang.Object):boolean");
     }
 
@@ -173,12 +165,10 @@ public final class NativeCrashGuard {
             if (listFiles.length <= 10) {
                 return;
             }
-            Arrays.sort(listFiles, new Comparator() {
+            Arrays.sort(listFiles, new Comparator<File>() {
                 @Override
-                public final int compare(Object obj, Object obj2) {
-                    int compareTo;
-                    compareTo = ((File) obj2).getName().compareTo(((File) obj).getName());
-                    return compareTo;
+                public int compare(File file, File file2) {
+                    return file2.getName().compareTo(file.getName());
                 }
             });
             for (int i = 10; i < listFiles.length; i++) {
@@ -187,7 +177,7 @@ public final class NativeCrashGuard {
         }
     }
 
-    public static  boolean a(String str, File file, String str2) {
+    public static boolean a(String str, File file, String str2) {
         return str2.startsWith("session_") && str2.endsWith(str);
     }
 
@@ -200,6 +190,7 @@ public final class NativeCrashGuard {
             activityManager = (ActivityManager) context.getSystemService(ActivityManager.class);
         } catch (Throwable th) {
             Log.w("TTModCrashGuard", "Cannot read process exit reasons", th);
+            return null;
         }
         if (activityManager == null) {
             return null;
@@ -219,80 +210,29 @@ public final class NativeCrashGuard {
     }
 
     public static void a(ApplicationExitInfo applicationExitInfo, File file) {
-        long j;
-        InputStream traceInputStream;
         try {
-            traceInputStream = applicationExitInfo.getTraceInputStream();
-        } catch (Throwable th) {
-            th = th;
-            j = 0;
-        }
-        try {
-            try {
-            } catch (Throwable th2) {
-                th = th2;
-                Log.w("TTModCrashGuard", "Cannot save tombstone", th);
-                if (j == 0) {
-                    return;
-                } else {
-                    return;
-                }
-            }
+            InputStream traceInputStream = applicationExitInfo.getTraceInputStream();
             if (traceInputStream == null) {
                 Log.w("TTModCrashGuard", "Tombstone is not available yet for pid " + applicationExitInfo.getPid());
-                if (traceInputStream != null) {
-                    traceInputStream.close();
-                    return;
-                }
                 return;
             }
-            FileOutputStream fileOutputStream = new FileOutputStream(file);
-            try {
-                try {
-                    byte[] bArr = new byte[65536];
-                    j = 0;
-                    while (j < 16777216) {
-                        try {
-                            int read = traceInputStream.read(bArr);
-                            if (read == -1) {
-                                break;
-                            }
-                            fileOutputStream.write(bArr, 0, read);
-                            j += read;
-                        } catch (Throwable th3) {
-                            th = th3;
-                            try {
-                                fileOutputStream.close();
-                            } catch (Throwable th4) {
-                                th.addSuppressed(th4);
-                            }
-                            throw th;
-                        }
+            long total = 0;
+            try (InputStream in = traceInputStream; FileOutputStream out = new FileOutputStream(file)) {
+                byte[] bArr = new byte[65536];
+                while (total < 16777216) {
+                    int read = in.read(bArr);
+                    if (read == -1) {
+                        break;
                     }
-                    fileOutputStream.close();
-                    traceInputStream.close();
-                    if (j == 0 || !file.exists() || file.delete()) {
-                        return;
-                    }
-                    Log.w("TTModCrashGuard", "Cannot delete " + file);
-                } catch (Throwable th5) {
-                    th = th5;
-                    if (traceInputStream != null) {
-                        try {
-                            traceInputStream.close();
-                        } catch (Throwable th6) {
-                            th.addSuppressed(th6);
-                        }
-                    }
-                    throw th;
+                    out.write(bArr, 0, read);
+                    total += read;
                 }
-            } catch (Throwable th7) {
-                th = th7;
-                j = 0;
             }
-        } catch (Throwable th8) {
-            th = th8;
-            j = 0;
+            if (total == 0 && file.exists() && !file.delete()) {
+                Log.w("TTModCrashGuard", "Cannot delete " + file);
+            }
+        } catch (Throwable th) {
+            Log.w("TTModCrashGuard", "Cannot save tombstone", th);
         }
     }
 
@@ -310,78 +250,48 @@ public final class NativeCrashGuard {
     }
 
     public static String a(Application application) {
-        FileInputStream fileInputStream;
-        byte[] bArr;
-        int i;
-        String processName;
-        if (Build.VERSION.SDK_INT >= 28 && (processName = Application.getProcessName()) != null && !processName.isEmpty()) {
-            return processName;
-        }
-        try {
-            fileInputStream = new FileInputStream("/proc/self/cmdline");
-            try {
-                bArr = new byte[256];
-                int read = fileInputStream.read(bArr);
-                i = 0;
-                while (i < Math.max(read, 0) && bArr[i] != 0) {
-                    i++;
-                }
-            } finally {
+        if (Build.VERSION.SDK_INT >= 28) {
+            String processName = Application.getProcessName();
+            if (processName != null && !processName.isEmpty()) {
+                return processName;
             }
-        } catch (IOException e) {
         }
-        if (i > 0) {
-            String str = new String(bArr, 0, i, StandardCharsets.UTF_8);
-            fileInputStream.close();
-            return str;
+        try (FileInputStream fileInputStream = new FileInputStream("/proc/self/cmdline")) {
+            byte[] bArr = new byte[256];
+            int read = fileInputStream.read(bArr);
+            int i = 0;
+            while (i < Math.max(read, 0) && bArr[i] != 0) {
+                i++;
+            }
+            if (i > 0) {
+                return new String(bArr, 0, i, StandardCharsets.UTF_8);
+            }
+        } catch (IOException ignored) {
         }
-        fileInputStream.close();
         return application.getPackageName();
     }
 
-    public static void a(File file, File file2, long j) {
-        RandomAccessFile randomAccessFile = new RandomAccessFile(file, "r");
-        try {
-            FileOutputStream fileOutputStream = new FileOutputStream(file2);
-            try {
-                long length = randomAccessFile.length();
-                if (length > j) {
-                    randomAccessFile.seek(length - j);
-                }
-                byte[] bArr = new byte[65536];
-                while (true) {
-                    int read = randomAccessFile.read(bArr);
-                    if (read == -1) {
-                        fileOutputStream.close();
-                        randomAccessFile.close();
-                        return;
-                    }
-                    fileOutputStream.write(bArr, 0, read);
-                }
-            } finally {
+    public static void a(File file, File file2, long j) throws IOException {
+        try (RandomAccessFile randomAccessFile = new RandomAccessFile(file, "r");
+             FileOutputStream fileOutputStream = new FileOutputStream(file2)) {
+            long length = randomAccessFile.length();
+            if (length > j) {
+                randomAccessFile.seek(length - j);
             }
-        } catch (Throwable th) {
-            try {
-                randomAccessFile.close();
-            } catch (Throwable th2) {
-                th.addSuppressed(th2);
+            byte[] bArr = new byte[65536];
+            while (true) {
+                int read = randomAccessFile.read(bArr);
+                if (read == -1) {
+                    return;
+                }
+                fileOutputStream.write(bArr, 0, read);
             }
-            throw th;
         }
     }
 
-    public static void a(File file, String str) {
-        FileOutputStream fileOutputStream = new FileOutputStream(file, false);
-        try {
+    public static void a(File file, String str) throws IOException {
+        try (FileOutputStream fileOutputStream = new FileOutputStream(file, false)) {
             fileOutputStream.write(str.getBytes(StandardCharsets.UTF_8));
-            fileOutputStream.close();
-        } catch (Throwable th) {
-            try {
-                fileOutputStream.close();
-            } catch (Throwable th2) {
-                th.addSuppressed(th2);
-            }
-            throw th;
         }
     }
 }

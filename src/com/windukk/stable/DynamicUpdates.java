@@ -18,12 +18,12 @@ import java.io.InputStream;
 public final class DynamicUpdates {
     public static final long MAX_PACKAGE_BYTES = 201326592;
 
-    public static void a(final Context context, g gVar, File file) {
+    public static void a(final Context context, g gVar, File file) throws IOException {
         File fileC = gVar.c();
         try {
             final e eVarA = f.a(file, fileC, "release", a(context));
             gVar.a(fileC, eVarA.a.b, new d() {
-                public final void run() {
+                public final void run() throws IOException {
                     h.a(context, eVarA.a.f);
                 }
             });
@@ -34,11 +34,19 @@ public final class DynamicUpdates {
     }
 
     public static DynamicStatus getStatus(Context context) {
-        return new g(context).o();
+        try {
+            return new g(context).o();
+        } catch (Throwable th) {
+            return new DynamicStatus(null, null, null, null, false, 0L, 0L, 0L, 0L);
+        }
     }
 
     public static long highestAcceptedVersion(Context context) {
-        return new g(context).g();
+        try {
+            return new g(context).g();
+        } catch (Throwable th) {
+            return 0L;
+        }
     }
 
     public static void importFile(Context context, Uri uri) throws IOException {
@@ -98,12 +106,16 @@ public final class DynamicUpdates {
     }
 
     public static long otaVersionFloor(Context context) {
-        long jG;
+        long jG = 0L;
         g gVar = new g(context);
         synchronized (gVar) {
-            jG = gVar.g();
-            if (jG > 0 && gVar.a(jG)) {
-                jG--;
+            try {
+                jG = gVar.g();
+                if (jG > 0 && gVar.a(jG)) {
+                    jG--;
+                }
+            } catch (Throwable th) {
+                jG = 0L;
             }
         }
         return jG;
@@ -134,22 +146,30 @@ public final class DynamicUpdates {
     public static void scheduleBundled(Context context) {
         g gVar = new g(context);
         synchronized (gVar) {
-            gVar.f();
-            g.c(gVar.k());
-            g.b(new File(gVar.b, "force_bundled"), "1");
+            try {
+                gVar.f();
+                g.c(gVar.k());
+                g.b(new File(gVar.b, "force_bundled"), "1");
+            } catch (IOException e) {
+                throw new IllegalStateException(e);
+            }
         }
     }
 
     public static void scheduleRollback(Context context) {
         g gVar = new g(context);
         synchronized (gVar) {
-            if (!gVar.j(gVar.l())) {
-                throw new IOException("No previous compatible healthy dynamic dex");
+            try {
+                if (!gVar.j(gVar.l())) {
+                    throw new IOException("No previous compatible healthy dynamic dex");
+                }
+                File fileC = gVar.c();
+                g.a(gVar.l(), fileC);
+                new File(fileC, "healthy").delete();
+                gVar.a(fileC);
+            } catch (IOException e) {
+                throw new IllegalStateException(e);
             }
-            File fileC = gVar.c();
-            g.a(gVar.l(), fileC);
-            new File(fileC, "healthy").delete();
-            gVar.a(fileC);
         }
     }
 
@@ -158,15 +178,19 @@ public final class DynamicUpdates {
     }
 
     public static long workingDynamicVersion(Context context) {
-        long jI;
+        long jI = 0L;
         g gVar = new g(context);
         synchronized (gVar) {
-            gVar.f();
-            File fileA = gVar.a();
-            if (g.e(fileA).isEmpty() || !gVar.b(fileA)) {
-                jI = gVar.j(gVar.l()) ? g.i(gVar.l()) : gVar.e();
-            } else {
-                jI = g.i(gVar.a());
+            try {
+                gVar.f();
+                File fileA = gVar.a();
+                if (g.e(fileA).isEmpty() || !gVar.b(fileA)) {
+                    jI = gVar.j(gVar.l()) ? g.i(gVar.l()) : gVar.e();
+                } else {
+                    jI = g.i(gVar.a());
+                }
+            } catch (Throwable th) {
+                jI = 0L;
             }
         }
         return jI;

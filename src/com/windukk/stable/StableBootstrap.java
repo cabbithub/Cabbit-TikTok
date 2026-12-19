@@ -29,7 +29,7 @@ public final class StableBootstrap {
         }, 10000L);
     }
 
-    public static  void b(g gVar, e eVar) {
+    public static void b(g gVar, e eVar) {
         try {
             gVar.a(eVar);
             Log.i("TTModBootstrap", "Dynamic module health confirmed (" + eVar.e + ")");
@@ -41,48 +41,39 @@ public final class StableBootstrap {
     public static synchronized void start(Application application, Context context) {
         if (!a) {
             a = true;
-            j.a = context.getApplicationContext() != null ? context.getApplicationContext() : context;
+            j.f4a = context.getApplicationContext() != null ? context.getApplicationContext() : context;
             g gVar = new g(context);
-            File file = null;
+            e module = null;
             try {
-                File fileM = gVar.m();
-                try {
-                    HookBridge.disableHiddenApiRestrictions();
-                    ClassLoader classLoader = application.getClassLoader();
-                    i.a(context, classLoader, ((e) fileM).b);
-                    File file2 = ((e) fileM).c == null ? null : new File(((e) fileM).c, "resources");
-                    if (file2 != null && file2.isDirectory()) {
-                        file = file2;
-                    }
-                    ResourceOverlay.a = file;
-                    a(application, context, classLoader);
-                    if (((e) fileM).d) {
-                        a(gVar, fileM);
-                    } else {
-                        gVar.a(fileM);
-                    }
-                    Log.i("TTModBootstrap", "Dynamic module started from " + ((e) fileM).a + " (" + ((e) fileM).e + ")");
-                } catch (Throwable th) {
-                    th = th;
-                    file = fileM;
-                    if (th instanceof InvocationTargetException) {
-                        InvocationTargetException invocationTargetException = (InvocationTargetException) th;
-                        if (invocationTargetException.getCause() != null) {
-                            th = invocationTargetException.getCause();
-                        }
-                    }
-                    Log.e("TTModBootstrap", "Dynamic module startup failed", th);
-                    if (file != null) {
-                        gVar.a(file, th);
+                module = gVar.m();
+                HookBridge.disableHiddenApiRestrictions();
+                ClassLoader classLoader = application.getClassLoader();
+                i.a(context, classLoader, module.b);
+                File resourceDir = module.c == null ? null : new File(module.c, "resources");
+                ResourceOverlay.a = resourceDir != null && resourceDir.isDirectory() ? resourceDir : null;
+                a(application, context, classLoader);
+                if (module.d) {
+                    a(gVar, module);
+                } else {
+                    gVar.a(module);
+                }
+                Log.i("TTModBootstrap", "Dynamic module started from " + module.f1a + " (" + module.e + ")");
+            } catch (Throwable th) {
+                if (th instanceof InvocationTargetException) {
+                    InvocationTargetException invocationTargetException = (InvocationTargetException) th;
+                    if (invocationTargetException.getCause() != null) {
+                        th = invocationTargetException.getCause();
                     }
                 }
-            } catch (Throwable th2) {
-                th = th2;
+                Log.e("TTModBootstrap", "Dynamic module startup failed", th);
+                if (module != null) {
+                    gVar.a(module, th);
+                }
             }
         }
     }
 
-    public static void a(Application application, Context context, ClassLoader classLoader) throws IllegalAccessException, InvocationTargetException {
+    public static void a(Application application, Context context, ClassLoader classLoader) throws ReflectiveOperationException {
         Class.forName("com.windukk.mod.Main", true, classLoader).getMethod("start", Application.class, Context.class).invoke(null, application, context);
     }
 }

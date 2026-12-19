@@ -60,63 +60,56 @@ public final class b {
         ArrayList arrayList = new ArrayList();
         Object obj = map.get("dexFiles");
         if (obj != null) {
-            if (obj instanceof List) {
-                List list2 = (List) obj;
-                if (!list2.isEmpty()) {
-                    Iterator it = list2.iterator();
-                    int i = 1;
-                    int i2 = 1;
-                    while (it.hasNext()) {
-                        Object next = it.next();
-                        if (!(next instanceof Map)) {
-                            throw new IOException("dexFiles entries must be objects");
-                        }
-                        Map map2 = (Map) next;
-                        String strDecrypt = i2 == i ? "classes.dex" : "classes" + i2 + ".dex";
-                        String strB2 = b(map2, "name");
-                        if (!strB2.equals(strDecrypt)) {
-                            throw new IOException((new StringBuilder()).append("dexFiles must be sequential; expected ").append(strDecrypt).toString());
-                        }
-                        if (!strB2.equals(b(map2, "payload"))) {
-                            throw new IOException((new StringBuilder()).append("Full payload name must match ").append(strB2).toString());
-                        }
-                        Iterator it2 = it;
-                        String str3 = strB;
-                        String strA = a(b(map2, "targetSha256"), strB2 + ".targetSha256");
-                        long jA3 = a(map2, "targetSize");
-                        long j2 = jA;
-                        String str4 = strB2 + ".targetSize";
-                        if (jA3 <= 0) {
-                            throw new IOException((new StringBuilder()).append("Invalid ").append(str4).toString());
-                        }
-                        arrayList.add(new a(strB2, strA, jA3));
-                        i2++;
-                        it = it2;
-                        strB = str3;
-                        jA = j2;
-                        i = 1;
-                    }
-                    str = strB;
-                    j = jA;
-                }
+            if (!(obj instanceof List)) {
+                throw new IOException("dexFiles must be an array");
             }
-            throw new IOException("dexFiles must be a non-empty array");
+            List list2 = (List) obj;
+            if (list2.isEmpty()) {
+                throw new IOException("dexFiles must be a non-empty array");
+            }
+            Iterator it = list2.iterator();
+            int i2 = 1;
+            while (it.hasNext()) {
+                Object next = it.next();
+                if (!(next instanceof Map)) {
+                    throw new IOException("dexFiles entries must be objects");
+                }
+                Map map2 = (Map) next;
+                String expected = i2 == 1 ? "classes.dex" : "classes" + i2 + ".dex";
+                String strB2 = b(map2, "name");
+                if (!strB2.equals(expected)) {
+                    throw new IOException((new StringBuilder()).append("dexFiles must be sequential; expected ").append(expected).toString());
+                }
+                if (!strB2.equals(b(map2, "payload"))) {
+                    throw new IOException((new StringBuilder()).append("Full payload name must match ").append(strB2).toString());
+                }
+                String strA = a(b(map2, "targetSha256"), strB2 + ".targetSha256");
+                long jA3 = a(map2, "targetSize");
+                if (jA3 <= 0) {
+                    throw new IOException("Invalid " + strB2 + ".targetSize");
+                }
+                arrayList.add(new a(strB2, strA, jA3));
+                i2++;
+            }
+            str = strB;
+            j = jA;
+        } else {
+            String strA2 = a(b(map, "targetDexSha256"), "targetDexSha256");
+            long jA4 = a(map, "targetSize");
+            if (jA4 <= 0) {
+                throw new IOException("Invalid targetSize");
+            }
+            arrayList.add(new a("classes.dex", strA2, jA4));
+            str = strB;
+            j = jA;
         }
-        String strA2 = a(b(map, "targetDexSha256"), "targetDexSha256");
-        long jA4 = a(map, "targetSize");
-        String strDecrypt2 = "targetSize";
-        if (jA4 <= 0) {
-            throw new IOException((new StringBuilder()).append("Invalid ").append(strDecrypt2).toString());
-        }
-        arrayList.add(new a("classes.dex", strA2, jA4));
-        str = strB;
-        j = jA;
         Object obj2 = map.get("hashes");
         if (!(obj2 instanceof Map)) {
             throw new IOException("hashes must be an object");
         }
         LinkedHashMap linkedHashMap = new LinkedHashMap();
-        for (Map.Entry entry : ((Map) obj2).entrySet()) {
+        for (Object entryObj : ((Map) obj2).entrySet()) {
+            Map.Entry entry = (Map.Entry) entryObj;
             if (!(entry.getKey() instanceof String) || !(entry.getValue() instanceof String)) {
                 throw new IOException("hashes must map names to SHA-256 strings");
             }
@@ -132,13 +125,14 @@ public final class b {
             }
             ArrayList arrayList2 = new ArrayList();
             for (Object obj4 : (List) obj3) {
-                if (obj4 instanceof String) {
-                    String str5 = (String) obj4;
-                    if (!str5.trim().isEmpty()) {
-                        arrayList2.add(str5);
-                    }
+                if (!(obj4 instanceof String)) {
+                    throw new IOException("commands must contain non-empty strings");
                 }
-                throw new IOException("commands must contain non-empty strings");
+                String str5 = (String) obj4;
+                if (str5.trim().isEmpty()) {
+                    throw new IOException("commands must contain non-empty strings");
+                }
+                arrayList2.add(str5);
             }
             list = arrayList2;
         }
