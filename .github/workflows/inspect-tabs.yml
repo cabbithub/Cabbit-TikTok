@@ -21,22 +21,21 @@ jobs:
 
       - name: Download reference APK
         env:
-          REF_MOD_URL: ${{ secrets.REF_MOD_URL }}
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          test -n "$REF_MOD_URL"
           gh release download v0.0.1 --repo "$GITHUB_REPOSITORY" \
             --pattern 'TikTok_You*.apk' --dir . --clobber
           mv TikTok_You-*.apk ref.apk
 
-      - name: Locate profile tab smali
+      - name: Show MoreAvatarListFragment smali
         run: |
           set -euo pipefail
-          java -jar tools/bin/apktool.jar d -r -f ref.apk -o "$RUNNER_TEMP/ref"
-          echo "===== tv_recent 0x7f0a96bb ====="
-          grep -rn -m 40 '0x7f0a96bb' "$RUNNER_TEMP/ref/smali"* || true
-          echo "===== tv_popular 0x7f0a963d ====="
-          grep -rn -m 40 '0x7f0a963d' "$RUNNER_TEMP/ref/smali"* || true
-          echo "===== avatar bubble strings ====="
-          grep -rn -m 40 -e 'Кофе' -e 'Пошушука' "$RUNNER_TEMP/ref/smali"* || true
+          WORK="$RUNNER_TEMP/tabs"
+          mkdir -p "$WORK"
+          unzip -p ref.apk classes34.dex > "$WORK/classes.dex"
+          (cd "$WORK" && zip -q classes.zip classes.dex)
+          java -jar tools/bin/apktool.jar d -r -f "$WORK/classes.zip" -o "$WORK/out"
+          SMALI=$(find "$WORK/out" -name MoreAvatarListFragment.smali | head -n 1)
+          echo "SMALI=$SMALI"
+          nl -ba "$SMALI" | sed -n '120,300p'
