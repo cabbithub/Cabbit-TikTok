@@ -92,13 +92,13 @@ public final class dg {
                 a4.addView(a2.a("ic_startup_faq", k7.a("startup_faq", "Ознакомьтесь с нашим FAQ"), null, a2.i(), new Runnable() {
                     @Override
                     public final void run() {
-                        dg.a(dgVar, activity);
+                        dg.a(dg.this, activity);
                     }
                 }));
                 a4.addView(a2.a("ic_startup_legal", k7.a("privacy_information", "Правовая информация"), null, a2.i(), new Runnable() {
                     @Override
                     public final void run() {
-                        dg.b(dgVar, activity);
+                        dg.b(dg.this, activity);
                     }
                 }));
                 a3.addView(a4);
@@ -122,13 +122,13 @@ public final class dg {
                 TextView a8 = a2.a("", new Runnable() {
                     @Override
                     public final void run() {
-                        dg.a(intRef, this, booleanRef, booleanRef2, a2);
+                        dg.a(intRef, dg.this, booleanRef, booleanRef2, a2);
                     }
                 });
                 a2.c(k7.a("startup_close", "Закрыть приложение"), new Runnable() {
                     @Override
                     public final void run() {
-                        dg.c(dgVar, activity);
+                        dg.c(dg.this, activity);
                     }
                 });
                 a(intRef, a8);
@@ -143,12 +143,15 @@ public final class dg {
                 a2.x = new Runnable() {
                     @Override
                     public final void run() {
-                        dg.a(cg.this);
+                        dg.a(cgVar);
                     }
                 };
             } catch (Throwable th) {
                 Result.Companion companion2 = Result.Companion;
                 obj = ResultCompat.constructor(ResultKt.createFailure(th));
+                c.set(false);
+                g7.a(6, g7.a("Show failed", new Object[0]), th);
+                return;
             }
             if (a2.g()) {
                 b.postDelayed(cgVar, 1000L);

@@ -148,7 +148,7 @@ public final class dd {
     }
 
     public static void a(final boolean z, final bd bdVar) {
-        final cd cdVar;
+        cd cdVar = cd.d;
         f = null;
         try {
             cdVar = (cd) t.a(new Callable() {
@@ -162,7 +162,8 @@ public final class dd {
             g7.a(6, g7.a("OTA check failed", new Object[0]), th);
             cdVar = cd.d;
         }
-        if (cdVar != cd.d) {
+        final cd result = cdVar;
+        if (result != cd.d) {
             try {
                 Result.Companion companion = Result.Companion;
                 Main.getApplicationContext().getSharedPreferences("tty_ota_catalog", 0).edit().putLong("checked_at", System.currentTimeMillis()).apply();
@@ -172,14 +173,14 @@ public final class dd {
                 ResultCompat.constructor(ResultKt.createFailure(th2));
             }
         }
-        String lowerCase = cdVar.name().toLowerCase(Locale.ROOT);
+        String lowerCase = result.name().toLowerCase(Locale.ROOT);
         ao aoVar = ao.a;
         ao.a.a(ao.d, dm.a("phLtZ9KhPDltQkII28dMSBI1tRJ5ls9O0+MxHrAMf7c=", "U5h4sczKvnvOl21y", "aes", new StringBuilder(), lowerCase), 32);
         if (bdVar != null) {
             c.post(new Runnable() {
                 @Override
                 public final void run() {
-                    dd.a(bdVar, cdVar);
+                    dd.a(bdVar, result);
                 }
             });
         }
@@ -236,7 +237,7 @@ public final class dd {
         }
         String str3 = str2;
         int size2 = a2.size();
-        final ad adVar2 = null;
+        ad adVar2 = null;
         int i2 = 0;
         while (i2 < size2) {
             int i3 = i2 + 1;
@@ -247,12 +248,13 @@ public final class dd {
                 str = str3;
             } else {
                 String str4 = adVar3.c;
+                uri = null;
                 try {
                     uri = new URI(str4);
                 } catch (Throwable th) {
                     str = str3;
                 }
-                if (!StringsKt.equals("https", uri.getScheme(), true) || (host = uri.getHost()) == null) {
+                if (uri == null || !StringsKt.equals("https", uri.getScheme(), true) || (host = uri.getHost()) == null) {
                     str = str3;
                 } else if (StringsKt.isBlank(host)) {
                     str = str3;
@@ -286,11 +288,12 @@ public final class dd {
                 break;
             }
         }
+        final ad selected = adVar2;
         if (adVar2 != null && z) {
             ck.a(new Runnable() {
                 @Override
                 public final void run() {
-                    dd.a(a3, adVar2);
+                    dd.a(a3, selected);
                 }
             });
             return cd.f;
@@ -333,7 +336,7 @@ public final class dd {
     public static void a(Context context, ad adVar, boolean z) {
         File file = new File(context.getCacheDir(), "tty_ota");
         if (!file.isDirectory() && !file.mkdirs()) {
-            throw new IOException("Cannot create OTA cache directory");
+            throw se.sneaky(new IOException("Cannot create OTA cache directory"));
         }
         File file2 = new File(file, "update.ttydyn");
         try {
@@ -350,12 +353,12 @@ public final class dd {
                 g7.a(6, g7.a("OTA: cannot delete %s", new Object[]{file2.getAbsolutePath()}), null);
                 return;
             }
-            throw new IOException("OTA package was not committed to the pending slot");
+            throw se.sneaky(new IOException("OTA package was not committed to the pending slot"));
         } catch (Throwable th) {
             if (file2.exists() && !file2.delete()) {
                 g7.a(6, g7.a("OTA: cannot delete %s", new Object[]{file2.getAbsolutePath()}), null);
             }
-            throw th;
+            throw se.sneaky(th);
         }
     }
 

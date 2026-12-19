@@ -73,58 +73,82 @@ public final class qd {
     }
 
     public static UrlModel a(PhotoModeImageUrlModel photoModeImageUrlModel) {
-        Field field = e;
-        if (field == null) {
-            field = null;
-        }
-        Object obj = field.get(photoModeImageUrlModel);
-        UrlModel urlModel = obj instanceof UrlModel ? (UrlModel) obj : null;
-        if (!a(urlModel).isEmpty()) {
-            return urlModel;
-        }
-        Field field2 = h;
-        if (field2 == null) {
-            field2 = null;
-        }
-        Object obj2 = field2.get(photoModeImageUrlModel);
-        List list = obj2 instanceof List ? (List) obj2 : null;
-        if (list != null && !list.isEmpty()) {
-            for (Object obj3 : list) {
-                if (obj3 != null) {
-                    Field field3 = j;
-                    if (field3 == null) {
-                        field3 = null;
-                    }
-                    Object obj4 = field3.get(obj3);
-                    UrlModel urlModel2 = obj4 instanceof UrlModel ? (UrlModel) obj4 : null;
-                    if (!a(urlModel2).isEmpty()) {
-                        return urlModel2;
+        try {
+
+            Field field = e;
+            if (field == null) {
+                field = null;
+            }
+            Object obj = field.get(photoModeImageUrlModel);
+            UrlModel urlModel = obj instanceof UrlModel ? (UrlModel) obj : null;
+            if (!a(urlModel).isEmpty()) {
+                return urlModel;
+            }
+            Field field2 = h;
+            if (field2 == null) {
+                field2 = null;
+            }
+            Object obj2 = field2.get(photoModeImageUrlModel);
+            List list = obj2 instanceof List ? (List) obj2 : null;
+            if (list != null && !list.isEmpty()) {
+                for (Object obj3 : list) {
+                    if (obj3 != null) {
+                        Field field3 = j;
+                        if (field3 == null) {
+                            field3 = null;
+                        }
+                        Object obj4 = field3.get(obj3);
+                        UrlModel urlModel2 = obj4 instanceof UrlModel ? (UrlModel) obj4 : null;
+                        if (!a(urlModel2).isEmpty()) {
+                            return urlModel2;
+                        }
                     }
                 }
             }
+            return null;
+    
+        } catch (Throwable th) {
+            throw se.sneaky(th);
         }
-        return null;
     }
 
     public static void b() {
-        v9 v9Var = v8.a;
-        Class<?> cls = Class.forName("X.1HeJ");
-        String str = v8.a.c[0];
-        HookBridge.hookAllMethods(cls, str, new qd$after$1());
+        try {
+
+            v9 v9Var = v8.a;
+            Class<?> cls = Class.forName("X.1HeJ");
+            String str = v8.a.c[0];
+            HookBridge.hookAllMethods(cls, str, new qd$after$1());
+    
+        } catch (Throwable th) {
+            throw se.sneaky(th);
+        }
     }
 
     public static void c() {
-        v9 v9Var = ba.a;
-        Class<?> cls = Class.forName("X.18vq");
-        String str = ba.a.c[0];
-        HookBridge.hookAllMethods(cls, str, new qd$before$1());
+        try {
+
+            v9 v9Var = ba.a;
+            Class<?> cls = Class.forName("X.18vq");
+            String str = ba.a.c[0];
+            HookBridge.hookAllMethods(cls, str, new qd$before$1());
+    
+        } catch (Throwable th) {
+            throw se.sneaky(th);
+        }
     }
 
     public static void d() {
-        v9 v9Var = ca.a;
-        Class<?> cls = Class.forName("X.18pR");
-        String str = ca.a.c[0];
-        HookBridge.hookAllMethods(cls, str, new qd$after$2());
+        try {
+
+            v9 v9Var = ca.a;
+            Class<?> cls = Class.forName("X.18pR");
+            String str = ca.a.c[0];
+            HookBridge.hookAllMethods(cls, str, new qd$after$2());
+    
+        } catch (Throwable th) {
+            throw se.sneaky(th);
+        }
     }
 
     public static void e() {
@@ -137,31 +161,43 @@ public final class qd {
     }
 
     public static void f() {
-        e9 e9Var = eb.a;
-        Class<?> cls = Class.forName("X.1Xep");
-        String str = eb.b.c[0];
-        HookBridge.hookAllMethods(cls, str, new qd$before$2());
+        try {
+
+            e9 e9Var = eb.a;
+            Class<?> cls = Class.forName("X.1Xep");
+            String str = eb.b.c[0];
+            HookBridge.hookAllMethods(cls, str, new qd$before$2());
+    
+        } catch (Throwable th) {
+            throw se.sneaky(th);
+        }
     }
 
     public static void g() {
-        v9 v9Var = vb.a;
-        Class<?> cls = Class.forName("com.ss.android.ugc.aweme.watermark.WaterMarkServiceImpl");
-        String str = vb.a.c[0];
-        HookBridge.hookAllMethods(cls, str, new qd$before$3());
-        String str2 = vb.b.c[0];
-        HookBridge.hookAllMethods(cls, str2, new qd$before$4());
-        v9 v9Var2 = vb.c;
-        a(cls, v9Var2, 1, 2);
-        v9 v9Var3 = vb.d;
-        a(cls, v9Var3, 0, 1);
-        v9 v9Var4 = vb.e;
-        a(cls, v9Var4, 0, 1);
-        v9 v9Var5 = vb.f;
-        a(cls, v9Var5, 0, 1);
-        String str3 = vb.h.c[0];
-        HookBridge.hookAllMethods(cls, str3, new qd$before$5());
-        String str4 = vb.g.c[0];
-        HookBridge.hookAllMethods(cls, str4, new qd$before$6());
+        try {
+
+            v9 v9Var = vb.a;
+            Class<?> cls = Class.forName("com.ss.android.ugc.aweme.watermark.WaterMarkServiceImpl");
+            String str = vb.a.c[0];
+            HookBridge.hookAllMethods(cls, str, new qd$before$3());
+            String str2 = vb.b.c[0];
+            HookBridge.hookAllMethods(cls, str2, new qd$before$4());
+            v9 v9Var2 = vb.c;
+            a(cls, v9Var2, 1, 2);
+            v9 v9Var3 = vb.d;
+            a(cls, v9Var3, 0, 1);
+            v9 v9Var4 = vb.e;
+            a(cls, v9Var4, 0, 1);
+            v9 v9Var5 = vb.f;
+            a(cls, v9Var5, 0, 1);
+            String str3 = vb.h.c[0];
+            HookBridge.hookAllMethods(cls, str3, new qd$before$5());
+            String str4 = vb.g.c[0];
+            HookBridge.hookAllMethods(cls, str4, new qd$before$6());
+    
+        } catch (Throwable th) {
+            throw se.sneaky(th);
+        }
     }
 
     public static final Boolean h() {
@@ -247,53 +283,71 @@ public final class qd {
     }
 
     public static void k() {
-        v9 v9Var = fb.a;
-        Class<?> cls = Class.forName("com.ss.android.socialbase.downloader.model.DownloadInfo");
-        Method a2 = fb.a.a(cls, new Class[0]);
-        r = a2;
-        Method a3 = fb.b.a(cls, new Class[0]);
-        s = a3;
+        try {
+
+            v9 v9Var = fb.a;
+            Class<?> cls = Class.forName("com.ss.android.socialbase.downloader.model.DownloadInfo");
+            Method a2 = fb.a.a(cls, new Class[0]);
+            r = a2;
+            Method a3 = fb.b.a(cls, new Class[0]);
+            s = a3;
+    
+        } catch (Throwable th) {
+            throw se.sneaky(th);
+        }
     }
 
     public static void l() {
-        e9 e9Var = fa.a;
-        Class<?> cls = Class.forName("com.ss.android.ugc.aweme.feed.model.PhotoModeImageUrlModel");
-        Field a2 = fa.a.a(cls);
-        e = a2;
-        Field a3 = fa.b.a(cls);
-        f = a3;
-        Field a4 = fa.c.a(cls);
-        g = a4;
-        Field a5 = fa.d.a(cls);
-        h = a5;
-        Field a6 = fa.e.a(cls);
-        i = a6;
-        e9 e9Var2 = w9.a;
-        Field a7 = w9.a.a(Class.forName("com.ss.android.ugc.aweme.feed.model.MultiImageUrlInfo"));
-        j = a7;
-        e9 e9Var3 = q9.a;
-        Field a8 = q9.a.a(Class.forName("com.ss.android.ugc.aweme.feed.model.LivePhotoStruct"));
-        k = a8;
-        v9 v9Var = ga.a;
-        Class<?> cls2 = Class.forName("com.ss.android.ugc.aweme.feed.model.Video");
-        Method a9 = ga.a.a(cls2, new Class[0]);
-        l = a9;
-        Method a10 = ga.b.a(cls2, new Class[0]);
-        m = a10;
+        try {
+
+            e9 e9Var = fa.a;
+            Class<?> cls = Class.forName("com.ss.android.ugc.aweme.feed.model.PhotoModeImageUrlModel");
+            Field a2 = fa.a.a(cls);
+            e = a2;
+            Field a3 = fa.b.a(cls);
+            f = a3;
+            Field a4 = fa.c.a(cls);
+            g = a4;
+            Field a5 = fa.d.a(cls);
+            h = a5;
+            Field a6 = fa.e.a(cls);
+            i = a6;
+            e9 e9Var2 = w9.a;
+            Field a7 = w9.a.a(Class.forName("com.ss.android.ugc.aweme.feed.model.MultiImageUrlInfo"));
+            j = a7;
+            e9 e9Var3 = q9.a;
+            Field a8 = q9.a.a(Class.forName("com.ss.android.ugc.aweme.feed.model.LivePhotoStruct"));
+            k = a8;
+            v9 v9Var = ga.a;
+            Class<?> cls2 = Class.forName("com.ss.android.ugc.aweme.feed.model.Video");
+            Method a9 = ga.a.a(cls2, new Class[0]);
+            l = a9;
+            Method a10 = ga.b.a(cls2, new Class[0]);
+            m = a10;
+    
+        } catch (Throwable th) {
+            throw se.sneaky(th);
+        }
     }
 
     public static void m() {
-        e9 e9Var = eb.a;
-        Field a2 = eb.a.a(Class.forName("X.1Xep"));
-        n = a2;
-        e9 e9Var2 = tb.a;
-        Class<?> cls = Class.forName("com.ss.android.ugc.aweme.services.watermark.WaterMarkBuilder");
-        Field a3 = tb.a.a(cls);
-        o = a3;
-        Field a4 = tb.b.a(cls);
-        p = a4;
-        Field a5 = tb.c.a(cls);
-        q = a5;
+        try {
+
+            e9 e9Var = eb.a;
+            Field a2 = eb.a.a(Class.forName("X.1Xep"));
+            n = a2;
+            e9 e9Var2 = tb.a;
+            Class<?> cls = Class.forName("com.ss.android.ugc.aweme.services.watermark.WaterMarkBuilder");
+            Field a3 = tb.a.a(cls);
+            o = a3;
+            Field a4 = tb.b.a(cls);
+            p = a4;
+            Field a5 = tb.c.a(cls);
+            q = a5;
+    
+        } catch (Throwable th) {
+            throw se.sneaky(th);
+        }
     }
 
     public static com.ss.android.ugc.aweme.base.model.UrlModel a(com.ss.android.ugc.aweme.feed.model.PhotoModeImageUrlModel r4, boolean r5) {
@@ -588,25 +642,31 @@ public final class qd {
     }
 
     public static String a(Object obj) {
-        Method method = r;
-        if (method == null) {
-            method = null;
+        try {
+
+            Method method = r;
+            if (method == null) {
+                method = null;
+            }
+            Object invoke = method.invoke(obj, null);
+            String str = invoke instanceof String ? (String) invoke : null;
+            if (str == null) {
+                return null;
+            }
+            Method method2 = s;
+            if (method2 == null) {
+                method2 = null;
+            }
+            Object invoke2 = method2.invoke(obj, null);
+            String str2 = invoke2 instanceof String ? (String) invoke2 : null;
+            if (str2 == null || str.length() == 0 || str2.length() == 0) {
+                return null;
+            }
+            return (StringsKt.endsWith$default(str, "/", false, 2, (Object) null) ? new StringBuilder().append(str) : new StringBuilder().append(str).append("/")).append(str2).toString();
+    
+        } catch (Throwable th) {
+            throw se.sneaky(th);
         }
-        Object invoke = method.invoke(obj, null);
-        String str = invoke instanceof String ? (String) invoke : null;
-        if (str == null) {
-            return null;
-        }
-        Method method2 = s;
-        if (method2 == null) {
-            method2 = null;
-        }
-        Object invoke2 = method2.invoke(obj, null);
-        String str2 = invoke2 instanceof String ? (String) invoke2 : null;
-        if (str2 == null || str.length() == 0 || str2.length() == 0) {
-            return null;
-        }
-        return (StringsKt.endsWith$default(str, "/", false, 2, (Object) null) ? new StringBuilder().append(str) : new StringBuilder().append(str).append("/")).append(str2).toString();
     }
 
     public static final boolean a(java.lang.String r10) {
@@ -615,109 +675,133 @@ public final class qd {
     }
 
     public final synchronized void a() {
-        if (u != null) {
-            return;
+        try {
+
+            if (u != null) {
+                return;
+            }
+            Class.forName("com.bytedance.fresco.nativeheif.Heif");
+            v9 v9Var = i9.a;
+            Class<?> cls = Class.forName("com.bytedance.fresco.heif.HeifBitmapFactoryImpl");
+            v9 v9Var2 = i9.a;
+            Class cls2 = Integer.TYPE;
+            Method a2 = v9Var2.a(cls, byte[].class, cls2, cls2, BitmapFactory.Options.class);
+            t = a2;
+            u = cls.getDeclaredConstructor(null).newInstance(null);
+    
+        } catch (Throwable th) {
+            throw se.sneaky(th);
         }
-        Class.forName("com.bytedance.fresco.nativeheif.Heif");
-        v9 v9Var = i9.a;
-        Class<?> cls = Class.forName("com.bytedance.fresco.heif.HeifBitmapFactoryImpl");
-        v9 v9Var2 = i9.a;
-        Class cls2 = Integer.TYPE;
-        Method a2 = v9Var2.a(cls, byte[].class, cls2, cls2, BitmapFactory.Options.class);
-        t = a2;
-        u = cls.getDeclaredConstructor(null).newInstance(null);
     }
 
     public static final boolean a(Object obj, String str, String str2) {
-        Field field = o;
-        Field field2 = null;
-        if (field == null) {
-            field = null;
-        }
-        Object obj2 = field.get(obj);
-        String str3 = obj2 instanceof String ? (String) obj2 : null;
-        if (str3 != null) {
-            if (str3.length() <= 0) {
-                str3 = null;
+        try {
+
+            Field field = o;
+            Field field2 = null;
+            if (field == null) {
+                field = null;
             }
+            Object obj2 = field.get(obj);
+            String str3 = obj2 instanceof String ? (String) obj2 : null;
             if (str3 != null) {
-                str = str3;
-            }
-        }
-        Field field3 = p;
-        if (field3 == null) {
-            field3 = null;
-        }
-        Object obj3 = field3.get(obj);
-        String str4 = obj3 instanceof String ? (String) obj3 : null;
-        if (str4 != null) {
-            if (str4.length() <= 0) {
-                str4 = null;
-            }
-            if (str4 != null) {
-                str2 = str4;
-            }
-        }
-        Field field4 = q;
-        if (field4 == null) {
-        } else {
-            field2 = field4;
-        }
-        Object obj4 = field2.get(obj);
-        if (str != null && str.length() != 0 && str2 != null && str2.length() != 0 && obj4 != null) {
-            try {
-                if (!a(str, str2)) {
-                    return false;
+                if (str3.length() <= 0) {
+                    str3 = null;
                 }
-                v9 v9Var = ub.a;
-                a(obj4, v9Var, new Object[0]);
-                v9 v9Var2 = ub.b;
-                a(obj4, v9Var2, 100);
-                v9 v9Var3 = ub.c;
-                a(obj4, v9Var3, str2);
-                return true;
-            } catch (Throwable th) {
-                g7.a(6, g7.a("Watermark bypass failed", new Object[0]), th);
+                if (str3 != null) {
+                    str = str3;
+                }
             }
+            Field field3 = p;
+            if (field3 == null) {
+                field3 = null;
+            }
+            Object obj3 = field3.get(obj);
+            String str4 = obj3 instanceof String ? (String) obj3 : null;
+            if (str4 != null) {
+                if (str4.length() <= 0) {
+                    str4 = null;
+                }
+                if (str4 != null) {
+                    str2 = str4;
+                }
+            }
+            Field field4 = q;
+            if (field4 == null) {
+            } else {
+                field2 = field4;
+            }
+            Object obj4 = field2.get(obj);
+            if (str != null && str.length() != 0 && str2 != null && str2.length() != 0 && obj4 != null) {
+                try {
+                    if (!a(str, str2)) {
+                        return false;
+                    }
+                    v9 v9Var = ub.a;
+                    a(obj4, v9Var, new Object[0]);
+                    v9 v9Var2 = ub.b;
+                    a(obj4, v9Var2, 100);
+                    v9 v9Var3 = ub.c;
+                    a(obj4, v9Var3, str2);
+                    return true;
+                } catch (Throwable th) {
+                    g7.a(6, g7.a("Watermark bypass failed", new Object[0]), th);
+                }
+            }
+            return false;
+    
+        } catch (Throwable th) {
+            throw se.sneaky(th);
         }
-        return false;
     }
 
     public static void a(Object obj, v9 v9Var, Object... objArr) {
-        Class cls;
-        int length = objArr.length;
-        Class[] clsArr = new Class[length];
-        for (int i2 = 0; i2 < length; i2++) {
-            Object obj2 = objArr[i2];
-            if (obj2 instanceof Integer) {
-                cls = Integer.TYPE;
-            } else {
-                cls = obj2 != null ? obj2.getClass() : String.class;
+        try {
+
+            Class cls;
+            int length = objArr.length;
+            Class[] clsArr = new Class[length];
+            for (int i2 = 0; i2 < length; i2++) {
+                Object obj2 = objArr[i2];
+                if (obj2 instanceof Integer) {
+                    cls = Integer.TYPE;
+                } else {
+                    cls = obj2 != null ? obj2.getClass() : String.class;
+                }
+                clsArr[i2] = cls;
             }
-            clsArr[i2] = cls;
+            v9Var.a(obj.getClass(), (Class[]) Arrays.copyOf(clsArr, length)).invoke(obj, Arrays.copyOf(objArr, objArr.length));
+    
+        } catch (Throwable th) {
+            throw se.sneaky(th);
         }
-        v9Var.a(obj.getClass(), (Class[]) Arrays.copyOf(clsArr, length)).invoke(obj, Arrays.copyOf(objArr, objArr.length));
     }
 
     public static boolean a(String str, String str2) {
-        File file = new File(str);
-        File file2 = new File(str2);
-        if (!file.isFile()) {
-            return false;
-        }
-        if (Intrinsics.areEqual(file.getCanonicalPath(), file2.getCanonicalPath())) {
-            return true;
-        }
-        File parentFile = file2.getParentFile();
-        if (parentFile != null && !parentFile.isDirectory() && !parentFile.mkdirs() && !parentFile.isDirectory()) {
-            return false;
-        }
         try {
-            FilesKt.copyTo$default(file, file2, true, 0, 4, (Object) null);
-            return true;
+
+            File file = new File(str);
+            File file2 = new File(str2);
+            if (!file.isFile()) {
+                return false;
+            }
+            if (Intrinsics.areEqual(file.getCanonicalPath(), file2.getCanonicalPath())) {
+                return true;
+            }
+            File parentFile = file2.getParentFile();
+            if (parentFile != null && !parentFile.isDirectory() && !parentFile.mkdirs() && !parentFile.isDirectory()) {
+                return false;
+            }
+            try {
+                FilesKt.copyTo$default(file, file2, true, 0, 4, (Object) null);
+                return true;
+            } catch (Throwable th) {
+                g7.a(6, g7.a(dm.a("vmDsqhxjHVH5SsICxFCjjYgSKoi7LrYBz1Q/eZ5yQyA=", "Eo0Alx0Ijv25vFAb", "aes", io.a("Jssgi2Gi4zx3j++fMUPd0H9FHS8N5aw7qFDOOomqoj8=", "HhLutK6dd6sfEccN", "aes", new StringBuilder(), str), str2), new Object[0]), th);
+                return false;
+            }
+    
         } catch (Throwable th) {
-            g7.a(6, g7.a(dm.a("vmDsqhxjHVH5SsICxFCjjYgSKoi7LrYBz1Q/eZ5yQyA=", "Eo0Alx0Ijv25vFAb", "aes", io.a("Jssgi2Gi4zx3j++fMUPd0H9FHS8N5aw7qFDOOomqoj8=", "HhLutK6dd6sfEccN", "aes", new StringBuilder(), str), str2), new Object[0]), th);
-            return false;
+            throw se.sneaky(th);
         }
     }
 

@@ -112,7 +112,7 @@ public final class ao {
             g = c.schedule(new Runnable() {
                 @Override
                 public final void run() {
-                    ao.a(aoVar);
+                    ao.a(ao.this);
                 }
             }, ThreadLocalRandom.current().nextLong(105L, 151L), TimeUnit.SECONDS);
         }
@@ -257,7 +257,6 @@ public final class ao {
                     }
                     break;
                 } while (!list.isEmpty());
-                break;
                 t.a(str, string);
                 String decrypt6 = "ping";
                 wn.a.getClass();
@@ -268,9 +267,9 @@ public final class ao {
                 synchronized (aoVar) {
                     ao aoVar2 = a;
                     LinkedHashMap linkedHashMap2 = d;
-                    Map map3 = (Map) triple.getFirst();
+                    Map<String, Integer> map3 = (Map) triple.getFirst();
                     aoVar2.getClass();
-                    for (Map.Entry entry2 : map3.entrySet()) {
+                    for (Object _entryObj : map3.entrySet()) { Map.Entry entry2 = (Map.Entry) _entryObj;
                         String str4 = (String) entry2.getKey();
                         int intValue = ((Number) entry2.getValue()).intValue();
                         Integer num = (Integer) linkedHashMap2.get(str4);
@@ -284,7 +283,7 @@ public final class ao {
                         }
                     }
                     LinkedHashMap linkedHashMap3 = e;
-                    for (Map.Entry entry3 : ((Map) triple.getSecond()).entrySet()) {
+                    for (Object _entryObj : ((Map<String, Integer>) triple.getSecond()).entrySet()) { Map.Entry entry3 = (Map.Entry) _entryObj;
                         String str5 = (String) entry3.getKey();
                         int intValue3 = ((Number) entry3.getValue()).intValue();
                         Integer num2 = (Integer) linkedHashMap3.get(str5);

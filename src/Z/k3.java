@@ -119,7 +119,7 @@ public abstract class k3 {
                 }
             }
             if (th != null) {
-                throw th;
+                throw se.sneaky(th);
             }
             throw new IllegalStateException(d3.a("fbUg56TepZasDiPeW6VaH+QYFB0Lv6wQ8ID74EDK4W35kdwbWpMVbdvuD2ztItku", "TidmkxCSoNu4Fc55", "aes", new StringBuilder().append(str)));
         }
@@ -205,62 +205,67 @@ public abstract class k3 {
     }
 
     public static void a(String str, File file, Map map, Function2 function2) {
-        URLConnection openConnection = new URL(str).openConnection();
-        HttpURLConnection httpURLConnection = (HttpURLConnection) openConnection;
-        httpURLConnection.setInstanceFollowRedirects(true);
-        httpURLConnection.setConnectTimeout(15000);
-        httpURLConnection.setReadTimeout(30000);
-        httpURLConnection.setRequestMethod("GET");
-        httpURLConnection.setRequestProperty("Accept", "*/*");
-        httpURLConnection.setRequestProperty("Accept-Encoding", "identity");
-        kl.a.getClass();
-        kl.a(httpURLConnection, str, map);
         try {
-            int responseCode = httpURLConnection.getResponseCode();
-            if (200 <= responseCode && responseCode < 300) {
-                String contentType = httpURLConnection.getContentType();
-                if (contentType == null) {
-                    contentType = "";
-                }
-                String lowerCase = contentType.toLowerCase(Locale.ROOT);
-                if (!StringsKt.startsWith$default(lowerCase, "text/", false, 2, (Object) null) && !StringsKt.contains$default(lowerCase, "json", false, 2, (Object) null)) {
-                    long contentLengthLong = httpURLConnection.getContentLengthLong();
-                    BufferedInputStream bufferedInputStream = new BufferedInputStream(httpURLConnection.getInputStream(), 131072);
-                    try {
-                        OutputStream fileOutputStream = new FileOutputStream(file);
-                        BufferedOutputStream bufferedOutputStream = fileOutputStream instanceof BufferedOutputStream ? (BufferedOutputStream) fileOutputStream : new BufferedOutputStream(fileOutputStream, 131072);
+            URLConnection openConnection = new URL(str).openConnection();
+            HttpURLConnection httpURLConnection = (HttpURLConnection) openConnection;
+            httpURLConnection.setInstanceFollowRedirects(true);
+            httpURLConnection.setConnectTimeout(15000);
+            httpURLConnection.setReadTimeout(30000);
+            httpURLConnection.setRequestMethod("GET");
+            httpURLConnection.setRequestProperty("Accept", "*/*");
+            httpURLConnection.setRequestProperty("Accept-Encoding", "identity");
+            kl.a.getClass();
+            kl.a(httpURLConnection, str, map);
+            try {
+                int responseCode = httpURLConnection.getResponseCode();
+                if (200 <= responseCode && responseCode < 300) {
+                    String contentType = httpURLConnection.getContentType();
+                    if (contentType == null) {
+                        contentType = "";
+                    }
+                    String lowerCase = contentType.toLowerCase(Locale.ROOT);
+                    if (!StringsKt.startsWith$default(lowerCase, "text/", false, 2, (Object) null) && !StringsKt.contains$default(lowerCase, "json", false, 2, (Object) null)) {
+                        long contentLengthLong = httpURLConnection.getContentLengthLong();
+                        BufferedInputStream bufferedInputStream = new BufferedInputStream(httpURLConnection.getInputStream(), 131072);
                         try {
-                            byte[] bArr = new byte[131072];
-                            long j = 0;
-                            while (true) {
-                                int read = bufferedInputStream.read(bArr);
-                                if (read >= 0) {
-                                    bufferedOutputStream.write(bArr, 0, read);
-                                    j += read;
-                                    function2.invoke(Long.valueOf(j), Long.valueOf(contentLengthLong));
-                                } else {
-                                    Unit unit = Unit.INSTANCE;
-                                    CloseableKt.closeFinally(bufferedOutputStream, (Throwable) null);
-                                    CloseableKt.closeFinally(bufferedInputStream, (Throwable) null);
-                                    return;
+                            OutputStream fileOutputStream = new FileOutputStream(file);
+                            BufferedOutputStream bufferedOutputStream = fileOutputStream instanceof BufferedOutputStream ? (BufferedOutputStream) fileOutputStream : new BufferedOutputStream(fileOutputStream, 131072);
+                            try {
+                                byte[] bArr = new byte[131072];
+                                long j = 0;
+                                while (true) {
+                                    int read = bufferedInputStream.read(bArr);
+                                    if (read >= 0) {
+                                        bufferedOutputStream.write(bArr, 0, read);
+                                        j += read;
+                                        function2.invoke(Long.valueOf(j), Long.valueOf(contentLengthLong));
+                                    } else {
+                                        Unit unit = Unit.INSTANCE;
+                                        CloseableKt.closeFinally(bufferedOutputStream, (Throwable) null);
+                                        CloseableKt.closeFinally(bufferedInputStream, (Throwable) null);
+                                        return;
+                                    }
                                 }
+                            } finally {
                             }
                         } finally {
                         }
-                    } finally {
+                    } else {
+                        throw new IllegalStateException(("Unexpected content type: " + lowerCase).toString());
                     }
                 } else {
-                    throw new IllegalStateException(("Unexpected content type: " + lowerCase).toString());
+                    throw new IllegalStateException(("HTTP " + responseCode).toString());
                 }
-            } else {
-                throw new IllegalStateException(("HTTP " + responseCode).toString());
+            } finally {
+                httpURLConnection.disconnect();
             }
-        } finally {
-            httpURLConnection.disconnect();
+        } catch (Throwable th) {
+            throw se.sneaky(th);
         }
     }
 
     public static void a(File file, File file2, File file3) {
+        Throwable th = null;
         MediaMuxer mediaMuxer;
         Unit unit;
         MediaExtractor mediaExtractor = new MediaExtractor();
@@ -294,9 +299,9 @@ public abstract class k3 {
                     Result.Companion companion = Result.Companion;
                     mediaMuxer.stop();
                     ResultCompat.constructor(Unit.INSTANCE);
-                } catch (Throwable th) {
+                } catch (Throwable th0) {
                     Result.Companion companion2 = Result.Companion;
-                    ResultCompat.constructor(ResultKt.createFailure(th));
+                    ResultCompat.constructor(ResultKt.createFailure(th0));
                 }
                 try {
                     Result.Companion companion3 = Result.Companion;
@@ -413,57 +418,61 @@ public abstract class k3 {
     }
 
     public static void a(Context context, p4 p4Var, File file) {
-        Uri uri;
-        ContentResolver contentResolver = context.getContentResolver();
-        Object obj = p4Var.c.aid;
-        if (obj == null) {
-            obj = Long.valueOf(p4Var.a);
-        }
-        String a2 = d3.a("pWhMjnHXFY9j/SnxWM1sbytnpy1b7sunXZxhqBOPJnE=", "MN1UBDdJJdRYaDxT", "aes", new StringBuilder().append("TikTok_").append(obj));
-        ContentValues contentValues = new ContentValues();
-        contentValues.put("_display_name", a2);
-        contentValues.put("mime_type", "video/mp4");
-        int i = Build.VERSION.SDK_INT;
-        if (i >= 29) {
-            contentValues.put("relative_path", w3.a());
-            contentValues.put("is_pending", (Integer) 1);
-        }
-        if (i >= 29) {
-            uri = MediaStore.Video.Media.getContentUri("external_primary");
-        } else {
-            uri = MediaStore.Video.Media.EXTERNAL_CONTENT_URI;
-        }
-        Uri insert = contentResolver.insert(uri, contentValues);
-        if (insert != null) {
-            try {
-                OutputStream openOutputStream = contentResolver.openOutputStream(insert, "w");
-                if (openOutputStream != null) {
-                    try {
-                        InputStream fileInputStream = new FileInputStream(file);
-                        BufferedInputStream bufferedInputStream = fileInputStream instanceof BufferedInputStream ? (BufferedInputStream) fileInputStream : new BufferedInputStream(fileInputStream, 131072);
+        try {
+            Uri uri;
+            ContentResolver contentResolver = context.getContentResolver();
+            Object obj = p4Var.c.aid;
+            if (obj == null) {
+                obj = Long.valueOf(p4Var.a);
+            }
+            String a2 = d3.a("pWhMjnHXFY9j/SnxWM1sbytnpy1b7sunXZxhqBOPJnE=", "MN1UBDdJJdRYaDxT", "aes", new StringBuilder().append("TikTok_").append(obj));
+            ContentValues contentValues = new ContentValues();
+            contentValues.put("_display_name", a2);
+            contentValues.put("mime_type", "video/mp4");
+            int i = Build.VERSION.SDK_INT;
+            if (i >= 29) {
+                contentValues.put("relative_path", w3.a());
+                contentValues.put("is_pending", (Integer) 1);
+            }
+            if (i >= 29) {
+                uri = MediaStore.Video.Media.getContentUri("external_primary");
+            } else {
+                uri = MediaStore.Video.Media.EXTERNAL_CONTENT_URI;
+            }
+            Uri insert = contentResolver.insert(uri, contentValues);
+            if (insert != null) {
+                try {
+                    OutputStream openOutputStream = contentResolver.openOutputStream(insert, "w");
+                    if (openOutputStream != null) {
                         try {
-                            ByteStreamsKt.copyTo(bufferedInputStream, openOutputStream, 131072);
-                            CloseableKt.closeFinally(bufferedInputStream, (Throwable) null);
-                            CloseableKt.closeFinally(openOutputStream, (Throwable) null);
-                            if (i >= 29) {
-                                ContentValues contentValues2 = new ContentValues();
-                                contentValues2.put("is_pending", (Integer) 0);
-                                Unit unit = Unit.INSTANCE;
-                                contentResolver.update(insert, contentValues2, null, null);
+                            InputStream fileInputStream = new FileInputStream(file);
+                            BufferedInputStream bufferedInputStream = fileInputStream instanceof BufferedInputStream ? (BufferedInputStream) fileInputStream : new BufferedInputStream(fileInputStream, 131072);
+                            try {
+                                ByteStreamsKt.copyTo(bufferedInputStream, openOutputStream, 131072);
+                                CloseableKt.closeFinally(bufferedInputStream, (Throwable) null);
+                                CloseableKt.closeFinally(openOutputStream, (Throwable) null);
+                                if (i >= 29) {
+                                    ContentValues contentValues2 = new ContentValues();
+                                    contentValues2.put("is_pending", (Integer) 0);
+                                    Unit unit = Unit.INSTANCE;
+                                    contentResolver.update(insert, contentValues2, null, null);
+                                }
+                            } finally {
                             }
                         } finally {
                         }
-                    } finally {
+                    } else {
+                        throw new IllegalStateException("MediaStore output stream unavailable".toString());
                     }
-                } else {
-                    throw new IllegalStateException("MediaStore output stream unavailable".toString());
+                } catch (Throwable th) {
+                    contentResolver.delete(insert, null, null);
+                    throw th;
                 }
-            } catch (Throwable th) {
-                contentResolver.delete(insert, null, null);
-                throw th;
+            } else {
+                throw new IllegalStateException("MediaStore insert returned null".toString());
             }
-        } else {
-            throw new IllegalStateException("MediaStore insert returned null".toString());
+        } catch (Throwable th) {
+            throw se.sneaky(th);
         }
     }
 

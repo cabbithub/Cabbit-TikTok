@@ -79,38 +79,48 @@ public final class rm {
     }
 
     public static final Map b() {
-        v9 v9Var = com.windukk.mod.k0.b;
-        Object invoke = v9Var.a(Class.forName(v9Var.a.b), new Class[0]).invoke(null, null);
-        return (Map) invoke;
+        try {
+            v9 v9Var = com.windukk.mod.k0.b;
+            Object invoke = v9Var.a(Class.forName(v9Var.a.b), new Class[0]).invoke(null, null);
+            return (Map) invoke;
+    
+        } catch (Throwable th) {
+            throw se.sneaky(th);
+        }
     }
 
     public static ArrayList c(Object obj) {
-        e9 e9Var = com.windukk.mod.k0.a;
-        Object obj2 = e9Var.a(Class.forName(e9Var.a.b)).get(obj);
-        e9 e9Var2 = com.windukk.mod.k0.d;
-        Field a2 = e9Var2.a(Class.forName(e9Var2.a.b));
-        ArrayList arrayList = new ArrayList();
-        for (Map.Entry entry : ((Map) obj2).entrySet()) {
-            Object key = entry.getKey();
-            Object value = entry.getValue();
-            pm pmVar = null;
-            if ((key instanceof Integer) && value != null) {
-                a.getClass();
-                Object obj3 = ((Map) f.getValue()).get(Integer.valueOf(a2.getInt(value)));
-                String str = obj3 instanceof String ? (String) obj3 : null;
-                if (str != null) {
-                    pmVar = new pm(((Number) key).intValue(), str);
+        try {
+            e9 e9Var = com.windukk.mod.k0.a;
+            Object obj2 = e9Var.a(Class.forName(e9Var.a.b)).get(obj);
+            e9 e9Var2 = com.windukk.mod.k0.d;
+            Field a2 = e9Var2.a(Class.forName(e9Var2.a.b));
+            ArrayList arrayList = new ArrayList();
+            for (Object _entryObj : ((Map) obj2).entrySet()) { Map.Entry entry = (Map.Entry) _entryObj;
+                Object key = entry.getKey();
+                Object value = entry.getValue();
+                pm pmVar = null;
+                if ((key instanceof Integer) && value != null) {
+                    a.getClass();
+                    Object obj3 = ((Map) f.getValue()).get(Integer.valueOf(a2.getInt(value)));
+                    String str = obj3 instanceof String ? (String) obj3 : null;
+                    if (str != null) {
+                        pmVar = new pm(((Number) key).intValue(), str);
+                    }
+                }
+                if (pmVar != null) {
+                    arrayList.add(pmVar);
                 }
             }
-            if (pmVar != null) {
-                arrayList.add(pmVar);
-            }
+            return arrayList;
+    
+        } catch (Throwable th) {
+            throw se.sneaky(th);
         }
-        return arrayList;
     }
 
     public static final void b(vm vmVar, final om omVar, final AtomicBoolean atomicBoolean, final fn fnVar) {
-        final Object obj;
+        Object obj;
         try {
             Result.Companion companion = Result.Companion;
             Function0 function0 = new Function0() {
@@ -129,136 +139,147 @@ public final class rm {
             Result.Companion companion2 = Result.Companion;
             obj = ResultCompat.constructor(ResultKt.createFailure(th));
         }
+        final Object objFinal = obj;
         c.post(new Runnable() {
             @Override
             public final void run() {
-                rm.a(omVar, atomicBoolean, fnVar, obj);
+                rm.a(omVar, atomicBoolean, fnVar, objFinal);
             }
         });
     }
 
     public static void a(Object obj) {
-        Object obj2;
-        Object invoke;
-        v9 v9Var = com.windukk.mod.i0.d;
-        int i = 0;
-        Object obj3 = null;
-        Object invoke2 = v9Var.a(Class.forName(v9Var.a.b), new Class[0]).invoke(obj, null);
-        if (invoke2 != null) {
-            v9 v9Var2 = com.windukk.mod.k0.c;
-            final Method a2 = v9Var2.a(Class.forName(v9Var2.a.b), b);
-            e9 e9Var = com.windukk.mod.k0.e;
-            Field a3 = e9Var.a(Class.forName(e9Var.a.b));
-            e9 e9Var2 = com.windukk.mod.k0.f;
-            Field a4 = e9Var2.a(Class.forName(e9Var2.a.b));
-            final WeakReference weakReference = new WeakReference(obj);
-            final WeakReference weakReference2 = new WeakReference(invoke2);
-            ArrayList c2 = c(invoke2);
-            int size = c2.size();
-            while (i < size) {
-                Object obj4 = c2.get(i);
-                i++;
-                pm pmVar = (pm) obj4;
-                final int i2 = pmVar.a;
-                final String str = pmVar.b;
-                Iterator it = ym.g.iterator();
-                while (true) {
-                    if (!it.hasNext()) {
-                        obj2 = obj3;
-                        break;
-                    } else {
-                        obj2 = it.next();
-                        if (Intrinsics.areEqual(((ym) obj2).a, str)) {
+        try {
+            Object obj2;
+            Object invoke;
+            v9 v9Var = com.windukk.mod.i0.d;
+            int i = 0;
+            Object obj3 = null;
+            Object invoke2 = v9Var.a(Class.forName(v9Var.a.b), new Class[0]).invoke(obj, null);
+            if (invoke2 != null) {
+                v9 v9Var2 = com.windukk.mod.k0.c;
+                final Method a2 = v9Var2.a(Class.forName(v9Var2.a.b), b);
+                e9 e9Var = com.windukk.mod.k0.e;
+                Field a3 = e9Var.a(Class.forName(e9Var.a.b));
+                e9 e9Var2 = com.windukk.mod.k0.f;
+                Field a4 = e9Var2.a(Class.forName(e9Var2.a.b));
+                final WeakReference weakReference = new WeakReference(obj);
+                final WeakReference weakReference2 = new WeakReference(invoke2);
+                ArrayList c2 = c(invoke2);
+                int size = c2.size();
+                while (i < size) {
+                    Object obj4 = c2.get(i);
+                    i++;
+                    pm pmVar = (pm) obj4;
+                    final int i2 = pmVar.a;
+                    final String str = pmVar.b;
+                    Iterator it = ym.g.iterator();
+                    while (true) {
+                        if (!it.hasNext()) {
+                            obj2 = obj3;
                             break;
+                        } else {
+                            obj2 = it.next();
+                            if (Intrinsics.areEqual(((ym) obj2).a, str)) {
+                                break;
+                            }
                         }
                     }
-                }
-                final ym ymVar = (ym) obj2;
-                if (ymVar != null && (invoke = a2.invoke(invoke2, Integer.valueOf(i2))) != null) {
-                    final WeakReference weakReference3 = new WeakReference(invoke);
-                    Object obj5 = a3.get(invoke);
-                    View view = obj5 instanceof View ? (View) obj5 : null;
-                    Object obj6 = a4.get(invoke);
-                    View view2 = obj6 instanceof View ? (View) obj6 : null;
-                    View.OnLongClickListener onLongClickListener = new View.OnLongClickListener() {
-                        @Override
-                        public final boolean onLongClick(View view3) {
-                            return rm.a(weakReference, weakReference2, weakReference3, a2, i2, ymVar, str, view3);
+                    final ym ymVar = (ym) obj2;
+                    if (ymVar != null && (invoke = a2.invoke(invoke2, Integer.valueOf(i2))) != null) {
+                        final WeakReference weakReference3 = new WeakReference(invoke);
+                        Object obj5 = a3.get(invoke);
+                        View view = obj5 instanceof View ? (View) obj5 : null;
+                        Object obj6 = a4.get(invoke);
+                        View view2 = obj6 instanceof View ? (View) obj6 : null;
+                        View.OnLongClickListener onLongClickListener = new View.OnLongClickListener() {
+                            @Override
+                            public final boolean onLongClick(View view3) {
+                                return rm.a(weakReference, weakReference2, weakReference3, a2, i2, ymVar, str, view3);
+                            }
+                        };
+                        if (view != null) {
+                            view.setOnLongClickListener(onLongClickListener);
                         }
-                    };
-                    if (view != null) {
-                        view.setOnLongClickListener(onLongClickListener);
+                        if (view2 != null) {
+                            view2.setOnLongClickListener(onLongClickListener);
+                        }
                     }
-                    if (view2 != null) {
-                        view2.setOnLongClickListener(onLongClickListener);
-                    }
+                    obj3 = null;
                 }
-                obj3 = null;
             }
+    
+        } catch (Throwable th) {
+            throw se.sneaky(th);
         }
     }
 
     public static final boolean a(WeakReference weakReference, WeakReference weakReference2, WeakReference weakReference3, Method method, int i, ym ymVar, String str, View view) {
-        Object obj;
-        Object obj2;
-        Activity activity;
-        Object obj3;
-        Object obj4 = weakReference.get();
-        if (obj4 == null || (obj = weakReference2.get()) == null || (obj2 = weakReference3.get()) == null) {
-            return false;
-        }
-        rm rmVar = a;
-        Context context = view.getContext();
-        rmVar.getClass();
-        while (context instanceof ContextWrapper) {
-            if (!(context instanceof Activity)) {
-                Context baseContext = ((ContextWrapper) context).getBaseContext();
-                if (baseContext == null || baseContext == context) {
+        try {
+            Object obj;
+            Object obj2;
+            Activity activity;
+            Object obj3;
+            Object obj4 = weakReference.get();
+            if (obj4 == null || (obj = weakReference2.get()) == null || (obj2 = weakReference3.get()) == null) {
+                return false;
+            }
+            rm rmVar = a;
+            Context context = view.getContext();
+            rmVar.getClass();
+            while (context instanceof ContextWrapper) {
+                if (!(context instanceof Activity)) {
+                    Context baseContext = ((ContextWrapper) context).getBaseContext();
+                    if (baseContext == null || baseContext == context) {
+                        break;
+                    }
+                    context = baseContext;
+                } else {
+                    activity = (Activity) context;
                     break;
                 }
-                context = baseContext;
-            } else {
-                activity = (Activity) context;
-                break;
             }
-        }
-        activity = null;
-        if (activity == null) {
-            return false;
-        }
-        rm rmVar2 = a;
-        try {
-            Result.Companion companion = Result.Companion;
-        } catch (Throwable th) {
-            Result.Companion companion2 = Result.Companion;
-            obj3 = ResultCompat.constructor(ResultKt.createFailure(th));
-        }
-        if (method.invoke(obj, Integer.valueOf(i)) == obj2) {
-            rmVar2.getClass();
-            ArrayList c2 = c(obj);
-            if (!c2.isEmpty()) {
-                int size = c2.size();
-                int i2 = 0;
-                while (i2 < size) {
-                    Object obj5 = c2.get(i2);
-                    i2++;
-                    pm pmVar = (pm) obj5;
-                    if (pmVar.a == i && Intrinsics.areEqual(pmVar.b, str)) {
-                        a(activity, obj4, ymVar);
-                        obj3 = ResultCompat.constructor(Boolean.TRUE);
-                        Throwable th2 = ResultCompat.exceptionOrNull(obj3);
-                        if (th2 != null) {
-                            g7.a(6, g7.a("Could not open profile cleanup", new Object[0]), th2);
-                            a.getClass();
-                            Toast.makeText(activity, a("profile_cleanup_load_error", new Object[0]), 1).show();
-                            obj3 = Boolean.TRUE;
+            activity = null;
+            if (activity == null) {
+                return false;
+            }
+            rm rmVar2 = a;
+            try {
+                Result.Companion companion = Result.Companion;
+            } catch (Throwable th) {
+                Result.Companion companion2 = Result.Companion;
+                obj3 = ResultCompat.constructor(ResultKt.createFailure(th));
+            }
+            if (method.invoke(obj, Integer.valueOf(i)) == obj2) {
+                rmVar2.getClass();
+                ArrayList c2 = c(obj);
+                if (!c2.isEmpty()) {
+                    int size = c2.size();
+                    int i2 = 0;
+                    while (i2 < size) {
+                        Object obj5 = c2.get(i2);
+                        i2++;
+                        pm pmVar = (pm) obj5;
+                        if (pmVar.a == i && Intrinsics.areEqual(pmVar.b, str)) {
+                            a(activity, obj4, ymVar);
+                            obj3 = ResultCompat.constructor(Boolean.TRUE);
+                            Throwable th2 = ResultCompat.exceptionOrNull(obj3);
+                            if (th2 != null) {
+                                g7.a(6, g7.a("Could not open profile cleanup", new Object[0]), th2);
+                                a.getClass();
+                                Toast.makeText(activity, a("profile_cleanup_load_error", new Object[0]), 1).show();
+                                obj3 = Boolean.TRUE;
+                            }
+                            return ((Boolean) obj3).booleanValue();
                         }
-                        return ((Boolean) obj3).booleanValue();
                     }
                 }
             }
+            return false;
+    
+        } catch (Throwable th) {
+            throw se.sneaky(th);
         }
-        return false;
     }
 
     public static void b(final om omVar, final vm vmVar, final List list, final Set set, final Function1 function1) {
@@ -324,64 +345,69 @@ public final class rm {
     }
 
     public static void a(Activity activity, Object obj, ym ymVar) {
-        sm smVar;
-        Activity activity2;
-        String b2;
-        Object invoke;
-        if (a(activity)) {
-            if (e) {
-                Toast.makeText(activity, a("profile_cleanup_busy", new Object[0]), 1).show();
-                return;
-            }
-            xm.a.getClass();
-            Object invoke2 = ((Method) xm.g.getValue()).invoke(null, null);
-            if (invoke2 == null || (b2 = xm.b(invoke2)) == null || (invoke = ((Method) xm.j.getValue()).invoke(invoke2, null)) == null || !Intrinsics.areEqual(xm.a(invoke, "getUid"), b2)) {
-                smVar = null;
-            } else {
-                Object a2 = xm.a(invoke, "getSecUid");
-                smVar = new sm(b2, a2 instanceof String ? (String) a2 : null);
-            }
-            v9 v9Var = com.windukk.mod.i0.f;
-            Object invoke3 = v9Var.a(Class.forName(v9Var.a.b), new Class[0]).invoke(obj, null);
-            if (smVar == null || invoke3 == null) {
-                activity2 = activity;
-            } else {
-                if (Intrinsics.areEqual(xm.a(invoke3, "getUid"), smVar.a)) {
-                    final om omVar = new om(activity, new WeakReference(obj), ymVar, smVar);
-                    final AtomicBoolean atomicBoolean = new AtomicBoolean();
-                    final vm vmVar = new vm(ymVar, smVar);
-                    final Ref.ObjectRef objectRef = new Ref.ObjectRef();
-                    fn fnVar = new fn(activity, ymVar, new Function0() {
-                        public final Object invoke() {
-                            return rm.a(atomicBoolean);
-                        }
-                    }, new Function1() {
-                        public final Object invoke(Object obj2) {
-                            return rm.a(omVar, (tm) obj2);
-                        }
-                    }, new Function0() {
-                        public final Object invoke() {
-                            return rm.a(omVar, vmVar, atomicBoolean, objectRef);
-                        }
-                    }, new Function3() {
-                        public final Object invoke(Object obj2, Object obj3, Object obj4) {
-                            return rm.a(omVar, vmVar, (List) obj2, (Set) obj3, (Function1) obj4);
-                        }
-                    }, new Function1() {
-                        public final Object invoke(Object obj2) {
-                            return rm.a(omVar, (List) obj2);
-                        }
-                    });
-                    objectRef.element = fnVar;
-                    if (fnVar.g.g()) {
-                        fnVar.a(false);
-                        return;
-                    }
+        try {
+            sm smVar;
+            Activity activity2;
+            String b2;
+            Object invoke;
+            if (a(activity)) {
+                if (e) {
+                    Toast.makeText(activity, a("profile_cleanup_busy", new Object[0]), 1).show();
                     return;
                 }
-                activity2 = activity;
+                xm.a.getClass();
+                Object invoke2 = ((Method) xm.g.getValue()).invoke(null, null);
+                if (invoke2 == null || (b2 = xm.b(invoke2)) == null || (invoke = ((Method) xm.j.getValue()).invoke(invoke2, null)) == null || !Intrinsics.areEqual(xm.a(invoke, "getUid"), b2)) {
+                    smVar = null;
+                } else {
+                    Object a2 = xm.a(invoke, "getSecUid");
+                    smVar = new sm(b2, a2 instanceof String ? (String) a2 : null);
+                }
+                v9 v9Var = com.windukk.mod.i0.f;
+                Object invoke3 = v9Var.a(Class.forName(v9Var.a.b), new Class[0]).invoke(obj, null);
+                if (smVar == null || invoke3 == null) {
+                    activity2 = activity;
+                } else {
+                    if (Intrinsics.areEqual(xm.a(invoke3, "getUid"), smVar.a)) {
+                        final om omVar = new om(activity, new WeakReference(obj), ymVar, smVar);
+                        final AtomicBoolean atomicBoolean = new AtomicBoolean();
+                        final vm vmVar = new vm(ymVar, smVar);
+                        final Ref.ObjectRef objectRef = new Ref.ObjectRef();
+                        fn fnVar = new fn(activity, ymVar, new Function0() {
+                            public final Object invoke() {
+                                return rm.a(atomicBoolean);
+                            }
+                        }, new Function1() {
+                            public final Object invoke(Object obj2) {
+                                return rm.a(omVar, (tm) obj2);
+                            }
+                        }, new Function0() {
+                            public final Object invoke() {
+                                return rm.a(omVar, vmVar, atomicBoolean, objectRef);
+                            }
+                        }, new Function3() {
+                            public final Object invoke(Object obj2, Object obj3, Object obj4) {
+                                return rm.a(omVar, vmVar, (List) obj2, (Set) obj3, (Function1) obj4);
+                            }
+                        }, new Function1() {
+                            public final Object invoke(Object obj2) {
+                                return rm.a(omVar, (List) obj2);
+                            }
+                        });
+                        objectRef.element = fnVar;
+                        if (fnVar.g.g()) {
+                            fnVar.a(false);
+                            return;
+                        }
+                        return;
+                    }
+                    activity2 = activity;
+                }
+                Toast.makeText(activity2, a("profile_cleanup_account_changed", new Object[0]), 1).show();
             }
-            Toast.makeText(activity2, a("profile_cleanup_account_changed", new Object[0]), 1).show();
+    
+        } catch (Throwable th) {
+            throw se.sneaky(th);
         }
     }
 
@@ -394,7 +420,7 @@ public final class rm {
         Object obj;
         String str;
         String str2;
-        Object invoke;
+        Object invoke = null;
         a.getClass();
         Activity activity = omVar.a;
         if (a(activity)) {
@@ -564,30 +590,35 @@ public final class rm {
     }
 
     public static void b(Object obj) {
-        xm xmVar = xm.a;
-        String decrypt = "getView";
-        xmVar.getClass();
-        if (xm.a(obj, decrypt) == null) {
-            return;
-        }
-        if (com.windukk.mod.j0.a.a().isInstance(obj)) {
-            v9 v9Var = com.windukk.mod.j0.b;
-            v9Var.a(Class.forName(v9Var.a.b), new Class[0]).invoke(obj, null);
-            return;
-        }
-        Object a2 = xm.a(obj, "getChildFragmentManager");
-        if (a2 == null) {
-            return;
-        }
-        v9 v9Var2 = g9.b;
-        Object invoke = v9Var2.a(Class.forName(v9Var2.a.b), new Class[0]).invoke(a2, null);
-        List list = invoke instanceof List ? (List) invoke : null;
-        if (list == null) {
-            return;
-        }
-        Iterator it = CollectionsKt.filterNotNull(list).iterator();
-        while (it.hasNext()) {
-            b(it.next());
+        try {
+            xm xmVar = xm.a;
+            String decrypt = "getView";
+            xmVar.getClass();
+            if (xm.a(obj, decrypt) == null) {
+                return;
+            }
+            if (com.windukk.mod.j0.a.a().isInstance(obj)) {
+                v9 v9Var = com.windukk.mod.j0.b;
+                v9Var.a(Class.forName(v9Var.a.b), new Class[0]).invoke(obj, null);
+                return;
+            }
+            Object a2 = xm.a(obj, "getChildFragmentManager");
+            if (a2 == null) {
+                return;
+            }
+            v9 v9Var2 = g9.b;
+            Object invoke = v9Var2.a(Class.forName(v9Var2.a.b), new Class[0]).invoke(a2, null);
+            List list = invoke instanceof List ? (List) invoke : null;
+            if (list == null) {
+                return;
+            }
+            Iterator it = CollectionsKt.filterNotNull(list).iterator();
+            while (it.hasNext()) {
+                b(it.next());
+            }
+    
+        } catch (Throwable th) {
+            throw se.sneaky(th);
         }
     }
 
@@ -674,92 +705,97 @@ public final class rm {
     }
 
     public static final Unit a(om omVar, Object obj, Ref.IntRef intRef, AtomicBoolean atomicBoolean, List list) {
-        String decrypt;
-        Object obj2;
-        Object invoke;
-        Object obj3;
-        rm rmVar = a;
-        Activity activity = omVar.a;
-        rmVar.getClass();
-        if (!a(activity)) {
-            return Unit.INSTANCE;
-        }
-        Throwable th = ResultCompat.exceptionOrNull(obj);
-        if (th == null && intRef.element > 0 && !atomicBoolean.get()) {
-            try {
-                Result.Companion companion = Result.Companion;
-                xm.a.getClass();
-                invoke = ((Method) xm.g.getValue()).invoke(null, null);
-            } catch (Throwable th2) {
-                Result.Companion companion2 = Result.Companion;
-                obj2 = ResultCompat.constructor(ResultKt.createFailure(th2));
+        try {
+            String decrypt;
+            Object obj2;
+            Object invoke = null;
+            Object obj3;
+            rm rmVar = a;
+            Activity activity = omVar.a;
+            rmVar.getClass();
+            if (!a(activity)) {
+                return Unit.INSTANCE;
             }
-            if (Intrinsics.areEqual(invoke != null ? xm.b(invoke) : null, omVar.d.a) && (obj3 = omVar.b.get()) != null) {
-                v9 v9Var = com.windukk.mod.i0.d;
-                Object invoke2 = v9Var.a(Class.forName(v9Var.a.b), new Class[0]).invoke(obj3, null);
-                if (invoke2 != null) {
-                    v9 v9Var2 = com.windukk.mod.i0.e;
-                    Method a2 = v9Var2.a(Class.forName(v9Var2.a.b), b);
-                    ArrayList c2 = c(invoke2);
-                    int size = c2.size();
-                    int i = 0;
-                    while (i < size) {
-                        Object obj4 = c2.get(i);
-                        i++;
-                        pm pmVar = (pm) obj4;
-                        int i2 = pmVar.a;
-                        String str = pmVar.b;
-                        boolean z = omVar.c == ym.d && Intrinsics.areEqual(str, "profile_tab_private");
-                        if (Intrinsics.areEqual(str, omVar.c.a) || z) {
-                            Object invoke3 = a2.invoke(obj3, Integer.valueOf(i2));
-                            if (invoke3 != null) {
-                                if (omVar.c == ym.e) {
-                                    b(invoke3);
-                                } else if (com.windukk.mod.j0.e.a().isInstance(invoke3)) {
-                                    v9 v9Var3 = com.windukk.mod.j0.f;
-                                    Object invoke4 = v9Var3.a(Class.forName(v9Var3.a.b), new Class[0]).invoke(invoke3, null);
-                                    if (invoke4 != null) {
-                                        xm xmVar = xm.a;
-                                        String decrypt2 = "manualListRefresh";
-                                        xmVar.getClass();
-                                        xm.a(invoke4, decrypt2);
+            Throwable th = ResultCompat.exceptionOrNull(obj);
+            if (th == null && intRef.element > 0 && !atomicBoolean.get()) {
+                try {
+                    Result.Companion companion = Result.Companion;
+                    xm.a.getClass();
+                    invoke = ((Method) xm.g.getValue()).invoke(null, null);
+                } catch (Throwable th2) {
+                    Result.Companion companion2 = Result.Companion;
+                    obj2 = ResultCompat.constructor(ResultKt.createFailure(th2));
+                }
+                if (Intrinsics.areEqual(invoke != null ? xm.b(invoke) : null, omVar.d.a) && (obj3 = omVar.b.get()) != null) {
+                    v9 v9Var = com.windukk.mod.i0.d;
+                    Object invoke2 = v9Var.a(Class.forName(v9Var.a.b), new Class[0]).invoke(obj3, null);
+                    if (invoke2 != null) {
+                        v9 v9Var2 = com.windukk.mod.i0.e;
+                        Method a2 = v9Var2.a(Class.forName(v9Var2.a.b), b);
+                        ArrayList c2 = c(invoke2);
+                        int size = c2.size();
+                        int i = 0;
+                        while (i < size) {
+                            Object obj4 = c2.get(i);
+                            i++;
+                            pm pmVar = (pm) obj4;
+                            int i2 = pmVar.a;
+                            String str = pmVar.b;
+                            boolean z = omVar.c == ym.d && Intrinsics.areEqual(str, "profile_tab_private");
+                            if (Intrinsics.areEqual(str, omVar.c.a) || z) {
+                                Object invoke3 = a2.invoke(obj3, Integer.valueOf(i2));
+                                if (invoke3 != null) {
+                                    if (omVar.c == ym.e) {
+                                        b(invoke3);
+                                    } else if (com.windukk.mod.j0.e.a().isInstance(invoke3)) {
+                                        v9 v9Var3 = com.windukk.mod.j0.f;
+                                        Object invoke4 = v9Var3.a(Class.forName(v9Var3.a.b), new Class[0]).invoke(invoke3, null);
+                                        if (invoke4 != null) {
+                                            xm xmVar = xm.a;
+                                            String decrypt2 = "manualListRefresh";
+                                            xmVar.getClass();
+                                            xm.a(invoke4, decrypt2);
+                                        }
+                                    } else if (com.windukk.mod.j0.a.a().isInstance(invoke3)) {
+                                        v9 v9Var4 = com.windukk.mod.j0.b;
+                                        v9Var4.a(Class.forName(v9Var4.a.b), new Class[0]).invoke(invoke3, null);
+                                    } else if (com.windukk.mod.j0.c.a().isInstance(invoke3)) {
+                                        v9 v9Var5 = com.windukk.mod.j0.d;
+                                        v9Var5.a(Class.forName(v9Var5.a.b), String.class).invoke(invoke3, "fresh_from_assem");
                                     }
-                                } else if (com.windukk.mod.j0.a.a().isInstance(invoke3)) {
-                                    v9 v9Var4 = com.windukk.mod.j0.b;
-                                    v9Var4.a(Class.forName(v9Var4.a.b), new Class[0]).invoke(invoke3, null);
-                                } else if (com.windukk.mod.j0.c.a().isInstance(invoke3)) {
-                                    v9 v9Var5 = com.windukk.mod.j0.d;
-                                    v9Var5.a(Class.forName(v9Var5.a.b), String.class).invoke(invoke3, "fresh_from_assem");
                                 }
                             }
                         }
-                    }
-                    obj2 = ResultCompat.constructor(Unit.INSTANCE);
-                    Throwable th3 = ResultCompat.exceptionOrNull(obj2);
-                    if (th3 != null) {
-                        g7.a(6, g7.a("Could not refresh profile after cleanup", new Object[0]), th3);
+                        obj2 = ResultCompat.constructor(Unit.INSTANCE);
+                        Throwable th3 = ResultCompat.exceptionOrNull(obj2);
+                        if (th3 != null) {
+                            g7.a(6, g7.a("Could not refresh profile after cleanup", new Object[0]), th3);
+                        }
                     }
                 }
             }
+            if (th == null) {
+                decrypt = "profile_cleanup_done";
+            } else if (th instanceof mm) {
+                decrypt = "profile_cleanup_account_changed";
+            } else if (th instanceof CancellationException) {
+                decrypt = "profile_cleanup_stopped";
+            } else {
+                g7.a(6, g7.a("Could not remove profile item", new Object[0]), th);
+                decrypt = "profile_cleanup_remove_error";
+            }
+            rm rmVar2 = a;
+            String decrypt3 = "profile_cleanup_progress";
+            Object[] objArr = {Integer.valueOf(intRef.element), Integer.valueOf(list.size())};
+            rmVar2.getClass();
+            fc a3 = new fc(omVar.a).b((CharSequence) a(decrypt, new Object[0])).a((CharSequence) a(decrypt3, objArr));
+            a3.b(omVar.a.getString(R.string.ok), (Runnable) null);
+            a3.g();
+            return Unit.INSTANCE;
+    
+        } catch (Throwable th) {
+            throw se.sneaky(th);
         }
-        if (th == null) {
-            decrypt = "profile_cleanup_done";
-        } else if (th instanceof mm) {
-            decrypt = "profile_cleanup_account_changed";
-        } else if (th instanceof CancellationException) {
-            decrypt = "profile_cleanup_stopped";
-        } else {
-            g7.a(6, g7.a("Could not remove profile item", new Object[0]), th);
-            decrypt = "profile_cleanup_remove_error";
-        }
-        rm rmVar2 = a;
-        String decrypt3 = "profile_cleanup_progress";
-        Object[] objArr = {Integer.valueOf(intRef.element), Integer.valueOf(list.size())};
-        rmVar2.getClass();
-        fc a3 = new fc(omVar.a).b((CharSequence) a(decrypt, new Object[0])).a((CharSequence) a(decrypt3, objArr));
-        a3.b(omVar.a.getString(R.string.ok), (Runnable) null);
-        a3.g();
-        return Unit.INSTANCE;
     }
 
     public static boolean a(Activity activity) {

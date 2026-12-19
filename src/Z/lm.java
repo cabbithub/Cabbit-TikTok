@@ -29,7 +29,7 @@ public final class lm {
 
     public static final void a() {
         Object obj;
-        ArrayList arrayList;
+        ArrayList arrayList = null;
         lm lmVar = a;
         try {
             Result.Companion companion = Result.Companion;
@@ -53,7 +53,7 @@ public final class lm {
             Result.Companion companion2 = Result.Companion;
             obj = ResultCompat.constructor(ResultKt.createFailure(th));
         }
-        if (arrayList.isEmpty()) {
+        if (arrayList == null || arrayList.isEmpty()) {
             throw new IllegalStateException("apiExecuteGetJSONObject not found".toString());
         }
         int size = arrayList.size();

@@ -22,8 +22,9 @@ import java.util.Map;
 /* loaded from: D:\Miha\Projects\reverse\tiktokyou\build\extract\TikTok_You-5.2_47.9.3\apk\assets\tty\bundled\classes.dex */
 public abstract class u2 {
     public static void a() {
-        int i;
-        int i2;
+        Throwable th = null;
+        int i = 0;
+        int i2 = 0;
         int i3 = 0;
         w7[] w7VarArr = {h8.a, g8.a};
         int i4 = 0;
@@ -62,9 +63,9 @@ public abstract class u2 {
                                     i7++;
                                     i3 = i;
                                 }
-                            } catch (Throwable th) {
-                                th = th;
-                                g7.a(6, g7.a("Direct gate hook error (%s)", new Object[]{w7Var.b}), th);
+                            } catch (Throwable th0) {
+                                th = th0;
+                                g7.a(6, g7.a("Direct gate hook error (%s)", new Object[]{w7Var.b}), th0);
                                 i4++;
                                 i3 = i;
                             }
@@ -101,7 +102,7 @@ public abstract class u2 {
         linkedHashMap.put(i8.a, i8.b);
         linkedHashMap.put(j8.a, j8.b);
         linkedHashMap.put(f8.a, f8.b);
-        for (Map.Entry entry : linkedHashMap.entrySet()) {
+        for (Object _entryObj : linkedHashMap.entrySet()) { Map.Entry entry = (Map.Entry) _entryObj;
             w7 w7Var2 = (w7) entry.getKey();
             String[] strArr2 = (String[]) ((v9) entry.getValue()).c.clone();
             try {
@@ -190,7 +191,7 @@ public abstract class u2 {
             String decrypt2 = "blockSortFeatInFriendsV3";
             try {
                 a = se.a(obj.getClass(), decrypt, new Class[0]).invoke(obj, null);
-            } catch (NoSuchMethodException e) {
+            } catch (Throwable e) {
                 a = se.a(Object.class, obj, decrypt2);
             }
             if ((a instanceof Boolean) && ((Boolean) a).booleanValue()) {
@@ -200,7 +201,7 @@ public abstract class u2 {
             String decrypt4 = "aweme";
             try {
                 a2 = se.a(obj.getClass(), decrypt3, new Class[0]).invoke(obj, null);
-            } catch (NoSuchMethodException e2) {
+            } catch (Throwable e2) {
                 a2 = se.a(Object.class, obj, decrypt4);
             }
             if (a2 == null) {

@@ -16,7 +16,7 @@ public final class d4$hookPhotoGalleryTempDir$1 extends HookMethod {
         this.b = field;
     }
 
-    public void afterHookedMethod(HookMethod.HookMethodParam hookMethodParam) {
+    public void afterHookedMethod(HookMethod.HookMethodParam hookMethodParam) throws Throwable {
         if (this.a.mkdirs() || this.a.isDirectory()) {
             this.b.set(hookMethodParam.thisObject, this.a.getAbsolutePath());
         }

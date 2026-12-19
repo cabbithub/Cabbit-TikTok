@@ -75,6 +75,7 @@ import ni.shikatu.kotlin.jvm.internal.Ref;
 /* loaded from: D:\Miha\Projects\reverse\tiktokyou\build\extract\TikTok_You-5.2_47.9.3\apk\assets\tty\bundled\classes.dex */
 public final class Main {
     public static final Main INSTANCE;
+    private static final String REAL_VERSION = "47.9.3";
     public static final String MOD_VERSION;
     public static final int versionCode;
     public static Context appContext;
@@ -87,8 +88,8 @@ public final class Main {
     }
 
     public static final String userAgent(String str) {
-        String str2 = b;
-        return io.a("pqh3F4jNdKcy2gJ2raFWlMmoVW+X8RlyoUO+4tLxRf8=", "3jvHDF3KmZG0tZpr", "aes", new StringBuilder(), str).append("/").append(str2).append(" (").append(c).append(")").toString();
+        String str2 = REAL_VERSION;
+        return io.a("pqh3F4jNdKcy2gJ2raFWlMmoVW+X8RlyoUO+4tLxRf8=", "3jvHDF3KmZG0tZpr", "aes", new StringBuilder(), str).append("/").append(str2).append(" (").append(versionCode).append(")").toString();
     }
 
     @JvmStatic
@@ -113,7 +114,6 @@ public final class Main {
         });
         ac.a(context);
         l7 l7Var = k7.a;
-        int i = UnlockLimitsHooks.a;
         try {
             ArrayList a2 = j7.a(context);
             if (!a2.isEmpty()) {
@@ -247,7 +247,7 @@ public final class Main {
         application.registerActivityLifecycleCallbacks(new zn(intRef, handler, new Runnable() {
             @Override
             public final void run() {
-                Main.dp(booleanRef);
+                Main.a(booleanRef);
             }
         }, booleanRef, z));
     }

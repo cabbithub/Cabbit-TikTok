@@ -160,7 +160,7 @@ public abstract class v1 {
         try {
             x0.a(x0.b(context), b2);
             x0.b(new File(x0.a(context), "supporters_fetch.stamp"));
-        } catch (IOException e2) {
+        } catch (Throwable e2) {
             g7.a(6, g7.a("Failed to persist build fallback: %s", new Object[]{e2.getMessage()}), null);
         }
         d(context);
@@ -176,7 +176,7 @@ public abstract class v1 {
 
     public static void d(Context context) {
         LinkedHashSet linkedHashSet = new LinkedHashSet();
-        for (x1 x1Var : c.values()) {
+        for (x1 x1Var : (Iterable<x1>) c.values()) {
             if (x1Var != null && a2.a(x1Var.b)) {
                 linkedHashSet.add(b(context, x1Var.b));
             }
@@ -249,7 +249,7 @@ public abstract class v1 {
                 public final void run() {
                     v1.i();
                 }
-            }, q.a() + 3600000, 3600000L, TimeUnit.MILLISECONDS);
+            }, Z.q.a() + 3600000, 3600000L, TimeUnit.MILLISECONDS);
         }
     }
 
@@ -315,7 +315,7 @@ public abstract class v1 {
     }
 
     public static String k() {
-        Object invoke;
+        Object invoke = null;
         try {
             e9 e9Var = l9.a;
             Class<?> cls = Class.forName("X.03sH");
@@ -337,15 +337,20 @@ public abstract class v1 {
             g7.a(6, String.valueOf(decrypt), th);
         }
         if (invoke != null) {
-            if (Boolean.TRUE.equals(se.a(invoke.getClass(), "isLogin", new Class[0]).invoke(invoke, null))) {
-                Object invoke2 = se.a(invoke.getClass(), "getCurUserId", new Class[0]).invoke(invoke, null);
-                if (invoke2 instanceof String) {
-                    String str = (String) invoke2;
-                    if (!af$$ExternalSyntheticBackport0.m(str)) {
-                        B = str.trim();
-                        return B;
+            try {
+                if (Boolean.TRUE.equals(se.a(invoke.getClass(), "isLogin", new Class[0]).invoke(invoke, null))) {
+                    Object invoke2 = se.a(invoke.getClass(), "getCurUserId", new Class[0]).invoke(invoke, null);
+                    if (invoke2 instanceof String) {
+                        String str = (String) invoke2;
+                        if (!af$$ExternalSyntheticBackport0.m(str)) {
+                            B = str.trim();
+                            return B;
+                        }
                     }
+                    B = null;
+                    return null;
                 }
+            } catch (Throwable th2) {
                 B = null;
                 return null;
             }
@@ -365,7 +370,7 @@ public abstract class v1 {
         x1 x1Var4;
         int i4;
         v0 v0Var;
-        Object r3;
+        int r3;
         int max;
         Bitmap bitmap;
         Bitmap bitmap2;
@@ -520,7 +525,7 @@ public abstract class v1 {
         }
         if (a(bitmap5)) {
             try {
-                bitmap = Bitmap.createScaledBitmap(bitmap5, Math.max((int) r3, max), Math.max((int) r3, max2), r3);
+                bitmap = Bitmap.createScaledBitmap(bitmap5, Math.max((int) r3, max), Math.max((int) r3, max2), true);
             } catch (Throwable th) {
                 String decrypt3 = "Failed to scale badge bitmap: %s";
                 Object obj = g7.a;
@@ -641,7 +646,7 @@ public abstract class v1 {
 
     public static Object b(Object obj) {
         v9 v9Var;
-        Object invoke;
+        Object invoke = null;
         Class<?> cls = obj.getClass();
         if (ProfileNavbarNickNameProtocol.class.isAssignableFrom(cls)) {
             v9Var = na.b;
@@ -796,7 +801,7 @@ public abstract class v1 {
 
     public static CharSequence a(TextView textView, CharSequence charSequence) {
         float f2;
-        Object r1;
+        CharSequence r1;
         int length;
         int indexOf;
         x1 x1Var;
@@ -848,28 +853,29 @@ public abstract class v1 {
         if (!obj.contains("\ufdd0") || obj.contains("⁣⁣⁤")) {
             r1 = charSequence2;
         } else {
-            r1 = new SpannableStringBuilder(charSequence2);
+            SpannableStringBuilder r1sb = new SpannableStringBuilder(charSequence2);
             int i3 = 0;
             while (true) {
-                i3 = r1.toString().indexOf("\ufdd0", i3);
+                i3 = r1sb.toString().indexOf("\ufdd0", i3);
                 if (i3 < 0) {
                     break;
                 }
-                r1.replace(i3, i3 + 1, "");
+                r1sb.replace(i3, i3 + 1, "");
             }
             if (charSequence2.toString().contains("\ufdd0")) {
                 String a3 = a(charSequence2);
                 if (!a3.isEmpty()) {
                     x1Var = (x1) g.get(a3);
-                    if (x1Var != null && !r1.toString().contains("⁣⁣⁤")) {
-                        r1.append("⁣⁣⁤" + a(x1Var) + "⁤⁣⁣");
+                    if (x1Var != null && !r1sb.toString().contains("⁣⁣⁤")) {
+                        r1sb.append("⁣⁣⁤" + a(x1Var) + "⁤⁣⁣");
                     }
                 }
             }
             x1Var = null;
             if (x1Var != null) {
-                r1.append("⁣⁣⁤" + a(x1Var) + "⁤⁣⁣");
+                r1sb.append("⁣⁣⁤" + a(x1Var) + "⁤⁣⁣");
             }
+            r1 = r1sb;
         }
         String obj2 = r1.toString();
         if (!obj2.contains("⁣⁣⁤") && !obj2.contains("\ufdd0")) {
@@ -898,6 +904,8 @@ public abstract class v1 {
                 }
                 i4 = indexOf2 + str.length();
                 z3 = true;
+            } else {
+                break;
             }
         }
         boolean z4 = false;
@@ -926,7 +934,7 @@ public abstract class v1 {
     }
 
     public static void b(Activity activity, FrameLayout frameLayout) {
-        WindowManager windowManager;
+        WindowManager windowManager = null;
         l.remove(activity);
         if (frameLayout == null) {
             return;
@@ -993,7 +1001,7 @@ public abstract class v1 {
         if (a2.a(b2)) {
             if (context != null && r.compareAndSet(false, true)) {
                 try {
-                    for (Map.Entry entry : x0.c(context).entrySet()) {
+                    for (Object _entryObj : x0.c(context).entrySet()) { Map.Entry entry = (Map.Entry) _entryObj;
                         String b3 = a2.b((String) entry.getKey());
                         String b4 = a2.b((String) entry.getValue());
                         if (a2.a(b3) && a2.a(b4)) {
@@ -1128,7 +1136,7 @@ public abstract class v1 {
 
     public static w0 a(final String str, boolean z2) {
         if (z2) {
-            return (w0) t.a(new Callable() {
+            return (w0) Z.t.a(new Callable() {
                 @Override
                 public final Object call() {
                     w0 a2;
@@ -1150,7 +1158,7 @@ public abstract class v1 {
         g.clear();
         h.clear();
         LinkedHashMap linkedHashMap2 = new LinkedHashMap();
-        for (x1 x1Var : linkedHashMap.values()) {
+        for (x1 x1Var : (Iterable<x1>) linkedHashMap.values()) {
             if (x1Var != null && !TextUtils.isEmpty(x1Var.a) && !TextUtils.isEmpty(x1Var.f)) {
                 linkedHashMap2.put(x1Var.a, x1Var.f);
             }
@@ -1633,14 +1641,14 @@ public abstract class v1 {
                 return;
             }
             StringBuilder sb = new StringBuilder();
-            for (Map.Entry entry : concurrentHashMap.entrySet()) {
+            for (Object _entryObj : concurrentHashMap.entrySet()) { Map.Entry entry = (Map.Entry) _entryObj;
                 if (!TextUtils.isEmpty((CharSequence) entry.getKey()) && !TextUtils.isEmpty((CharSequence) entry.getValue())) {
                     sb.append((String) entry.getKey()).append('\t').append((String) entry.getValue()).append('\n');
                 }
             }
             try {
                 x0.a(new File(x0.a(context), "image_redirects.txt"), sb.toString());
-            } catch (IOException e2) {
+            } catch (Throwable e2) {
                 g7.a(6, g7.a("Failed to write badge image redirects: %s", new Object[]{e2.getMessage()}), null);
             }
         }
@@ -1651,14 +1659,14 @@ public abstract class v1 {
         try {
             char[] cArr = x0.a;
             String a2 = Main.userAgent("BadgeHooks");
-            AtomicBoolean atomicBoolean = t.a;
-            s a3 = t.a(str, a2, null, 16777216, MapsKt.emptyMap());
+            AtomicBoolean atomicBoolean = Z.t.a;
+            s a3 = Z.t.a(str, a2, null, 16777216, MapsKt.emptyMap());
             byte[] bArr = a3.b;
             String str2 = a3.d;
             if (bArr != null && bArr.length != 0) {
                 Bitmap a4 = w4.a(bArr, 512);
                 if (a4 != null) {
-                    String b2 = a2.b(str2);
+                    String b2 = Z.a2.b(str2);
                     w4.a(x0.a(context, b2), a4);
                     if (!TextUtils.equals(b2, str)) {
                         a(str, context, b2);

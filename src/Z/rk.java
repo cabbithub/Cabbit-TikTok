@@ -190,7 +190,8 @@ public final class rk {
         }
         if (this.k != null) {
             LinkedHashSet linkedHashSet = new LinkedHashSet();
-            for (String str : this.d) {
+            for (Object _o : this.d) {
+                String str = (String) _o;
                 if (str.equals(this.k)) {
                     str = trim;
                 }
@@ -273,7 +274,7 @@ public final class rk {
             }
         });
         LinearLayout.LayoutParams layoutParams = new LinearLayout.LayoutParams(this.b.a(28.0f), this.b.a(28.0f));
-        layoutParams.leftMargin = this.b.a(8);
+        layoutParams.leftMargin = this.b.a((float) 8);
         c.addView(a2, layoutParams);
         ImageView a3 = a("ic_close", -7171947, new Runnable() {
             @Override
@@ -282,7 +283,7 @@ public final class rk {
             }
         });
         LinearLayout.LayoutParams layoutParams2 = new LinearLayout.LayoutParams(this.b.a(28.0f), this.b.a(28.0f));
-        layoutParams2.leftMargin = this.b.a(4);
+        layoutParams2.leftMargin = this.b.a((float) 4);
         c.addView(a3, layoutParams2);
         return c;
     }
@@ -303,7 +304,7 @@ public final class rk {
 
     public final LinearLayout.LayoutParams a(int i) {
         LinearLayout.LayoutParams layoutParams = new LinearLayout.LayoutParams(-1, -2);
-        layoutParams.bottomMargin = this.b.a(i);
+        layoutParams.bottomMargin = this.b.a((float) i);
         return layoutParams;
     }
 }

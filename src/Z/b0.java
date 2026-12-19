@@ -148,13 +148,11 @@ public final class b0 {
     public static void b(final Context context, final String str, long j) {
         if (d.compareAndSet(false, true)) {
             Context applicationContext = context.getApplicationContext();
-            if (applicationContext != null) {
-                context = applicationContext;
-            }
+            final Context ctx = applicationContext != null ? applicationContext : context;
             b.postDelayed(new Runnable() {
                 @Override
                 public final void run() {
-                    b0.b(context, str);
+                    b0.b(ctx, str);
                 }
             }, j);
         }
@@ -217,7 +215,7 @@ public final class b0 {
             ZonedDateTime now = ZonedDateTime.now();
             acVar.getClass();
             ZonedDateTime withNano = now.withHour(ac.e().u).withMinute(ac.e().v).withSecond(0).withNano(0);
-            final LocalDate localDate2 = null;
+            LocalDate localDate2 = null;
             if (!now.isBefore(withNano) && now.isBefore(withNano.plusHours(12L))) {
                 localDate = withNano.toLocalDate();
             } else {
@@ -235,10 +233,11 @@ public final class b0 {
                 }
             }
             if (localDate2 != null && e.compareAndSet(false, true)) {
+                final LocalDate scheduledDate = localDate2;
                 f.execute(new Runnable() {
                     @Override
                     public final void run() {
-                        b0.a(context, str, localDate2);
+                        b0.a(context, str, scheduledDate);
                     }
                 });
             }

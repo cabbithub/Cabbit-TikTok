@@ -12,6 +12,7 @@ import java.io.File;
 import java.io.FileFilter;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
+import java.io.IOException;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.Iterator;
@@ -180,7 +181,12 @@ public abstract class fm {
 
     public static void a(Context context, List list, File file) {
         byte[] bArr = new byte[65536];
-        ZipOutputStream zipOutputStream = new ZipOutputStream(new FileOutputStream(file));
+        ZipOutputStream zipOutputStream;
+        try {
+            zipOutputStream = new ZipOutputStream(new FileOutputStream(file));
+        } catch (IOException e) {
+            throw se.sneaky(e);
+        }
         try {
             Iterator it = list.iterator();
             while (it.hasNext()) {
@@ -223,7 +229,7 @@ public abstract class fm {
             } catch (Throwable th2) {
                 th.addSuppressed(th2);
             }
-            throw th;
+            throw se.sneaky(th);
         }
     }
 

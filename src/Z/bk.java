@@ -19,7 +19,7 @@ public final class bk {
         a = new bk();
     }
 
-    public static void a() {
+    public static void a() throws Exception {
         v9 v9Var = f9.a;
         Class<?> cls = Class.forName("com.ss.android.ugc.aweme.im.sharepanel.api.experiment.ForwardLimitSetting");
         v9 v9Var2 = f9.a;
@@ -33,7 +33,7 @@ public final class bk {
         throw new IllegalStateException(("Unexpected category share-recipient limit return type: " + a2).toString());
     }
 
-    public static void b() {
+    public static void b() throws Exception {
         v9 v9Var = j9.a;
         Class<?> cls = Class.forName("com.ss.android.ugc.aweme.im.chatlist.impl.IMChatListImpl");
         Method a2 = j9.a.a(cls, Class.forName("X.0CYl"), Activity.class, Class.forName("X.02wj"));
@@ -45,7 +45,7 @@ public final class bk {
         throw new IllegalStateException(("Unexpected pinned-chat guard return type: " + a2).toString());
     }
 
-    public static void c() {
+    public static void c() throws Exception {
         HookBridge.hookMethod(BaseBundle.class.getMethod("getInt", String.class, Integer.TYPE), new bk$after$1());
     }
 

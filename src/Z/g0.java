@@ -144,6 +144,7 @@ public final class g0 {
                     String key = entry.getKey();
                     Object value = entry.getValue();
                     String str3 = null;
+                    Object e0Obj = null;
                     if (linkedHashMap == null || linkedHashMap.containsKey(key)) {
                         String str4 = value instanceof String ? (String) value : null;
                         List split$default = str4 != null ? StringsKt.split$default(str4, new char[]{1}, false, 2, 2, (Object) null) : null;
@@ -159,18 +160,20 @@ public final class g0 {
                                 if (str2 != null && !StringsKt.isBlank(str2)) {
                                     str3 = str2;
                                 }
-                                str3 = new e0(key, str, str3, (linkedHashMap != null || (num = (Integer) linkedHashMap.get(key)) == null) ? 0 : num.intValue());
+                                e0Obj = new e0(key, str, str3, (linkedHashMap == null || (num = (Integer) linkedHashMap.get(key)) == null) ? 0 : num.intValue());
                             }
                         }
-                        str = null;
-                        str2 = (String) CollectionsKt.getOrNull(split$default, 1);
-                        if (str2 != null) {
-                            str3 = str2;
+                        if (e0Obj == null) {
+                            str = null;
+                            str2 = (String) CollectionsKt.getOrNull(split$default, 1);
+                            if (str2 != null) {
+                                str3 = str2;
+                            }
+                            e0Obj = new e0(key, str, str3, (linkedHashMap == null || (num = (Integer) linkedHashMap.get(key)) == null) ? 0 : num.intValue());
                         }
-                        str3 = new e0(key, str, str3, (linkedHashMap != null || (num = (Integer) linkedHashMap.get(key)) == null) ? 0 : num.intValue());
                     }
-                    if (str3 != null) {
-                        arrayList.add(str3);
+                    if (e0Obj != null) {
+                        arrayList.add(e0Obj);
                     }
                 }
                 sortedWith = CollectionsKt.sortedWith(arrayList, new f0());

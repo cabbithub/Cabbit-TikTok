@@ -57,50 +57,65 @@ public abstract class vj {
     }
 
     public static String a(Object obj) {
-        if (a()) {
-            try {
-                return (String) b.invoke(a, obj);
-            } catch (InvocationTargetException e) {
-                Throwable cause = e.getCause();
-                Throwable th = e;
-                if (cause != null) {
-                    th = e.getCause();
+        try {
+            if (a()) {
+                try {
+                    return (String) b.invoke(a, obj);
+                } catch (InvocationTargetException e) {
+                    Throwable cause = e.getCause();
+                    Throwable th = e;
+                    if (cause != null) {
+                        th = e.getCause();
+                    }
+                    if (th instanceof Exception) {
+                        throw ((Exception) th);
+                    }
+                    throw new RuntimeException(th);
                 }
-                if (th instanceof Exception) {
-                    throw ((Exception) th);
-                }
-                throw new RuntimeException(th);
             }
+            throw new IllegalStateException("Gson is not available");
+    
+        } catch (Throwable th) {
+            throw se.sneaky(th);
         }
-        throw new IllegalStateException("Gson is not available");
     }
 
     public static Object a(String str, Type type) {
-        if (a()) {
-            try {
-                return c.invoke(a, str, type);
-            } catch (InvocationTargetException e) {
-                Throwable cause = e.getCause();
-                Throwable th = e;
-                if (cause != null) {
-                    th = e.getCause();
+        try {
+            if (a()) {
+                try {
+                    return c.invoke(a, str, type);
+                } catch (InvocationTargetException e) {
+                    Throwable cause = e.getCause();
+                    Throwable th = e;
+                    if (cause != null) {
+                        th = e.getCause();
+                    }
+                    if (th instanceof Exception) {
+                        throw ((Exception) th);
+                    }
+                    throw new RuntimeException(th);
                 }
-                if (th instanceof Exception) {
-                    throw ((Exception) th);
-                }
-                throw new RuntimeException(th);
             }
+            throw new IllegalStateException("Gson is not available");
+    
+        } catch (Throwable th) {
+            throw se.sneaky(th);
         }
-        throw new IllegalStateException("Gson is not available");
     }
 
     public static String a(String str) {
-        Object nextValue = new JSONTokener(str.trim()).nextValue();
-        boolean z = nextValue instanceof JSONObject;
-        if (z || (nextValue instanceof JSONArray)) {
-            return z ? ((JSONObject) nextValue).toString(2) : ((JSONArray) nextValue).toString(2);
+        try {
+            Object nextValue = new JSONTokener(str.trim()).nextValue();
+            boolean z = nextValue instanceof JSONObject;
+            if (z || (nextValue instanceof JSONArray)) {
+                return z ? ((JSONObject) nextValue).toString(2) : ((JSONArray) nextValue).toString(2);
+            }
+            throw new JSONException("Expected JSON object or array");
+    
+        } catch (Throwable th) {
+            throw se.sneaky(th);
         }
-        throw new JSONException("Expected JSON object or array");
     }
 
     public static boolean a(Class cls) {

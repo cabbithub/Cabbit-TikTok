@@ -39,7 +39,7 @@ public abstract class el {
         c = new Handler(Looper.getMainLooper());
     }
 
-    public static ArrayList a(final Fragment fragment, Object obj, final Comment comment, final WeakReference weakReference) {
+    public static ArrayList a(final Fragment fragment, Object obj, final Comment comment, final WeakReference weakReference) throws Exception {
         int i2;
         Constructor<?> constructor;
         Object obj2;
@@ -88,7 +88,7 @@ public abstract class el {
                     i = obj2;
                     g = constructor;
                 } else {
-                    throw new NoSuchMethodException(cls.getName() + " default-mask constructor");
+                    throw se.sneaky(new NoSuchMethodException(cls.getName() + " default-mask constructor"));
                 }
             }
         }
@@ -119,7 +119,7 @@ public abstract class el {
         }), null, 48), list.get(i4), 16);
     }
 
-    public static ArrayList a(Fragment fragment, Object obj, Comment comment, Object obj2) {
+    public static ArrayList a(Fragment fragment, Object obj, Comment comment, Object obj2) throws Exception {
         Object a2;
         if (obj instanceof List) {
             Boolean bool = Boolean.TRUE;
@@ -168,14 +168,14 @@ public abstract class el {
         try {
             method.invoke(obj, null);
             a(fragment);
-        } catch (ReflectiveOperationException e2) {
+        } catch (Exception e2) {
             String decrypt = "Comment repost click error";
             Object obj2 = g7.a;
             g7.a(6, String.valueOf(decrypt), e2);
         }
     }
 
-    public static ArrayList a(List list, int i2, Object obj, Object obj2, int i3) {
+    public static ArrayList a(List list, int i2, Object obj, Object obj2, int i3) throws Exception {
         Object obj3 = e.get(obj);
         Object obj4 = obj2 == null ? null : e.get(obj2);
         if (obj3 != null) {
@@ -313,7 +313,11 @@ public abstract class el {
         if (activity != null && activity.getWindow() != null) {
             arrayList.add(activity.getWindow().getDecorView());
         }
-        a(fragment);
+        try {
+            a(fragment);
+        } catch (Exception e2) {
+            g7.a(6, String.valueOf("Comment image panel dismiss error"), e2);
+        }
         c.postDelayed(new Runnable() {
             @Override
             public final void run() {
@@ -322,7 +326,7 @@ public abstract class el {
         }, 350L);
     }
 
-    public static void a(Fragment fragment) {
+    public static void a(Fragment fragment) throws Exception {
         for (Fragment fragment2 = fragment; fragment2 != null; fragment2 = fragment2.getParentFragment()) {
             try {
                 if (fragment2 instanceof DialogFragment) {

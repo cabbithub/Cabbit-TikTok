@@ -16,7 +16,7 @@ public final class r2 implements InvocationHandler {
     }
 
     @Override
-    public final Object invoke(Object obj, Method method, Object[] objArr) {
+    public final Object invoke(Object obj, Method method, Object[] objArr) throws Throwable {
         if (this.a.containsKey(method.getName())) {
             return this.a.get(method.getName());
         }

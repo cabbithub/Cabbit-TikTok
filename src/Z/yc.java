@@ -26,54 +26,59 @@ public abstract class yc {
     }
 
     public static void a() {
-        Method a2;
         try {
-            a2 = z9.b.a(z9.a.a(), new Class[0]);
+            Method a2 = null;
+            try {
+                a2 = z9.b.a(z9.a.a(), new Class[0]);
+            } catch (Throwable th) {
+                String decrypt = "Count-options error";
+                Object obj = g7.a;
+                g7.a(6, String.valueOf(decrypt), th);
+            }
+            if (List.class.isAssignableFrom(a2.getReturnType())) {
+                HookBridge.hookMethod(a2, new sc());
+                a2.getName();
+                try {
+                    Class a3 = y9.a.a();
+                    Method a4 = y9.b.a(a3, new Class[0]);
+                    Method a5 = y9.c.a(a3, new Class[0]);
+                    Method a6 = y9.d.a(a3, new Class[0]);
+                    HookBridge.hookMethod(a4, new tc());
+                    HookBridge.hookMethod(a5, new uc());
+                    HookBridge.hookMethod(a6, new vc());
+                } catch (Throwable th2) {
+                    String decrypt2 = "Count-metadata error";
+                    Object obj2 = g7.a;
+                    g7.a(6, String.valueOf(decrypt2), th2);
+                }
+                try {
+                    Class a7 = x9.a.a();
+                    Method a8 = x9.b.a(a7, new Class[0]);
+                    b = x9.c.a(a7, new Class[0]);
+                    d = z9.c.a(z9.a.a(), new Class[0]);
+                    HookBridge.hookMethod(a8, new qc());
+                    a8.getName();
+                } catch (Throwable th3) {
+                    String decrypt3 = "Cache-count restore error: ";
+                    Object obj3 = g7.a;
+                    g7.a(6, String.valueOf(decrypt3), th3);
+                }
+                try {
+                    Method a9 = aa.b.a(aa.a.a(), Boolean.TYPE);
+                    HookBridge.hookMethod(a9, new rc());
+                    a9.getName();
+                    return;
+                } catch (Throwable th4) {
+                    String decrypt4 = "Cleanup-disable error";
+                    Object obj4 = g7.a;
+                    g7.a(6, String.valueOf(decrypt4), th4);
+                    return;
+                }
+            }
+            throw new NoSuchMethodException("Unexpected offline count-options return type: " + a2);
+    
         } catch (Throwable th) {
-            String decrypt = "Count-options error";
-            Object obj = g7.a;
-            g7.a(6, String.valueOf(decrypt), th);
+            throw se.sneaky(th);
         }
-        if (List.class.isAssignableFrom(a2.getReturnType())) {
-            HookBridge.hookMethod(a2, new sc());
-            a2.getName();
-            try {
-                Class a3 = y9.a.a();
-                Method a4 = y9.b.a(a3, new Class[0]);
-                Method a5 = y9.c.a(a3, new Class[0]);
-                Method a6 = y9.d.a(a3, new Class[0]);
-                HookBridge.hookMethod(a4, new tc());
-                HookBridge.hookMethod(a5, new uc());
-                HookBridge.hookMethod(a6, new vc());
-            } catch (Throwable th2) {
-                String decrypt2 = "Count-metadata error";
-                Object obj2 = g7.a;
-                g7.a(6, String.valueOf(decrypt2), th2);
-            }
-            try {
-                Class a7 = x9.a.a();
-                Method a8 = x9.b.a(a7, new Class[0]);
-                b = x9.c.a(a7, new Class[0]);
-                d = z9.c.a(z9.a.a(), new Class[0]);
-                HookBridge.hookMethod(a8, new qc());
-                a8.getName();
-            } catch (Throwable th3) {
-                String decrypt3 = "Cache-count restore error: ";
-                Object obj3 = g7.a;
-                g7.a(6, String.valueOf(decrypt3), th3);
-            }
-            try {
-                Method a9 = aa.b.a(aa.a.a(), Boolean.TYPE);
-                HookBridge.hookMethod(a9, new rc());
-                a9.getName();
-                return;
-            } catch (Throwable th4) {
-                String decrypt4 = "Cleanup-disable error";
-                Object obj4 = g7.a;
-                g7.a(6, String.valueOf(decrypt4), th4);
-                return;
-            }
-        }
-        throw new NoSuchMethodException("Unexpected offline count-options return type: " + a2);
     }
 }

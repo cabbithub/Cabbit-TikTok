@@ -12,15 +12,19 @@ public interface i2 {
     };
 
     static  String b(Object obj) {
-        Object invoke = se.a(obj.getClass(), "getExtra", new Class[0]).invoke(obj, null);
-        if (invoke == null) {
+        try {
+            Object invoke = se.a(obj.getClass(), "getExtra", new Class[0]).invoke(obj, null);
+            if (invoke == null) {
+                return null;
+            }
+            Object invoke2 = se.a(invoke.getClass(), "getImUser", new Class[0]).invoke(invoke, null);
+            if (invoke2 instanceof IMUser) {
+                return ((IMUser) invoke2).getUid();
+            }
+            return null;
+        } catch (Throwable th) {
             return null;
         }
-        Object invoke2 = se.a(invoke.getClass(), "getImUser", new Class[0]).invoke(invoke, null);
-        if (invoke2 instanceof IMUser) {
-            return ((IMUser) invoke2).getUid();
-        }
-        return null;
     }
 
     String a(Object obj);

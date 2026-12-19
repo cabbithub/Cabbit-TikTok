@@ -24,6 +24,7 @@ public final class w extends Drawable {
     public final void draw(Canvas canvas) {
         float f = getBounds().left;
         float f2 = getBounds().top;
+        float r3 = this.b;
         for (int i = 0; i < 3; i++) {
             float f3 = f2 + (((i * 6) + 2) * r3);
             canvas.drawCircle((r3 * 2) + f, f3, this.b * 1.3f, this.a);

@@ -40,6 +40,7 @@ public final class mi {
         Object obj2;
         miVar.getClass();
         String decrypt = "ttmod_settings";
+        String r1 = null;
         e9 e9Var = ab.b;
         if (obj != null) {
             try {
@@ -56,86 +57,92 @@ public final class mi {
     }
 
     public static void b() {
-        Object obj;
-        Class<?> cls;
-        ArrayList arrayList;
-        v9 v9Var = xa.a;
-        Class<?> cls2 = Class.forName("X.1Cji");
-        ClassLoader classLoader = cls2.getClassLoader();
-        if (classLoader != null) {
-            Class<?> cls3 = Class.forName("X.1Cj5", false, classLoader);
-            Class<?> cls4 = Class.forName("X.1CdG", false, classLoader);
-            v9 v9Var2 = bb.a;
-            Class<?> cls5 = Class.forName("X.1CjB", false, classLoader);
-            v9 v9Var3 = ab.a;
-            Class<?> cls6 = Class.forName("com.ss.android.ugc.aweme.setting.ui.rvmpcompose.group.privacy.cell.PrivacyItemVM", false, classLoader);
-            v9 v9Var4 = xa.a;
-            String str = v9Var4.c[0];
-            Set hookAllMethods = HookBridge.hookAllMethods(cls2, str, new mi$after$1(cls3, cls4));
-            if (!hookAllMethods.isEmpty()) {
-                v9 v9Var5 = bb.a;
-                String str2 = v9Var5.c[0];
-                Set hookAllMethods2 = HookBridge.hookAllMethods(cls5, str2, new mi$before$1());
-                if (!hookAllMethods2.isEmpty()) {
-                    v9 v9Var6 = ab.a;
-                    String str3 = v9Var6.c[0];
-                    Set hookAllMethods3 = HookBridge.hookAllMethods(cls6, str3, new mi$before$2(classLoader));
-                    if (!hookAllMethods3.isEmpty()) {
-                        w7 w7Var = wa.a;
-                        Pair pair = TuplesKt.to(w7Var, wa.b);
-                        Pair pair2 = TuplesKt.to(w7Var, wa.c);
-                        w7 w7Var2 = za.a;
-                        for (Pair pair3 : CollectionsKt.listOf(new Pair[]{pair, pair2, TuplesKt.to(w7Var2, za.c), TuplesKt.to(w7Var2, za.b)})) {
-                            w7 w7Var3 = (w7) pair3.component1();
-                            v9 v9Var7 = (v9) pair3.component2();
-                            try {
-                                Result.Companion companion = Result.Companion;
-                                cls = Class.forName(w7Var3.b, false, classLoader);
-                                String[] strArr = (String[]) v9Var7.c.clone();
-                                Set set = ArraysKt.toSet(strArr);
-                                Method[] declaredMethods = cls.getDeclaredMethods();
-                                arrayList = new ArrayList();
-                                for (Method method : declaredMethods) {
-                                    if (set.contains(method.getName())) {
-                                        arrayList.add(method);
+        try {
+
+            Object obj;
+            Class<?> cls = null;
+            ArrayList arrayList = null;
+            v9 v9Var = xa.a;
+            Class<?> cls2 = Class.forName("X.1Cji");
+            ClassLoader classLoader = cls2.getClassLoader();
+            if (classLoader != null) {
+                Class<?> cls3 = Class.forName("X.1Cj5", false, classLoader);
+                Class<?> cls4 = Class.forName("X.1CdG", false, classLoader);
+                v9 v9Var2 = bb.a;
+                Class<?> cls5 = Class.forName("X.1CjB", false, classLoader);
+                v9 v9Var3 = ab.a;
+                Class<?> cls6 = Class.forName("com.ss.android.ugc.aweme.setting.ui.rvmpcompose.group.privacy.cell.PrivacyItemVM", false, classLoader);
+                v9 v9Var4 = xa.a;
+                String str = v9Var4.c[0];
+                Set hookAllMethods = HookBridge.hookAllMethods(cls2, str, new mi$after$1(cls3, cls4));
+                if (!hookAllMethods.isEmpty()) {
+                    v9 v9Var5 = bb.a;
+                    String str2 = v9Var5.c[0];
+                    Set hookAllMethods2 = HookBridge.hookAllMethods(cls5, str2, new mi$before$1());
+                    if (!hookAllMethods2.isEmpty()) {
+                        v9 v9Var6 = ab.a;
+                        String str3 = v9Var6.c[0];
+                        Set hookAllMethods3 = HookBridge.hookAllMethods(cls6, str3, new mi$before$2(classLoader));
+                        if (!hookAllMethods3.isEmpty()) {
+                            w7 w7Var = wa.a;
+                            Pair pair = TuplesKt.to(w7Var, wa.b);
+                            Pair pair2 = TuplesKt.to(w7Var, wa.c);
+                            w7 w7Var2 = za.a;
+                            for (Pair pair3 : CollectionsKt.listOf(new Pair[]{pair, pair2, TuplesKt.to(w7Var2, za.c), TuplesKt.to(w7Var2, za.b)})) {
+                                w7 w7Var3 = (w7) pair3.component1();
+                                v9 v9Var7 = (v9) pair3.component2();
+                                try {
+                                    Result.Companion companion = Result.Companion;
+                                    cls = Class.forName(w7Var3.b, false, classLoader);
+                                    String[] strArr = (String[]) v9Var7.c.clone();
+                                    Set set = ArraysKt.toSet(strArr);
+                                    Method[] declaredMethods = cls.getDeclaredMethods();
+                                    arrayList = new ArrayList();
+                                    for (Method method : declaredMethods) {
+                                        if (set.contains(method.getName())) {
+                                            arrayList.add(method);
+                                        }
                                     }
+                                } catch (Throwable th) {
+                                    Result.Companion companion2 = Result.Companion;
+                                    obj = ResultCompat.constructor(ResultKt.createFailure(th));
                                 }
-                            } catch (Throwable th) {
-                                Result.Companion companion2 = Result.Companion;
-                                obj = ResultCompat.constructor(ResultKt.createFailure(th));
-                            }
-                            if (!arrayList.isEmpty()) {
-                                int size = arrayList.size();
-                                int i = 0;
-                                while (i < size) {
-                                    Object obj2 = arrayList.get(i);
-                                    i++;
-                                    Method method2 = (Method) obj2;
-                                    if (!HookBridge.deoptimizeMethod(method2)) {
-                                        throw new IllegalStateException(("Failed to deoptimize " + cls.getName() + "#" + method2.getName()).toString());
+                                if (arrayList != null && !arrayList.isEmpty()) {
+                                    int size = arrayList.size();
+                                    int i = 0;
+                                    while (i < size) {
+                                        Object obj2 = arrayList.get(i);
+                                        i++;
+                                        Method method2 = (Method) obj2;
+                                        if (!HookBridge.deoptimizeMethod(method2)) {
+                                            throw new IllegalStateException(("Failed to deoptimize " + cls.getName() + "#" + method2.getName()).toString());
+                                        }
                                     }
+                                    arrayList.size();
+                                    obj = ResultCompat.constructor(Unit.INSTANCE);
+                                    Throwable th2 = ResultCompat.exceptionOrNull(obj);
+                                    if (th2 != null) {
+                                        g7.a(6, g7.a("Unable to deoptimize settings caller " + v9Var7, new Object[0]), th2);
+                                    }
+                                } else {
+                                    throw new IllegalStateException(("No methods matched " + v9Var7).toString());
                                 }
-                                arrayList.size();
-                                obj = ResultCompat.constructor(Unit.INSTANCE);
-                                Throwable th2 = ResultCompat.exceptionOrNull(obj);
-                                if (th2 != null) {
-                                    g7.a(6, g7.a("Unable to deoptimize settings caller " + v9Var7, new Object[0]), th2);
-                                }
-                            } else {
-                                throw new IllegalStateException(("No methods matched " + v9Var7).toString());
                             }
+                            v9 v9Var8 = xa.a;
+                            v9 v9Var9 = ab.a;
+                            return;
                         }
-                        v9 v9Var8 = xa.a;
-                        v9 v9Var9 = ab.a;
-                        return;
+                        throw new IllegalStateException(("No methods matched " + v9Var6).toString());
                     }
-                    throw new IllegalStateException(("No methods matched " + v9Var6).toString());
+                    throw new IllegalStateException(("No methods matched " + v9Var5).toString());
                 }
-                throw new IllegalStateException(("No methods matched " + v9Var5).toString());
+                throw new IllegalStateException(("No methods matched " + v9Var4).toString());
             }
-            throw new IllegalStateException(("No methods matched " + v9Var4).toString());
+            throw new IllegalStateException("Required value was null.".toString());
+    
+        } catch (Throwable th) {
+            throw se.sneaky(th);
         }
-        throw new IllegalStateException("Required value was null.".toString());
     }
 
     public static final void c() {
@@ -264,8 +271,12 @@ public final class mi {
     }
 
     public static void a() {
-        Method method = Notification.Builder.class.getMethod("setSmallIcon", Icon.class);
-        HookBridge.hookMethod(method, new mi$before$3());
+        try {
+            Method method = Notification.Builder.class.getMethod("setSmallIcon", Icon.class);
+            HookBridge.hookMethod(method, new mi$before$3());
+        } catch (NoSuchMethodException e) {
+            throw se.sneaky(e);
+        }
     }
 
     public final Object a(Class cls) {
@@ -340,6 +351,7 @@ public final class mi {
 
     public static boolean a(Object obj) {
         Object obj2;
+        String r3 = null;
         if (obj != b) {
             String decrypt = "ttmod_settings";
             v9 v9Var = ya.a;
@@ -453,33 +465,39 @@ public final class mi {
     }
 
     public static Object a(ClassLoader classLoader) {
-        Object obj;
-        Class<?> cls = Class.forName("X.0BMm", false, classLoader);
-        Class<?> cls2 = Class.forName("X.1CdZ", false, classLoader);
-        Class<?> cls3 = Class.forName("kotlin.jvm.functions.Function1", false, classLoader);
-        Class<?> cls4 = Class.forName("kotlin.jvm.functions.Function2", false, classLoader);
-        Constructor<?> declaredConstructor = cls2.getDeclaredConstructor(cls, cls, String.class, String.class, String.class, cls3, cls4);
-        declaredConstructor.setAccessible(true);
-        Object a2 = a(classLoader, cls3, "TTModSettingsClick", new Function1() {
-            public final Object invoke(Object obj2) {
-                return mi.a((Object[]) obj2);
-            }
-        });
-        Object a3 = a(classLoader, cls4, "TTModSettingsAction", new Function1() {
-            public final Object invoke(Object obj2) {
-                return mi.b((Object[]) obj2);
-            }
-        });
         try {
-            Constructor<?> declaredConstructor2 = cls.getDeclaredConstructor(Integer.TYPE);
-            declaredConstructor2.setAccessible(true);
-            obj = declaredConstructor2.newInstance(2130976933);
+
+            Object obj;
+            Class<?> cls = Class.forName("X.0BMm", false, classLoader);
+            Class<?> cls2 = Class.forName("X.1CdZ", false, classLoader);
+            Class<?> cls3 = Class.forName("kotlin.jvm.functions.Function1", false, classLoader);
+            Class<?> cls4 = Class.forName("kotlin.jvm.functions.Function2", false, classLoader);
+            Constructor<?> declaredConstructor = cls2.getDeclaredConstructor(cls, cls, String.class, String.class, String.class, cls3, cls4);
+            declaredConstructor.setAccessible(true);
+            Object a2 = a(classLoader, cls3, "TTModSettingsClick", new Function1() {
+                public final Object invoke(Object obj2) {
+                    return mi.a((Object[]) obj2);
+                }
+            });
+            Object a3 = a(classLoader, cls4, "TTModSettingsAction", new Function1() {
+                public final Object invoke(Object obj2) {
+                    return mi.b((Object[]) obj2);
+                }
+            });
+            try {
+                Constructor<?> declaredConstructor2 = cls.getDeclaredConstructor(Integer.TYPE);
+                declaredConstructor2.setAccessible(true);
+                obj = declaredConstructor2.newInstance(2130976933);
+            } catch (Throwable th) {
+                a(th);
+                obj = null;
+            }
+            Object newInstance = declaredConstructor.newInstance(obj, null, "", "ttmod_settings", k7.a("settings_title", "Mod Settings"), a2, a3);
+            return newInstance;
+    
         } catch (Throwable th) {
-            a(th);
-            obj = null;
+            throw se.sneaky(th);
         }
-        Object newInstance = declaredConstructor.newInstance(obj, null, "", "ttmod_settings", k7.a("settings_title", "Mod Settings"), a2, a3);
-        return newInstance;
     }
 
     public static final Unit b(Object[] objArr) {

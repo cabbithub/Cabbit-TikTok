@@ -80,7 +80,7 @@ public final class ei extends Activity {
             this.c = fcVar.a(a2, new Runnable() {
                 @Override
                 public final void run() {
-                    com.windukk.mod.p0Var.a();
+                    p0Var.a();
                 }
             });
             this.d = this.b.c(k7.a("ota_ready_button"), new Runnable() {
@@ -144,7 +144,7 @@ public final class ei extends Activity {
     @Override
     public void onCreate(Bundle bundle) {
         com.windukk.mod.p0 p0Var;
-        setTheme(R.style.Theme.Translucent.NoTitleBar);
+        setTheme(R.style.Theme_Translucent_NoTitleBar);
         super.onCreate(bundle);
         try {
             ac.a(this);

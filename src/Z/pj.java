@@ -279,23 +279,27 @@ public final class pj {
     }
 
     public final void f() {
-        HookBridge.hookMethod(View.class.getDeclaredMethod("onAttachedToWindow", null), new pj$after$1());
-        Class cls = Integer.TYPE;
-        HookBridge.hookMethod(View.class.getDeclaredMethod("setVisibility", cls), new pj$before$1());
-        HookBridge.hookMethod(View.class.getDeclaredMethod("setAlpha", Float.TYPE), new pj$before$2());
         try {
-            Result.Companion companion = Result.Companion;
-            ResultCompat.constructor(HookBridge.hookMethod(View.class.getDeclaredMethod("setFlags", cls, cls), new pj$before$3(this)));
+            HookBridge.hookMethod(View.class.getDeclaredMethod("onAttachedToWindow", null), new pj$after$1());
+            Class cls = Integer.TYPE;
+            HookBridge.hookMethod(View.class.getDeclaredMethod("setVisibility", cls), new pj$before$1());
+            HookBridge.hookMethod(View.class.getDeclaredMethod("setAlpha", Float.TYPE), new pj$before$2());
+            try {
+                Result.Companion companion = Result.Companion;
+                ResultCompat.constructor(HookBridge.hookMethod(View.class.getDeclaredMethod("setFlags", cls, cls), new pj$before$3(this)));
+            } catch (Throwable th) {
+                Result.Companion companion2 = Result.Companion;
+                ResultCompat.constructor(ResultKt.createFailure(th));
+            }
+            try {
+                Result.Companion companion3 = Result.Companion;
+                ResultCompat.constructor(HookBridge.hookMethod(View.class.getDeclaredMethod("setTransitionVisibility", Integer.TYPE), new pj$before$4(this)));
+            } catch (Throwable th2) {
+                Result.Companion companion4 = Result.Companion;
+                ResultCompat.constructor(ResultKt.createFailure(th2));
+            }
         } catch (Throwable th) {
-            Result.Companion companion2 = Result.Companion;
-            ResultCompat.constructor(ResultKt.createFailure(th));
-        }
-        try {
-            Result.Companion companion3 = Result.Companion;
-            ResultCompat.constructor(HookBridge.hookMethod(View.class.getDeclaredMethod("setTransitionVisibility", Integer.TYPE), new pj$before$4(this)));
-        } catch (Throwable th2) {
-            Result.Companion companion4 = Result.Companion;
-            ResultCompat.constructor(ResultKt.createFailure(th2));
+            throw se.sneaky(th);
         }
     }
 
@@ -533,6 +537,7 @@ public final class pj {
         Window window;
         View decorView;
         Object obj2;
+        Object r4 = null;
         HashSet hashSet = new HashSet();
         WeakHashMap weakHashMap = c;
         synchronized (weakHashMap) {
@@ -906,6 +911,10 @@ public final class pj {
         if (view != null && (a2 = a(viewGroup, view)) != null) {
             rect = a2;
         }
+        int r2 = rect2.left;
+        int r6 = rect2.top;
+        int r0 = rect2.right;
+        int r5 = rect2.bottom;
         gradientDrawable.setBounds(rect2.left + ((int) ((rect.left - r2) * floatValue)), rect2.top + ((int) ((rect.top - r6) * floatValue)), rect2.right + ((int) ((rect.right - r0) * floatValue)), rect2.bottom + ((int) ((rect.bottom - r5) * floatValue)));
         gradientDrawable.invalidateSelf();
     }
@@ -1054,7 +1063,7 @@ public final class pj {
     }
 
     public static void a(final String str, View view) {
-        final Context a2;
+        Context a2;
         Context context = view.getContext();
         while (true) {
             if (context instanceof ContextWrapper) {
@@ -1071,10 +1080,11 @@ public final class pj {
         if (a2 == null) {
             a2 = view.getContext();
         }
+        final Context ctx = a2;
         d.post(new Runnable() {
             @Override
             public final void run() {
-                pj.a(a2, str);
+                pj.a(ctx, str);
             }
         });
     }

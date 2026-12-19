@@ -232,17 +232,21 @@ public abstract class pk {
                 return;
             }
         }
-        if (o.getBoolean(obj)) {
-            Object invoke = n.invoke(obj, null);
-            if ((invoke instanceof View) && h.put((View) invoke, Boolean.TRUE) == null) {
-                View view = (View) invoke;
-                view.setOnTouchListener(new sk(view, new Supplier() {
-                    @Override
-                    public final Object get() {
-                        return pk.a(obj);
-                    }
-                }));
+        try {
+            if (o.getBoolean(obj)) {
+                Object invoke = n.invoke(obj, null);
+                if ((invoke instanceof View) && h.put((View) invoke, Boolean.TRUE) == null) {
+                    View view = (View) invoke;
+                    view.setOnTouchListener(new sk(view, new Supplier() {
+                        @Override
+                        public final Object get() {
+                            return pk.a(obj);
+                        }
+                    }));
+                }
             }
+        } catch (Throwable th) {
+            g7.a(6, String.valueOf("Caption overlay render hook error"), th);
         }
     }
 

@@ -44,7 +44,7 @@ public final class d4 {
         w3.a(contentValues, uri, q4Var.c);
     }
 
-    public static void b() {
+    public static void b() throws Exception {
         v9 v9Var = t9.a;
         Class<?> cls = Class.forName("X.01Dc");
         String str = t9.a.c[0];
@@ -116,7 +116,7 @@ public final class d4 {
         hookMethodParam.args[3] = a2;
     }
 
-    public static void a() {
+    public static void a() throws Exception {
         e9 e9Var = da.a;
         Class<?> cls = Class.forName("X.14b0");
         Field a2 = da.a.a(cls);

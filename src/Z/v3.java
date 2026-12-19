@@ -74,11 +74,16 @@ public abstract class v3 {
     }
 
     public static void c() {
-        v9 v9Var = s7.a;
-        Class<?> cls = Class.forName("com.ss.android.ugc.trill.download.configuration.AwemeVideoDownloadConfiguration", false, v3.class.getClassLoader());
-        String str = s7.a.c[0];
-        HookBridge.hookAllMethods(cls, str, new v3$before$1());
-        g7.a(4, g7.a("Hooked session-scoped AwemeVideo WaterMarkAbility", new Object[0]), null);
+        try {
+            v9 v9Var = s7.a;
+            Class<?> cls = Class.forName("com.ss.android.ugc.trill.download.configuration.AwemeVideoDownloadConfiguration", false, v3.class.getClassLoader());
+            String str = s7.a.c[0];
+            HookBridge.hookAllMethods(cls, str, new v3$before$1());
+            g7.a(4, g7.a("Hooked session-scoped AwemeVideo WaterMarkAbility", new Object[0]), null);
+    
+        } catch (Throwable th) {
+            throw se.sneaky(th);
+        }
     }
 
     public static final void d() {
@@ -160,59 +165,64 @@ public abstract class v3 {
     }
 
     public static void g() {
-        Object obj;
-        e9 e9Var = r8.a;
-        Class<?> cls = Class.forName("X.18pZ");
-        c = cls;
-        e9 e9Var2 = q7.a;
-        Class<?> cls2 = Class.forName("com.ss.android.ugc.trill.download.protocol.download.AwemeVideoDownloadAbilityProtocol");
-        d = cls2;
-        e9 e9Var3 = u8.a;
-        Class<?> cls3 = Class.forName("X.14YW");
-        e9 e9Var4 = q8.a;
-        Class<?> cls4 = Class.forName("X.18vW");
-        e9 e9Var5 = r8.a;
-        Class cls5 = c;
-        if (cls5 == null) {
-            cls5 = null;
-        }
-        Field a2 = e9Var5.a(cls5);
-        e = a2;
-        e9 e9Var6 = r8.d;
-        Class cls6 = c;
-        if (cls6 == null) {
-            cls6 = null;
-        }
-        Field a3 = e9Var6.a(cls6);
-        f = a3;
-        Field a4 = q8.a.a(cls4);
-        g = a4;
-        Field a5 = u8.a.a(cls3);
-        h = a5;
-        Field a6 = u8.b.a(cls3);
-        i = a6;
-        e9 e9Var7 = r8.c;
-        Class cls7 = c;
-        if (cls7 == null) {
-            cls7 = null;
-        }
-        Field a7 = e9Var7.a(cls7);
-        j = a7;
-        e9 e9Var8 = r8.b;
-        Class cls8 = c;
-        if (cls8 == null) {
-            cls8 = null;
-        }
-        Field a8 = e9Var8.a(cls8);
-        k = a8;
         try {
-            Result.Companion companion = Result.Companion;
-            obj = ResultCompat.constructor(u8.c.a(cls3));
+            Object obj;
+            e9 e9Var = r8.a;
+            Class<?> cls = Class.forName("X.18pZ");
+            c = cls;
+            e9 e9Var2 = q7.a;
+            Class<?> cls2 = Class.forName("com.ss.android.ugc.trill.download.protocol.download.AwemeVideoDownloadAbilityProtocol");
+            d = cls2;
+            e9 e9Var3 = u8.a;
+            Class<?> cls3 = Class.forName("X.14YW");
+            e9 e9Var4 = q8.a;
+            Class<?> cls4 = Class.forName("X.18vW");
+            e9 e9Var5 = r8.a;
+            Class cls5 = c;
+            if (cls5 == null) {
+                cls5 = null;
+            }
+            Field a2 = e9Var5.a(cls5);
+            e = a2;
+            e9 e9Var6 = r8.d;
+            Class cls6 = c;
+            if (cls6 == null) {
+                cls6 = null;
+            }
+            Field a3 = e9Var6.a(cls6);
+            f = a3;
+            Field a4 = q8.a.a(cls4);
+            g = a4;
+            Field a5 = u8.a.a(cls3);
+            h = a5;
+            Field a6 = u8.b.a(cls3);
+            i = a6;
+            e9 e9Var7 = r8.c;
+            Class cls7 = c;
+            if (cls7 == null) {
+                cls7 = null;
+            }
+            Field a7 = e9Var7.a(cls7);
+            j = a7;
+            e9 e9Var8 = r8.b;
+            Class cls8 = c;
+            if (cls8 == null) {
+                cls8 = null;
+            }
+            Field a8 = e9Var8.a(cls8);
+            k = a8;
+            try {
+                Result.Companion companion = Result.Companion;
+                obj = ResultCompat.constructor(u8.c.a(cls3));
+            } catch (Throwable th) {
+                Result.Companion companion2 = Result.Companion;
+                obj = ResultCompat.constructor(ResultKt.createFailure(th));
+            }
+            l = (Field) (ResultCompat.isFailure(obj) ? null : obj);
+    
         } catch (Throwable th) {
-            Result.Companion companion2 = Result.Companion;
-            obj = ResultCompat.constructor(ResultKt.createFailure(th));
+            throw se.sneaky(th);
         }
-        l = (Field) (ResultCompat.isFailure(obj) ? null : obj);
     }
 
     public static boolean a(java.lang.Object r39, final java.lang.reflect.Member r40, final java.lang.Object[] r41) {
@@ -221,11 +231,16 @@ public abstract class v3 {
     }
 
     public static void b() {
-        v9 v9Var = p8.a;
-        Class<?> cls = Class.forName("X.1QZ7");
-        String str = p8.a.c[0];
-        HookBridge.hookAllMethods(cls, str, new v3$before$2());
-        g7.a(4, g7.a("Hooked download factory quality picker (session scoped)", new Object[0]), null);
+        try {
+            v9 v9Var = p8.a;
+            Class<?> cls = Class.forName("X.1QZ7");
+            String str = p8.a.c[0];
+            HookBridge.hookAllMethods(cls, str, new v3$before$2());
+            g7.a(4, g7.a("Hooked download factory quality picker (session scoped)", new Object[0]), null);
+    
+        } catch (Throwable th) {
+            throw se.sneaky(th);
+        }
     }
 
     public static final void c(p4 p4Var) {
@@ -233,113 +248,118 @@ public abstract class v3 {
     }
 
     public static boolean a(p4 p4Var, o3 o3Var) {
-        String str;
-        Object obj;
-        String str2;
-        String str3;
-        String str4;
-        UrlModel urlModel = o3Var.a;
-        List list = urlModel.urlList;
-        if (list == null || list.isEmpty()) {
-            return false;
-        }
-        Object obj2 = p4Var.b;
-        Field field = f;
-        String str5 = null;
-        if (field == null) {
-            field = null;
-        }
-        Object obj3 = field.get(obj2);
-        if (obj3 == null) {
-            return false;
-        }
-        String str6 = urlModel.uri;
-        String str7 = urlModel.urlKey;
-        List list2 = urlModel.urlList;
-        String[] strArr = {str6, str7, list2 != null ? (String) CollectionsKt.firstOrNull(list2) : null};
-        int i2 = 0;
-        while (true) {
-            if (i2 < 3) {
-                str = strArr[i2];
-                if (str != null && !StringsKt.isBlank(str) && !StringsKt.equals(str, "null", true)) {
+        try {
+            String str;
+            Object obj;
+            String str2;
+            String str3;
+            String str4;
+            UrlModel urlModel = o3Var.a;
+            List list = urlModel.urlList;
+            if (list == null || list.isEmpty()) {
+                return false;
+            }
+            Object obj2 = p4Var.b;
+            Field field = f;
+            String str5 = null;
+            if (field == null) {
+                field = null;
+            }
+            Object obj3 = field.get(obj2);
+            if (obj3 == null) {
+                return false;
+            }
+            String str6 = urlModel.uri;
+            String str7 = urlModel.urlKey;
+            List list2 = urlModel.urlList;
+            String[] strArr = {str6, str7, list2 != null ? (String) CollectionsKt.firstOrNull(list2) : null};
+            int i2 = 0;
+            while (true) {
+                if (i2 < 3) {
+                    str = strArr[i2];
+                    if (str != null && !StringsKt.isBlank(str) && !StringsKt.equals(str, "null", true)) {
+                        break;
+                    }
+                    i2++;
+                } else {
+                    str = null;
                     break;
                 }
-                i2++;
+            }
+            if (str == null) {
+                str2 = null;
             } else {
-                str = null;
-                break;
-            }
-        }
-        if (str == null) {
-            str2 = null;
-        } else {
-            try {
-                Result.Companion companion = Result.Companion;
-                v9 v9Var = s8.a;
-                Object invoke = s8.a.a(Class.forName("X.0D7D", false, v3.class.getClassLoader()), String.class).invoke(null, str);
-                String str8 = invoke instanceof String ? (String) invoke : null;
-                if (str8 == null || StringsKt.isBlank(str8)) {
-                    str8 = null;
+                try {
+                    Result.Companion companion = Result.Companion;
+                    v9 v9Var = s8.a;
+                    Object invoke = s8.a.a(Class.forName("X.0D7D", false, v3.class.getClassLoader()), String.class).invoke(null, str);
+                    String str8 = invoke instanceof String ? (String) invoke : null;
+                    if (str8 == null || StringsKt.isBlank(str8)) {
+                        str8 = null;
+                    }
+                    obj = ResultCompat.constructor(str8);
+                } catch (Throwable th) {
+                    Result.Companion companion2 = Result.Companion;
+                    obj = ResultCompat.constructor(ResultKt.createFailure(th));
                 }
-                obj = ResultCompat.constructor(str8);
-            } catch (Throwable th) {
-                Result.Companion companion2 = Result.Companion;
-                obj = ResultCompat.constructor(ResultKt.createFailure(th));
+                if (ResultCompat.isFailure(obj)) {
+                    obj = null;
+                }
+                str2 = (String) obj;
+                if (str2 == null) {
+                    str2 = a(str);
+                }
             }
-            if (ResultCompat.isFailure(obj)) {
-                obj = null;
-            }
-            str2 = (String) obj;
             if (str2 == null) {
-                str2 = a(str);
+                return false;
             }
-        }
-        if (str2 == null) {
-            return false;
-        }
-        Field field2 = h;
-        if (field2 == null) {
-            field2 = null;
-        }
-        field2.set(obj3, urlModel);
-        Field field3 = i;
-        if (field3 == null) {
-            field3 = null;
-        }
-        field3.set(obj3, str2);
-        Field field4 = j;
-        if (field4 == null) {
-            field4 = null;
-        }
-        field4.set(obj2, str2);
-        if (o3Var.b()) {
-            Field field5 = k;
-            if (field5 == null) {
-                field5 = null;
+            Field field2 = h;
+            if (field2 == null) {
+                field2 = null;
             }
-            field5.set(obj2, o3Var.a());
+            field2.set(obj3, urlModel);
+            Field field3 = i;
+            if (field3 == null) {
+                field3 = null;
+            }
+            field3.set(obj3, str2);
+            Field field4 = j;
+            if (field4 == null) {
+                field4 = null;
+            }
+            field4.set(obj2, str2);
+            if (o3Var.b()) {
+                Field field5 = k;
+                if (field5 == null) {
+                    field5 = null;
+                }
+                field5.set(obj2, o3Var.a());
+            }
+            AtomicLong atomicLong = r4.a;
+            p4Var.g = o3Var;
+            p4Var.h = str2;
+            ConcurrentHashMap concurrentHashMap = r4.d;
+            long j2 = p4Var.a;
+            boolean b2 = o3Var.b();
+            o3 o3Var2 = o3Var.b() ? o3Var : null;
+            String a2 = o3Var2 != null ? o3Var2.a() : null;
+            o3 o3Var3 = o3Var.b() ? o3Var : null;
+            if (o3Var3 != null) {
+                str5 = (Intrinsics.areEqual(o3Var3.a(), ".mp3") ? "audio/mpeg" : "audio/mp4");
+            }
+            concurrentHashMap.put(str2, new q4(j2, str2, b2, a2, str5));
+            r4.a(Long.valueOf(p4Var.a), o3Var.b, o3Var.d, o3Var.e, o3Var.f, str2);
+            UrlModel urlModel2 = p4Var.d;
+            UrlModel urlModel3 = o3Var.a;
+            if (urlModel3 != null && urlModel2 != null) {
+                Intrinsics.areEqual(v4.a(urlModel3), v4.a(urlModel2));
+            }
+            v4.b(o3Var.a);
+            return true;
+    
+        } catch (Throwable th) {
+            throw se.sneaky(th);
         }
-        AtomicLong atomicLong = r4.a;
-        p4Var.g = o3Var;
-        p4Var.h = str2;
-        ConcurrentHashMap concurrentHashMap = r4.d;
-        long j2 = p4Var.a;
-        boolean b2 = o3Var.b();
-        o3 o3Var2 = o3Var.b() ? o3Var : null;
-        String a2 = o3Var2 != null ? o3Var2.a() : null;
-        o3 o3Var3 = o3Var.b() ? o3Var : null;
-        if (o3Var3 != null) {
-            str5 = (Intrinsics.areEqual(o3Var3.a(), ".mp3") ? "audio/mpeg" : "audio/mp4");
-        }
-        concurrentHashMap.put(str2, new q4(j2, str2, b2, a2, str5));
-        r4.a(Long.valueOf(p4Var.a), o3Var.b, o3Var.d, o3Var.e, o3Var.f, str2);
-        UrlModel urlModel2 = p4Var.d;
-        UrlModel urlModel3 = o3Var.a;
-        if (urlModel3 != null && urlModel2 != null) {
-            Intrinsics.areEqual(v4.a(urlModel3), v4.a(urlModel2));
-        }
-        v4.b(o3Var.a);
-        return true;
     }
 
     public static void a(p4 p4Var, o3 o3Var, List list, Member member, Object[] objArr) {
@@ -527,17 +547,22 @@ public abstract class v3 {
     }
 
     public static void a() {
-        e9 e9Var = o8.a;
-        Class<?> cls = Class.forName("X.1QZB");
-        Field a2 = o8.a.a(cls);
-        e9 e9Var2 = q7.a;
-        Class cls2 = d;
-        if (cls2 == null) {
-            cls2 = null;
+        try {
+            e9 e9Var = o8.a;
+            Class<?> cls = Class.forName("X.1QZB");
+            Field a2 = o8.a.a(cls);
+            e9 e9Var2 = q7.a;
+            Class cls2 = d;
+            if (cls2 == null) {
+                cls2 = null;
+            }
+            Field a3 = e9Var2.a(cls2);
+            String str = o8.b.c[0];
+            HookBridge.hookAllMethods(cls, str, new v3$before$3(a2, a3));
+    
+        } catch (Throwable th) {
+            throw se.sneaky(th);
         }
-        Field a3 = e9Var2.a(cls2);
-        String str = o8.b.c[0];
-        HookBridge.hookAllMethods(cls, str, new v3$before$3(a2, a3));
     }
 
     public static String a(String str) {

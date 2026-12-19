@@ -21,7 +21,7 @@ public abstract class jn {
         if (externalCacheDir != null) {
             File file = new File(externalCacheDir, "tty_share");
             if (!file.isDirectory() && !file.mkdirs()) {
-                throw new IOException("Cannot create " + file.getAbsolutePath());
+                throw se.sneaky(new IOException("Cannot create " + file.getAbsolutePath()));
             }
             File[] listFiles = file.listFiles();
             long currentTimeMillis = System.currentTimeMillis() - 86400000;
@@ -34,7 +34,7 @@ public abstract class jn {
             }
             return file;
         }
-        throw new IOException("External cache directory is unavailable");
+        throw se.sneaky(new IOException("External cache directory is unavailable"));
     }
 
     public static void a(Activity activity, File file, String str, String str2) {

@@ -14,74 +14,84 @@ import ni.shikatu.kotlin.text.StringsKt;
 /* loaded from: D:\Miha\Projects\reverse\tiktokyou\build\extract\TikTok_You-5.2_47.9.3\apk\assets\tty\bundled\classes.dex */
 public abstract class z {
     public static String a() {
-        Object invoke;
-        e9 e9Var = l9.a;
-        Class<?> cls = Class.forName("X.03sH");
-        v9 v9Var = l9.b;
-        Method a = v9Var.a(cls, new Class[0]);
-        if (Modifier.isStatic(a.getModifiers())) {
-            invoke = a.invoke(null, null);
-        } else {
-            Field a2 = l9.a.a(cls);
-            a2.setAccessible(true);
-            Object obj = a2.get(null);
-            if (obj == null) {
+        try {
+            Object invoke;
+            e9 e9Var = l9.a;
+            Class<?> cls = Class.forName("X.03sH");
+            v9 v9Var = l9.b;
+            Method a = v9Var.a(cls, new Class[0]);
+            if (Modifier.isStatic(a.getModifiers())) {
+                invoke = a.invoke(null, null);
+            } else {
+                Field a2 = l9.a.a(cls);
+                a2.setAccessible(true);
+                Object obj = a2.get(null);
+                if (obj == null) {
+                    return null;
+                }
+                invoke = v9Var.a(obj.getClass(), new Class[0]).invoke(obj, null);
+            }
+            if (invoke == null || !Intrinsics.areEqual(se.a(invoke.getClass(), "isLogin", new Class[0]).invoke(invoke, null), Boolean.TRUE)) {
                 return null;
             }
-            invoke = v9Var.a(obj.getClass(), new Class[0]).invoke(obj, null);
+            Object invoke2 = se.a(invoke.getClass(), "getCurUserId", new Class[0]).invoke(invoke, null);
+            String str = invoke2 instanceof String ? (String) invoke2 : null;
+            if (str == null || StringsKt.isBlank(str)) {
+                return null;
+            }
+            return str;
+    
+        } catch (Throwable th) {
+            throw se.sneaky(th);
         }
-        if (invoke == null || !Intrinsics.areEqual(se.a(invoke.getClass(), "isLogin", new Class[0]).invoke(invoke, null), Boolean.TRUE)) {
-            return null;
-        }
-        Object invoke2 = se.a(invoke.getClass(), "getCurUserId", new Class[0]).invoke(invoke, null);
-        String str = invoke2 instanceof String ? (String) invoke2 : null;
-        if (str == null || StringsKt.isBlank(str)) {
-            return null;
-        }
-        return str;
     }
 
     public static List b() {
-        Object obj;
-        e9 e9Var = mb.a;
-        Field a = mb.a.a(Class.forName("X.0Dh8"));
-        a.setAccessible(true);
-        Object obj2 = a.get(null);
-        if (obj2 == null) {
-            return null;
-        }
-        Class<?> cls = Class.forName("X.0DwE");
-        ArrayList arrayList = new ArrayList(2);
-        String[] strArr = {"USER", "CONVERSATION"};
-        int i = 0;
-        for (int i2 = 2; i < i2; i2 = 2) {
-            String str = strArr[i];
-            Object[] enumConstants = cls.getEnumConstants();
-            if (enumConstants != null) {
-                int length = enumConstants.length;
-                for (int i3 = 0; i3 < length; i3++) {
-                    obj = enumConstants[i3];
-                    if (Intrinsics.areEqual(((Enum) obj).name(), str)) {
-                        break;
+        try {
+            Object obj;
+            e9 e9Var = mb.a;
+            Field a = mb.a.a(Class.forName("X.0Dh8"));
+            a.setAccessible(true);
+            Object obj2 = a.get(null);
+            if (obj2 == null) {
+                return null;
+            }
+            Class<?> cls = Class.forName("X.0DwE");
+            ArrayList arrayList = new ArrayList(2);
+            String[] strArr = {"USER", "CONVERSATION"};
+            int i = 0;
+            for (int i2 = 2; i < i2; i2 = 2) {
+                String str = strArr[i];
+                Object[] enumConstants = cls.getEnumConstants();
+                if (enumConstants != null) {
+                    int length = enumConstants.length;
+                    for (int i3 = 0; i3 < length; i3++) {
+                        obj = enumConstants[i3];
+                        if (Intrinsics.areEqual(((Enum) obj).name(), str)) {
+                            break;
+                        }
                     }
                 }
+                obj = null;
+                if (obj == null) {
+                    g7.a(6, g7.a("Target type unavailable: %s", new Object[]{str}), null);
+                } else {
+                    arrayList.add(obj);
+                }
+                i++;
             }
-            obj = null;
-            if (obj == null) {
-                g7.a(6, g7.a("Target type unavailable: %s", new Object[]{str}), null);
-            } else {
-                arrayList.add(obj);
+            if (arrayList.isEmpty()) {
+                return null;
             }
-            i++;
-        }
-        if (arrayList.isEmpty()) {
+            Object invoke = lb.a.a(obj2.getClass(), List.class).invoke(obj2, arrayList);
+            if (invoke instanceof List) {
+                return (List) invoke;
+            }
             return null;
+    
+        } catch (Throwable th) {
+            throw se.sneaky(th);
         }
-        Object invoke = lb.a.a(obj2.getClass(), List.class).invoke(obj2, arrayList);
-        if (invoke instanceof List) {
-            return (List) invoke;
-        }
-        return null;
     }
 
     public static l0 c() {
@@ -149,39 +159,44 @@ public abstract class z {
     }
 
     public static String a(Object obj, String str) {
-        Object obj2;
-        Object obj3 = se.a((Class) obj.getClass(), "userStreak").get(obj);
-        List list = obj3 instanceof List ? (List) obj3 : null;
-        if (list == null) {
-            return null;
-        }
-        String str2 = null;
-        for (Object obj4 : list) {
-            if (obj4 != null) {
-                try {
-                    Result.Companion companion = Result.Companion;
-                    obj2 = ResultCompat.constructor(String.valueOf(se.a((Class) obj4.getClass(), "uid").getLong(obj4)));
-                } catch (Throwable th) {
-                    Result.Companion companion2 = Result.Companion;
-                    obj2 = ResultCompat.constructor(ResultKt.createFailure(th));
-                }
-                if (ResultCompat.isFailure(obj2)) {
-                    obj2 = null;
-                }
-                String str3 = (String) obj2;
-                if (str3 != null && !Intrinsics.areEqual(str3, "0")) {
-                    if (str2 == null) {
-                        str2 = str3;
+        try {
+            Object obj2;
+            Object obj3 = se.a((Class) obj.getClass(), "userStreak").get(obj);
+            List list = obj3 instanceof List ? (List) obj3 : null;
+            if (list == null) {
+                return null;
+            }
+            String str2 = null;
+            for (Object obj4 : list) {
+                if (obj4 != null) {
+                    try {
+                        Result.Companion companion = Result.Companion;
+                        obj2 = ResultCompat.constructor(String.valueOf(se.a((Class) obj4.getClass(), "uid").getLong(obj4)));
+                    } catch (Throwable th) {
+                        Result.Companion companion2 = Result.Companion;
+                        obj2 = ResultCompat.constructor(ResultKt.createFailure(th));
                     }
-                    if (!Intrinsics.areEqual(str3, str)) {
-                        return str3;
+                    if (ResultCompat.isFailure(obj2)) {
+                        obj2 = null;
+                    }
+                    String str3 = (String) obj2;
+                    if (str3 != null && !Intrinsics.areEqual(str3, "0")) {
+                        if (str2 == null) {
+                            str2 = str3;
+                        }
+                        if (!Intrinsics.areEqual(str3, str)) {
+                            return str3;
+                        }
                     }
                 }
             }
+            if (str2 == null || Intrinsics.areEqual(str2, str)) {
+                return null;
+            }
+            return str2;
+    
+        } catch (Throwable th) {
+            throw se.sneaky(th);
         }
-        if (str2 == null || Intrinsics.areEqual(str2, str)) {
-            return null;
-        }
-        return str2;
     }
 }

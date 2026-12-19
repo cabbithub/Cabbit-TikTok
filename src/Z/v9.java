@@ -22,10 +22,10 @@ public final class v9 {
         for (String str : this.c) {
             try {
                 return se.a(cls, str, clsArr);
-            } catch (NoSuchMethodException e) {
+            } catch (Exception e) {
             }
         }
-        throw new NoSuchMethodException(cls.getName() + "#" + this.b + " names=" + Arrays.toString(this.c));
+        throw se.sneaky(new NoSuchMethodException(cls.getName() + "#" + this.b + " names=" + Arrays.toString(this.c)));
     }
 
     public final String toString() {

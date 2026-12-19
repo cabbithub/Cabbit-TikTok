@@ -101,54 +101,69 @@ public final class gn extends FrameLayout {
         }
     }
 
+    private static Class<?> k(String str) {
+        try {
+            return Class.forName(str);
+        } catch (ClassNotFoundException e) {
+            throw se.sneaky(e);
+        }
+    }
+
     public static final Method a() {
         v9 v9Var = com.windukk.mod.e0.i;
-        return v9Var.a(Class.forName(v9Var.a.b), com.windukk.mod.e0.h.a());
+        return v9Var.a(k(v9Var.a.b), com.windukk.mod.e0.h.a());
     }
 
     public static final Method b() {
         v9 v9Var = com.windukk.mod.e0.g;
-        return v9Var.a(Class.forName(v9Var.a.b), Object.class);
+        return v9Var.a(k(v9Var.a.b), Object.class);
     }
 
     public static final Object c() {
         e9 e9Var = com.windukk.mod.e0.b;
-        return e9Var.a(Class.forName(e9Var.a.b)).get(null);
+        try {
+            return e9Var.a(k(e9Var.a.b)).get(null);
+        } catch (Throwable th) {
+            throw se.sneaky(th);
+        }
     }
 
     public static final Method d() {
         v9 v9Var = com.windukk.mod.e0.f;
-        return v9Var.a(Class.forName(v9Var.a.b), UrlModel.class);
+        return v9Var.a(k(v9Var.a.b), UrlModel.class);
     }
 
     public static final Method f() {
         v9 v9Var = com.windukk.mod.e0.j;
-        return v9Var.a(Class.forName(v9Var.a.b), int[].class);
+        return v9Var.a(k(v9Var.a.b), int[].class);
     }
 
     public static final Method g() {
         v9 v9Var = com.windukk.mod.e0.c;
-        return v9Var.a(Class.forName(v9Var.a.b), com.windukk.mod.e0.a.a());
+        return v9Var.a(k(v9Var.a.b), com.windukk.mod.e0.a.a());
     }
 
     public static final Method h() {
         v9 v9Var = com.windukk.mod.e0.e;
-        return v9Var.a(Class.forName(v9Var.a.b), com.windukk.mod.e0.d.a());
+        return v9Var.a(k(v9Var.a.b), com.windukk.mod.e0.d.a());
     }
 
     public static final Method i() {
         v9 v9Var = com.windukk.mod.e0.k;
-        return v9Var.a(Class.forName(v9Var.a.b), new Class[0]);
+        return v9Var.a(k(v9Var.a.b), new Class[0]);
     }
 
     public static final Constructor j() {
-        w7 w7Var = com.windukk.mod.e0.a;
-        return Class.forName("com.bytedance.lighten.loader.SmartImageView").getConstructor(Context.class);
+        try {
+            return k("com.bytedance.lighten.loader.SmartImageView").getConstructor(Context.class);
+        } catch (NoSuchMethodException e) {
+            throw se.sneaky(e);
+        }
     }
 
     public final void e() {
-        Object obj;
-        UrlModel urlModel;
+        Object obj = null;
+        UrlModel urlModel = null;
         View view = this.a;
         if (view == null) {
             return;
@@ -162,10 +177,14 @@ public final class gn extends FrameLayout {
             obj = ResultCompat.constructor(ResultKt.createFailure(th));
         }
         if (urlModel != null && getWidth() > 0 && getHeight() > 0) {
-            Object invoke = ((Method) h.getValue()).invoke(null, ((Method) g.getValue()).invoke(null, urlModel));
-            ((Method) i.getValue()).invoke(invoke, new int[]{getWidth(), getHeight()});
-            ((Method) j.getValue()).invoke(invoke, view);
-            obj = ResultCompat.constructor(((Method) k.getValue()).invoke(invoke, null));
+            try {
+                Object invoke = ((Method) h.getValue()).invoke(null, ((Method) g.getValue()).invoke(null, urlModel));
+                ((Method) i.getValue()).invoke(invoke, new int[]{getWidth(), getHeight()});
+                ((Method) j.getValue()).invoke(invoke, view);
+                obj = ResultCompat.constructor(((Method) k.getValue()).invoke(invoke, null));
+            } catch (Throwable th1) {
+                obj = ResultCompat.constructor(ResultKt.createFailure(th1));
+            }
             Throwable th2 = ResultCompat.exceptionOrNull(obj);
             if (th2 != null) {
                 g7.a(6, g7.a("Could not load profile cover", new Object[0]), th2);

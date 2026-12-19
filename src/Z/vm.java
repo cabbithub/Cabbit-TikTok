@@ -42,7 +42,7 @@ public final class vm {
             linkedHashMap.put(wmVar.a, wmVar);
         }
         while (vmVar.g != null) {
-            for (tm tmVar : vmVar.a(function0, false)) {
+            for (tm tmVar : (List<tm>) vmVar.a(function0, false)) {
                 if (!set.contains(tmVar.a)) {
                     String str = tmVar.a;
                     linkedHashMap.putIfAbsent(str, new wm(str, tmVar.f));

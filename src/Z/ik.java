@@ -66,7 +66,7 @@ public final class ik {
     public final ho t;
 
     public ik(Activity activity, Aweme aweme) {
-        gk gkVar;
+        Object gkVar;
         this.a = activity;
         this.b = aweme;
         this.c = new fk(aweme);
@@ -87,7 +87,7 @@ public final class ik {
                 Result.Companion companion2 = Result.Companion;
                 gkVar = ResultCompat.constructor(ResultKt.createFailure(th));
             }
-            gkVar2 = ResultCompat.isFailure(gkVar) ? gkVar3 : gkVar;
+            gkVar2 = ResultCompat.isFailure(gkVar) ? gkVar3 : (gk) gkVar;
             jk.a = gkVar2;
         }
         this.g = gkVar2;
@@ -209,13 +209,13 @@ public final class ik {
                 String decrypt2 = "views_per_hour";
                 str = "t0Ji3Nldb2UW1aSu";
                 String format2 = ikVar.e.format(d.doubleValue());
-                a9.addView(a(ikVar, ikVar.a(decrypt2, format2), 16.0f, ikVar.f.h));
+                a9.addView(a(ikVar, ikVar.a(decrypt2, new Object[]{format2}), 16.0f, ikVar.f.h));
                 long longValue2 = l2.longValue();
                 long j = longValue2 / 86400;
                 if (j == 0) {
                     String decrypt3 = "age_hours";
                     String format3 = ikVar.e.format(RangesKt.coerceAtLeast(longValue2 / 3600, 1L));
-                    a3 = ikVar.a(decrypt3, format3);
+                    a3 = ikVar.a(decrypt3, new Object[]{format3});
                 } else {
                     long j2 = j % 100;
                     if (11 > j2 || j2 >= 15) {
@@ -231,7 +231,7 @@ public final class ik {
                         decrypt = "age_days_many";
                     }
                     String format4 = ikVar.e.format(j);
-                    a3 = ikVar.a(decrypt, format4);
+                    a3 = ikVar.a(decrypt, new Object[]{format4});
                 }
                 f = 12.0f;
                 a9.addView(a(ikVar, a3, 12.0f, ikVar.i));
@@ -256,12 +256,12 @@ public final class ik {
                 ViewGroup viewGroup2 = a6;
                 i6 = -1;
                 View hkVar = new hk(this, doubleValue / 0.1d, ikVar.l, ikVar.a);
-                ikVar = this;
+
                 ikVar.f.getClass();
                 a10.addView(hkVar, new LinearLayout.LayoutParams(-1, Main.dp(6)));
                 LinearLayout linearLayout3 = new LinearLayout(ikVar.a);
                 i = 2;
-                TextView a11 = a(ikVar, ikVar.a("engagement", ikVar.a(doubleValue, 2, 2)), f4, ikVar.f.h);
+                TextView a11 = a(ikVar, ikVar.a("engagement", new Object[]{ikVar.a(doubleValue, 2, 2)}), f4, ikVar.f.h);
                 ikVar.f.getClass();
                 linearLayout3.addView(a11, fc.h());
                 TextView a12 = a(ikVar, ikVar.a("engagement_hint", new Object[0]), f4, ikVar.f.i);
@@ -333,11 +333,11 @@ public final class ik {
             String a15 = ikVar.a("position", new Object[0]);
             String decrypt4 = "batch";
             String format5 = ikVar.e.format(longValue3);
-            a13.addView(a(ikVar, a14, a15, ikVar.a(decrypt4, format5), null, false, null, 56));
+            a13.addView(a(ikVar, a14, a15, ikVar.a(decrypt4, new Object[]{format5}), null, false, null, 56));
         }
         ikVar.a("why", a13);
         LinearLayout a16 = ikVar.a(16, 14);
-        for (dj djVar : ikVar.c.k) {
+        for (dj djVar : (List<dj>) ikVar.c.k) {
             LinearLayout linearLayout5 = new LinearLayout(ikVar.a);
             linearLayout5.setGravity(i13);
             String a17 = ikVar.a(djVar.a, new Object[0]);
@@ -351,7 +351,7 @@ public final class ik {
             linearLayout5.addView(a18, new LinearLayout.LayoutParams(0, i12, 1.65f));
             Double d3 = djVar.c;
             hk hkVar2 = new hk(this, d3 != null ? d3.doubleValue() : 0.0d, Intrinsics.areEqual(djVar.a, "skip") ? -5723992 : ikVar.l, ikVar.a);
-            ikVar = this;
+
             ikVar.f.getClass();
             LinearLayout.LayoutParams layoutParams2 = new LinearLayout.LayoutParams(0, Main.dp(6), 1.0f);
             ikVar.f.getClass();
@@ -367,7 +367,7 @@ public final class ik {
                 numberInstance.setMaximumFractionDigits(1);
                 numberInstance.setMinimumFractionDigits(0);
                 String format6 = numberInstance.format(d4);
-                a2 = ikVar.a(decrypt5, format6);
+                a2 = ikVar.a(decrypt5, new Object[]{format6});
             } else {
                 double d5 = djVar.b;
                 a2 = ikVar.a(d5, d5 < 0.01d ? i11 : 0, 0);
@@ -487,7 +487,7 @@ public final class ik {
     }
 
     public final void b() {
-        ik ikVar;
+        final ik ikVar = this;
         LinearLayout a = a(4, 4);
         String str = this.b.aid;
         if (str != null) {
@@ -496,7 +496,7 @@ public final class ik {
             }
             final String str2 = str;
             if (str2 != null) {
-                ikVar = this;
+
                 a.addView(a(ikVar, a("copy"), a("id", new Object[0]), str2, null, false, new Function0() {
                     public final Object invoke() {
                         return ik.b(ikVar, str2);
@@ -510,7 +510,7 @@ public final class ik {
                 a("developer", a);
             }
         }
-        ikVar = this;
+
         a.addView(a(ikVar, a("file_text"), a("copy_json", new Object[0]), null, null, true, new Function0() {
             public final Object invoke() {
                 return ik.a(ikVar);
@@ -567,7 +567,7 @@ public final class ik {
         if (list2 != null) {
             a.addView(a(this, a("globe"), a("country_blocks", new Object[0]), list2.isEmpty() ? a("no", new Object[0]) : CollectionsKt.joinToString$default(list2, ", ", (CharSequence) null, (CharSequence) null, 0, (CharSequence) null, new Function1() {
                 public final Object invoke(Object obj) {
-                    return ik.c(ikVar, (String) obj);
+                    return ik.c(ik.this, (String) obj);
                 }
             }, 30, (Object) null), null, false, null, 56));
         }
@@ -598,7 +598,7 @@ public final class ik {
         this.f.c(new Runnable() {
             @Override
             public final void run() {
-                ik.d(ikVar, str);
+                ik.d(ik.this, str);
             }
         });
     }
@@ -615,7 +615,7 @@ public final class ik {
         ofInt.addUpdateListener(new ValueAnimator.AnimatorUpdateListener() {
             @Override
             public final void onAnimationUpdate(ValueAnimator valueAnimator) {
-                ik.a(ikVar, valueAnimator);
+                ik.a(ik.this, valueAnimator);
             }
         });
         ofInt.addListener(new co(this));
@@ -770,7 +770,7 @@ public final class ik {
         if (str != null) {
             try {
                 str2 = vj.a(str);
-            } catch (JSONException e) {
+            } catch (Exception e) {
                 str2 = str;
             }
         }
@@ -997,7 +997,7 @@ public final class ik {
         numberInstance.setMaximumFractionDigits(i);
         numberInstance.setMinimumFractionDigits(i2);
         String format = numberInstance.format(d * 100);
-        return a(decrypt, format);
+        return a(decrypt, new Object[]{format});
     }
 
     public final String a(String str, Object... objArr) {

@@ -95,6 +95,7 @@ public final class bi extends View {
 
     @Override
     public final void onDraw(Canvas canvas) {
+        float r1 = 0.0f;
         float f = this.f * 2;
         this.c.set(0.0f, f, getWidth(), this.e + f);
         RectF rectF = this.c;

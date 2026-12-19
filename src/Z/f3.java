@@ -137,21 +137,24 @@ public final class f3 implements Thread.UncaughtExceptionHandler {
     }
 
     public final void b(String str) {
-        File file = new File(this.a.getFilesDir(), "tty_crash");
-        if (file.exists() || file.mkdirs()) {
-            byte[] bytes = str.getBytes(StandardCharsets.UTF_8);
-            FileOutputStream fileOutputStream = new FileOutputStream(new File(file, "last_java_crash.txt"), false);
-            try {
-                fileOutputStream.write(bytes);
-                fileOutputStream.close();
-                fileOutputStream = new FileOutputStream(new File(file, d3.a("B/SO1g6O/3lzNkhhu37kzNaS98gDcNt+8wBRTxzGXP4=", "0veoaJJqwUI0f1lx", "aes", new StringBuilder().append("java_crash_").append(System.currentTimeMillis()))), false);
+        try {
+            File file = new File(this.a.getFilesDir(), "tty_crash");
+            if (file.exists() || file.mkdirs()) {
+                byte[] bytes = str.getBytes(StandardCharsets.UTF_8);
+                FileOutputStream fileOutputStream = new FileOutputStream(new File(file, "last_java_crash.txt"), false);
                 try {
                     fileOutputStream.write(bytes);
                     fileOutputStream.close();
+                    fileOutputStream = new FileOutputStream(new File(file, d3.a("B/SO1g6O/3lzNkhhu37kzNaS98gDcNt+8wBRTxzGXP4=", "0veoaJJqwUI0f1lx", "aes", new StringBuilder().append("java_crash_").append(System.currentTimeMillis()))), false);
+                    try {
+                        fileOutputStream.write(bytes);
+                        fileOutputStream.close();
+                    } finally {
+                    }
                 } finally {
                 }
-            } finally {
             }
+        } catch (Throwable th) {
         }
     }
 
@@ -202,32 +205,36 @@ public final class f3 implements Thread.UncaughtExceptionHandler {
     }
 
     public static String b(File file) {
-        long length = file.length();
-        if (length > 0 && length <= 2147483647L) {
-            int i = (int) length;
-            byte[] bArr = new byte[i];
-            FileInputStream fileInputStream = new FileInputStream(file);
-            int i2 = 0;
-            while (i2 < i) {
-                try {
-                    int read = fileInputStream.read(bArr, i2, i - i2);
-                    if (read < 0) {
-                        break;
-                    }
-                    i2 += read;
-                } catch (Throwable th) {
+        try {
+            long length = file.length();
+            if (length > 0 && length <= 2147483647L) {
+                int i = (int) length;
+                byte[] bArr = new byte[i];
+                FileInputStream fileInputStream = new FileInputStream(file);
+                int i2 = 0;
+                while (i2 < i) {
                     try {
-                        fileInputStream.close();
-                    } catch (Throwable th2) {
-                        th.addSuppressed(th2);
+                        int read = fileInputStream.read(bArr, i2, i - i2);
+                        if (read < 0) {
+                            break;
+                        }
+                        i2 += read;
+                    } catch (Throwable th) {
+                        try {
+                            fileInputStream.close();
+                        } catch (Throwable th2) {
+                            th.addSuppressed(th2);
+                        }
+                        throw th;
                     }
-                    throw th;
                 }
+                fileInputStream.close();
+                return new String(bArr, 0, i2, StandardCharsets.UTF_8);
             }
-            fileInputStream.close();
-            return new String(bArr, 0, i2, StandardCharsets.UTF_8);
+            return "";
+        } catch (Throwable th) {
+            return "";
         }
-        return "";
     }
 
     public static void a(ContextWrapper contextWrapper) {

@@ -40,7 +40,7 @@ public final class z6 extends View {
 
     public static int[] a(int[] iArr, int i) {
         float f;
-        float f2;
+        float f2 = 0.0f;
         if ((i | (-16777216)) == -119980) {
             return iArr;
         }
@@ -61,6 +61,7 @@ public final class z6 extends View {
             float abs = (1.0f - Math.abs((max * 2.0f) - 1.0f)) * f;
             float abs2 = (1.0f - Math.abs(((f3 / 60.0f) % 2.0f) - 1.0f)) * abs;
             float f5 = max - (abs / 2.0f);
+            float r11 = 0.0f;
             if (f3 < 60.0f) {
                 abs2 = 0.0f;
                 r11 = abs;
@@ -113,6 +114,7 @@ public final class z6 extends View {
         float f = width;
         float sin = ((float) Math.sin(((float) (SystemClock.uptimeMillis() - this.j)) * 3.926991E-4f)) * f * 0.07f;
         float f2 = height;
+        float r4 = ((float) (SystemClock.uptimeMillis() - this.j)) / 1000.0f;
         float cos = ((float) Math.cos(0.65f * r4)) * f2 * 0.025f;
         float sin2 = (((float) Math.sin(r4 * 1.4f)) * 0.06f) + 0.94f;
         this.e.setTranslate(0.0f, -cos);

@@ -98,7 +98,7 @@ public final class m4 {
             b.c(k7.a("download_quality_cancel", "Отмена"), new Runnable() {
                 @Override
                 public final void run() {
-                    m4.a(fc.this);
+                    m4.a(b);
                 }
             });
             List list2 = list;
@@ -108,12 +108,12 @@ public final class m4 {
             objectRef2.element = CollectionsKt.firstOrNull(list2);
             function0 = new Function0() {
                 public final Object invoke() {
-                    return m4.a(a2, objectRef, this, b, objectRef2, atomicBoolean, p3Var, activity);
+                    return m4.a(a2, objectRef, m4.this, b, objectRef2, atomicBoolean, p3Var, activity);
                 }
             };
             Function0 function02 = new Function0() {
                 public final Object invoke() {
-                    return m4.a(a2, activity, this, b);
+                    return m4.a(a2, activity, m4.this, b);
                 }
             };
             if (j4Var instanceof h4) {
@@ -133,12 +133,14 @@ public final class m4 {
         } catch (Throwable th) {
             Result.Companion companion2 = Result.Companion;
             obj = ResultCompat.constructor(ResultKt.createFailure(th));
+            g7.a(6, g7.a("Download quality bottom sheet unavailable", new Object[0]), th);
+            return false;
         }
         if (b.g()) {
             if (j4Var instanceof h4) {
                 a(activity, jcVar, atomicBoolean, ((h4) j4Var).a, new Function1() {
                     public final Object invoke(Object obj2) {
-                        return m4.a(objectRef, this, objectRef2, function0, (List) obj2);
+                        return m4.a(objectRef, m4.this, objectRef2, function0, (List) obj2);
                     }
                 }, new l4(atomicBoolean, b, p3Var));
             }
@@ -204,7 +206,7 @@ public final class m4 {
         String str2;
         LinearLayout linearLayout2;
         linearLayout.removeAllViews();
-        for (final e4 e4Var : (Iterable) objectRef.element) {
+        for (final e4 e4Var : (Iterable<e4>) objectRef.element) {
             final o3 o3Var = (o3) CollectionsKt.singleOrNull(e4Var.b);
             if (o3Var != null) {
                 m4Var.getClass();
@@ -276,7 +278,7 @@ public final class m4 {
                 fcVar.a(a2, new Runnable() {
                     @Override
                     public final void run() {
-                        m4.a(e4.this, m4Var, activity, atomicBoolean, fcVar, p3Var);
+                        m4.a(e4Var, m4Var, activity, atomicBoolean, fcVar, p3Var);
                     }
                 });
                 linearLayout2 = a2;
@@ -304,14 +306,13 @@ public final class m4 {
             final fc b = new fc(activity).b((CharSequence) k7.a("download_quality_variants_title", "Варианты загрузки"));
             b.u = 0.0f;
             LinearLayout a2 = b.a(4);
-            for (final o3 o3Var : e4Var.b) {
+            for (final o3 o3Var : (List<o3>) e4Var.b) {
                 m4Var.getClass();
                 LinearLayout a3 = a(b, c(o3Var), a(o3Var), b(o3Var), false, Intrinsics.areEqual(o3Var, CollectionsKt.firstOrNull(e4Var.b)), o3Var.b());
                 final fc fcVar2 = b;
                 final AtomicBoolean atomicBoolean2 = atomicBoolean;
                 final fc fcVar3 = fcVar;
                 final p3 p3Var2 = p3Var;
-                b = fcVar2;
                 b.a(a3, new Runnable() {
                     @Override
                     public final void run() {
@@ -319,9 +320,6 @@ public final class m4 {
                     }
                 });
                 a2.addView(a3);
-                atomicBoolean = atomicBoolean2;
-                fcVar = fcVar3;
-                p3Var = p3Var2;
             }
             final fc fcVar4 = fcVar;
             b.a().addView(b.a((View) a2, 0.58f));
@@ -513,7 +511,7 @@ public final class m4 {
             }
             ((Collection) obj3).add(o3Var);
         }
-        for (Map.Entry entry : linkedHashMap.entrySet()) {
+        for (Object _entryObj : linkedHashMap.entrySet()) { Map.Entry entry = (Map.Entry) _entryObj;
             int intValue = ((Number) entry.getKey()).intValue();
             List list2 = (List) entry.getValue();
             if (intValue > 0) {
@@ -616,7 +614,7 @@ public final class m4 {
     }
 
     public final k4 a(Context context, final j4 j4Var, final p3 p3Var) {
-        final Activity activity;
+        Activity activity = null;
         List list;
         while (true) {
             if (context instanceof ContextWrapper) {
@@ -627,13 +625,16 @@ public final class m4 {
                 context = ((ContextWrapper) context).getBaseContext();
             } else if (context instanceof Activity) {
                 activity = (Activity) context;
+                break;
             } else {
                 activity = (Activity) f3.f.get();
                 if (activity == null || activity.isFinishing() || activity.isDestroyed()) {
                     activity = null;
                 }
+                break;
             }
         }
+        final Activity act = activity;
         i4 i4Var = j4Var instanceof i4 ? (i4) j4Var : null;
         Integer valueOf = (i4Var == null || (list = i4Var.a) == null) ? null : Integer.valueOf(list.size());
         if (activity != null && !activity.isFinishing() && !activity.isDestroyed() && (valueOf == null || valueOf.intValue() != 0)) {
@@ -644,10 +645,10 @@ public final class m4 {
                 p3Var.a();
                 return k4.c;
             }
-            activity.runOnUiThread(new Runnable() {
+            act.runOnUiThread(new Runnable() {
                 @Override
                 public final void run() {
-                    m4.a(activity, j4Var, p3Var);
+                    m4.a(act, j4Var, p3Var);
                 }
             });
             return k4.b;

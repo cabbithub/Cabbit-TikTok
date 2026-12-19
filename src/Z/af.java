@@ -154,7 +154,7 @@ public class af extends BaseActivity {
             linearLayout2.addView(textView);
             this.e.addView(a(Collections.singletonList(Integer.valueOf(i)), i));
         }
-        LinkedHashMap linkedHashMap = new LinkedHashMap();
+        LinkedHashMap<String, List> linkedHashMap = new LinkedHashMap<>();
         ArrayList arrayList = this.a;
         int size = arrayList.size();
         int i2 = 0;
@@ -205,7 +205,7 @@ public class af extends BaseActivity {
             linearLayout3.addView(textView2);
             return;
         }
-        for (Map.Entry entry : linkedHashMap.entrySet()) {
+        for (Object _entryObj : linkedHashMap.entrySet()) { Map.Entry entry = (Map.Entry) _entryObj;
             LinearLayout linearLayout4 = this.e;
             String str3 = (String) entry.getKey();
             TextView textView3 = new TextView(this);
@@ -279,7 +279,7 @@ public class af extends BaseActivity {
         scrollView.getViewTreeObserver().addOnScrollChangedListener(new ViewTreeObserver.OnScrollChangedListener() {
             @Override
             public final void onScrollChanged() {
-                af.this.a(scrollView, textView);
+                af.this.b(scrollView, textView);
             }
         });
         scrollView.post(new Runnable() {

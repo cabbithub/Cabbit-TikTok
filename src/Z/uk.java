@@ -54,13 +54,14 @@ public abstract class uk {
             }
             final boolean[] zArr = new boolean[b.size()];
             xk xkVar = new xk(activity, (int) TypedValue.applyDimension(1, 8.0f, activity.getResources().getDisplayMetrics()));
-            for (final int i = 0; i < b.size(); i++) {
+            for (int i = 0; i < b.size(); i++) {
+                final int idx = i;
                 final TextView a2 = a(a, (String) b.get(i));
                 a(a, a2, (String) b.get(i), false);
                 a2.setOnClickListener(new View.OnClickListener() {
                     @Override
                     public final void onClick(View view2) {
-                        uk.a(zArr, i, a, a2, b, view2);
+                        uk.a(zArr, idx, a, a2, b, view2);
                     }
                 });
                 xkVar.addView(a2);

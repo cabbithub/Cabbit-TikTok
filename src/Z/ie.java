@@ -173,7 +173,7 @@ public abstract class ie {
                 }
             }
             if (th != null) {
-                throw th;
+                throw se.sneaky(th);
             }
             throw new IllegalStateException("Progressive download failed");
         }
@@ -194,204 +194,216 @@ public abstract class ie {
     }
 
     public static long a(String str, File file, long j, Map map, ge geVar) {
-        URLConnection openConnection = new URL(str).openConnection();
-        HttpURLConnection httpURLConnection = (HttpURLConnection) openConnection;
-        httpURLConnection.setInstanceFollowRedirects(true);
-        httpURLConnection.setConnectTimeout(15000);
-        httpURLConnection.setReadTimeout(45000);
-        httpURLConnection.setRequestMethod("GET");
-        httpURLConnection.setRequestProperty("Accept", "video/mp4,video/*;q=0.9,*/*;q=0.8");
-        httpURLConnection.setRequestProperty("Accept-Encoding", "identity");
-        httpURLConnection.setRequestProperty("User-Agent", "Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 Chrome/120.0 Mobile Safari/537.36");
-        httpURLConnection.setRequestProperty("Referer", "https://www.tiktok.com/");
-        kl.a.getClass();
-        kl.a(httpURLConnection, str, map);
         try {
-            int responseCode = httpURLConnection.getResponseCode();
-            if (200 <= responseCode && responseCode < 300) {
-                String contentType = httpURLConnection.getContentType();
-                if (contentType == null) {
-                    contentType = "";
-                }
-                String lowerCase = contentType.toLowerCase(Locale.ROOT);
-                if (!StringsKt.startsWith$default(lowerCase, "text/", false, 2, (Object) null) && !StringsKt.contains$default(lowerCase, "json", false, 2, (Object) null)) {
-                    long contentLengthLong = httpURLConnection.getContentLengthLong();
-                    Long valueOf = Long.valueOf(contentLengthLong);
-                    long j2 = 0;
-                    if (contentLengthLong <= 0) {
-                        valueOf = null;
+            URLConnection openConnection = new URL(str).openConnection();
+            HttpURLConnection httpURLConnection = (HttpURLConnection) openConnection;
+            httpURLConnection.setInstanceFollowRedirects(true);
+            httpURLConnection.setConnectTimeout(15000);
+            httpURLConnection.setReadTimeout(45000);
+            httpURLConnection.setRequestMethod("GET");
+            httpURLConnection.setRequestProperty("Accept", "video/mp4,video/*;q=0.9,*/*;q=0.8");
+            httpURLConnection.setRequestProperty("Accept-Encoding", "identity");
+            httpURLConnection.setRequestProperty("User-Agent", "Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 Chrome/120.0 Mobile Safari/537.36");
+            httpURLConnection.setRequestProperty("Referer", "https://www.tiktok.com/");
+            kl.a.getClass();
+            kl.a(httpURLConnection, str, map);
+            try {
+                int responseCode = httpURLConnection.getResponseCode();
+                if (200 <= responseCode && responseCode < 300) {
+                    String contentType = httpURLConnection.getContentType();
+                    if (contentType == null) {
+                        contentType = "";
                     }
-                    long longValue = valueOf != null ? valueOf.longValue() : j;
-                    BufferedInputStream bufferedInputStream = new BufferedInputStream(httpURLConnection.getInputStream(), 131072);
-                    try {
-                        OutputStream fileOutputStream = new FileOutputStream(file);
-                        BufferedOutputStream bufferedOutputStream = fileOutputStream instanceof BufferedOutputStream ? (BufferedOutputStream) fileOutputStream : new BufferedOutputStream(fileOutputStream, 131072);
+                    String lowerCase = contentType.toLowerCase(Locale.ROOT);
+                    if (!StringsKt.startsWith$default(lowerCase, "text/", false, 2, (Object) null) && !StringsKt.contains$default(lowerCase, "json", false, 2, (Object) null)) {
+                        long contentLengthLong = httpURLConnection.getContentLengthLong();
+                        Long valueOf = Long.valueOf(contentLengthLong);
+                        long j2 = 0;
+                        if (contentLengthLong <= 0) {
+                            valueOf = null;
+                        }
+                        long longValue = valueOf != null ? valueOf.longValue() : j;
+                        BufferedInputStream bufferedInputStream = new BufferedInputStream(httpURLConnection.getInputStream(), 131072);
                         try {
-                            byte[] bArr = new byte[131072];
-                            long j3 = 0;
-                            while (true) {
-                                int read = bufferedInputStream.read(bArr);
-                                if (read >= 0) {
-                                    bufferedOutputStream.write(bArr, 0, read);
-                                    long j4 = j2;
-                                    j3 += read;
-                                    if (longValue > j4) {
-                                        geVar.invoke(Integer.valueOf(RangesKt.coerceIn((int) ((j3 / longValue) * 99.0d), 0, 99)));
+                            OutputStream fileOutputStream = new FileOutputStream(file);
+                            BufferedOutputStream bufferedOutputStream = fileOutputStream instanceof BufferedOutputStream ? (BufferedOutputStream) fileOutputStream : new BufferedOutputStream(fileOutputStream, 131072);
+                            try {
+                                byte[] bArr = new byte[131072];
+                                long j3 = 0;
+                                while (true) {
+                                    int read = bufferedInputStream.read(bArr);
+                                    if (read >= 0) {
+                                        bufferedOutputStream.write(bArr, 0, read);
+                                        long j4 = j2;
+                                        j3 += read;
+                                        if (longValue > j4) {
+                                            geVar.invoke(Integer.valueOf(RangesKt.coerceIn((int) ((j3 / longValue) * 99.0d), 0, 99)));
+                                        }
+                                        j2 = j4;
+                                    } else {
+                                        Unit unit = Unit.INSTANCE;
+                                        CloseableKt.closeFinally(bufferedOutputStream, (Throwable) null);
+                                        CloseableKt.closeFinally(bufferedInputStream, (Throwable) null);
+                                        return contentLengthLong;
                                     }
-                                    j2 = j4;
-                                } else {
-                                    Unit unit = Unit.INSTANCE;
-                                    CloseableKt.closeFinally(bufferedOutputStream, (Throwable) null);
-                                    CloseableKt.closeFinally(bufferedInputStream, (Throwable) null);
-                                    return contentLengthLong;
                                 }
+                            } finally {
                             }
                         } finally {
                         }
-                    } finally {
+                    } else {
+                        throw new IllegalStateException(("Unexpected content type: " + lowerCase).toString());
                     }
                 } else {
-                    throw new IllegalStateException(("Unexpected content type: " + lowerCase).toString());
+                    throw new IllegalStateException(("HTTP " + responseCode).toString());
                 }
-            } else {
-                throw new IllegalStateException(("HTTP " + responseCode).toString());
+            } finally {
+                httpURLConnection.disconnect();
             }
-        } finally {
-            httpURLConnection.disconnect();
+        } catch (Throwable th) {
+            throw se.sneaky(th);
         }
     }
 
     public static void a(o3 o3Var, File file) {
-        String str;
-        int i;
-        int i2;
-        MediaExtractor mediaExtractor = new MediaExtractor();
         try {
-            mediaExtractor.setDataSource(file.getAbsolutePath());
-            String decrypt = "video/";
-            int trackCount = mediaExtractor.getTrackCount();
-            int i3 = 0;
-            while (true) {
-                str = "";
-                if (i3 >= trackCount) {
-                    i3 = -1;
-                    break;
-                }
-                String string = mediaExtractor.getTrackFormat(i3).getString("mime");
-                if (string == null) {
-                    string = "";
-                }
-                if (StringsKt.startsWith$default(string, decrypt, false, 2, (Object) null)) {
-                    break;
-                } else {
-                    i3++;
-                }
-            }
-            String decrypt2 = "audio/";
-            int trackCount2 = mediaExtractor.getTrackCount();
-            int i4 = 0;
-            while (true) {
-                if (i4 >= trackCount2) {
-                    i = -1;
-                    break;
-                }
-                String string2 = mediaExtractor.getTrackFormat(i4).getString("mime");
-                if (string2 == null) {
-                    string2 = "";
-                }
-                if (StringsKt.startsWith$default(string2, decrypt2, false, 2, (Object) null)) {
-                    i = i4;
-                    break;
-                }
-                i4++;
-            }
-            if (i3 >= 0) {
-                ci ciVar = o3Var.f;
-                if ((ciVar != ci.a && ciVar != ci.c) || i >= 0) {
-                    MediaFormat trackFormat = mediaExtractor.getTrackFormat(i3);
-                    String string3 = trackFormat.getString("mime");
-                    if (string3 != null) {
-                        str = string3;
+            String str;
+            int i;
+            int i2;
+            MediaExtractor mediaExtractor = new MediaExtractor();
+            try {
+                mediaExtractor.setDataSource(file.getAbsolutePath());
+                String decrypt = "video/";
+                int trackCount = mediaExtractor.getTrackCount();
+                int i3 = 0;
+                while (true) {
+                    str = "";
+                    if (i3 >= trackCount) {
+                        i3 = -1;
+                        break;
                     }
-                    if (SetsKt.setOf(new String[]{"video/avc", "video/hevc", "video/mp4v-es", "video/av01"}).contains(str)) {
-                        String decrypt3 = "width";
-                        int integer = trackFormat.containsKey(decrypt3) ? trackFormat.getInteger(decrypt3) : 0;
-                        String decrypt4 = "height";
-                        int integer2 = trackFormat.containsKey(decrypt4) ? trackFormat.getInteger(decrypt4) : 0;
-                        int i5 = o3Var.j;
-                        if (i5 > 0 && (i2 = o3Var.k) > 0 && integer > 0 && integer2 > 0) {
-                            boolean z = integer == i5 && integer2 == i2;
-                            boolean z2 = integer == i2 && integer2 == i5;
-                            if (!z && !z2) {
-                                throw new IllegalStateException(("Unexpected dimensions: " + integer + "x" + integer2 + " instead of " + i5 + "x" + i2).toString());
-                            }
+                    String string = mediaExtractor.getTrackFormat(i3).getString("mime");
+                    if (string == null) {
+                        string = "";
+                    }
+                    if (StringsKt.startsWith$default(string, decrypt, false, 2, (Object) null)) {
+                        break;
+                    } else {
+                        i3++;
+                    }
+                }
+                String decrypt2 = "audio/";
+                int trackCount2 = mediaExtractor.getTrackCount();
+                int i4 = 0;
+                while (true) {
+                    if (i4 >= trackCount2) {
+                        i = -1;
+                        break;
+                    }
+                    String string2 = mediaExtractor.getTrackFormat(i4).getString("mime");
+                    if (string2 == null) {
+                        string2 = "";
+                    }
+                    if (StringsKt.startsWith$default(string2, decrypt2, false, 2, (Object) null)) {
+                        i = i4;
+                        break;
+                    }
+                    i4++;
+                }
+                if (i3 >= 0) {
+                    ci ciVar = o3Var.f;
+                    if ((ciVar != ci.a && ciVar != ci.c) || i >= 0) {
+                        MediaFormat trackFormat = mediaExtractor.getTrackFormat(i3);
+                        String string3 = trackFormat.getString("mime");
+                        if (string3 != null) {
+                            str = string3;
                         }
-                        AtomicLong atomicLong = r4.a;
-                        r4.a(str, Integer.valueOf(integer), Integer.valueOf(integer2), Boolean.valueOf(i >= 0));
-                        return;
+                        if (SetsKt.setOf(new String[]{"video/avc", "video/hevc", "video/mp4v-es", "video/av01"}).contains(str)) {
+                            String decrypt3 = "width";
+                            int integer = trackFormat.containsKey(decrypt3) ? trackFormat.getInteger(decrypt3) : 0;
+                            String decrypt4 = "height";
+                            int integer2 = trackFormat.containsKey(decrypt4) ? trackFormat.getInteger(decrypt4) : 0;
+                            int i5 = o3Var.j;
+                            if (i5 > 0 && (i2 = o3Var.k) > 0 && integer > 0 && integer2 > 0) {
+                                boolean z = integer == i5 && integer2 == i2;
+                                boolean z2 = integer == i2 && integer2 == i5;
+                                if (!z && !z2) {
+                                    throw new IllegalStateException(("Unexpected dimensions: " + integer + "x" + integer2 + " instead of " + i5 + "x" + i2).toString());
+                                }
+                            }
+                            AtomicLong atomicLong = r4.a;
+                            r4.a(str, Integer.valueOf(integer), Integer.valueOf(integer2), Boolean.valueOf(i >= 0));
+                            return;
+                        }
+                        throw new IllegalStateException(("Unsupported video codec: " + str).toString());
                     }
-                    throw new IllegalStateException(("Unsupported video codec: " + str).toString());
+                    throw new IllegalStateException("Downloaded MP4 has no audio track".toString());
                 }
-                throw new IllegalStateException("Downloaded MP4 has no audio track".toString());
+                throw new IllegalStateException("Downloaded MP4 has no video track".toString());
+            } finally {
+                mediaExtractor.release();
             }
-            throw new IllegalStateException("Downloaded MP4 has no video track".toString());
-        } finally {
-            mediaExtractor.release();
+        } catch (Throwable th) {
+            throw se.sneaky(th);
         }
     }
 
     public static void a(Context context, p4 p4Var, File file) {
-        Uri uri;
-        ContentResolver contentResolver = context.getContentResolver();
-        Object obj = p4Var.c.aid;
-        if (obj == null) {
-            obj = Long.valueOf(p4Var.a);
-        }
-        String a2 = d3.a("WlBArRuNka5jhVfM6MQF0YxOrzDT/jVMSZXrG/30Z9o=", "QDjQTXPDMrlw3zZV", "aes", new StringBuilder().append("TikTok_").append(obj));
-        ContentValues contentValues = new ContentValues();
-        contentValues.put("_display_name", a2);
-        contentValues.put("mime_type", "video/mp4");
-        int i = Build.VERSION.SDK_INT;
-        if (i >= 29) {
-            contentValues.put("relative_path", w3.a());
-            contentValues.put("is_pending", (Integer) 1);
-        }
-        if (i >= 29) {
-            uri = MediaStore.Video.Media.getContentUri("external_primary");
-        } else {
-            uri = MediaStore.Video.Media.EXTERNAL_CONTENT_URI;
-        }
-        Uri insert = contentResolver.insert(uri, contentValues);
-        if (insert != null) {
-            try {
-                OutputStream openOutputStream = contentResolver.openOutputStream(insert, "w");
-                if (openOutputStream != null) {
-                    try {
-                        InputStream fileInputStream = new FileInputStream(file);
-                        BufferedInputStream bufferedInputStream = fileInputStream instanceof BufferedInputStream ? (BufferedInputStream) fileInputStream : new BufferedInputStream(fileInputStream, 131072);
+        try {
+            Uri uri;
+            ContentResolver contentResolver = context.getContentResolver();
+            Object obj = p4Var.c.aid;
+            if (obj == null) {
+                obj = Long.valueOf(p4Var.a);
+            }
+            String a2 = d3.a("WlBArRuNka5jhVfM6MQF0YxOrzDT/jVMSZXrG/30Z9o=", "QDjQTXPDMrlw3zZV", "aes", new StringBuilder().append("TikTok_").append(obj));
+            ContentValues contentValues = new ContentValues();
+            contentValues.put("_display_name", a2);
+            contentValues.put("mime_type", "video/mp4");
+            int i = Build.VERSION.SDK_INT;
+            if (i >= 29) {
+                contentValues.put("relative_path", w3.a());
+                contentValues.put("is_pending", (Integer) 1);
+            }
+            if (i >= 29) {
+                uri = MediaStore.Video.Media.getContentUri("external_primary");
+            } else {
+                uri = MediaStore.Video.Media.EXTERNAL_CONTENT_URI;
+            }
+            Uri insert = contentResolver.insert(uri, contentValues);
+            if (insert != null) {
+                try {
+                    OutputStream openOutputStream = contentResolver.openOutputStream(insert, "w");
+                    if (openOutputStream != null) {
                         try {
-                            ByteStreamsKt.copyTo(bufferedInputStream, openOutputStream, 131072);
-                            CloseableKt.closeFinally(bufferedInputStream, (Throwable) null);
-                            CloseableKt.closeFinally(openOutputStream, (Throwable) null);
-                            if (i >= 29) {
-                                ContentValues contentValues2 = new ContentValues();
-                                contentValues2.put("is_pending", (Integer) 0);
-                                Unit unit = Unit.INSTANCE;
-                                contentResolver.update(insert, contentValues2, null, null);
+                            InputStream fileInputStream = new FileInputStream(file);
+                            BufferedInputStream bufferedInputStream = fileInputStream instanceof BufferedInputStream ? (BufferedInputStream) fileInputStream : new BufferedInputStream(fileInputStream, 131072);
+                            try {
+                                ByteStreamsKt.copyTo(bufferedInputStream, openOutputStream, 131072);
+                                CloseableKt.closeFinally(bufferedInputStream, (Throwable) null);
+                                CloseableKt.closeFinally(openOutputStream, (Throwable) null);
+                                if (i >= 29) {
+                                    ContentValues contentValues2 = new ContentValues();
+                                    contentValues2.put("is_pending", (Integer) 0);
+                                    Unit unit = Unit.INSTANCE;
+                                    contentResolver.update(insert, contentValues2, null, null);
+                                }
+                            } finally {
                             }
                         } finally {
                         }
-                    } finally {
+                    } else {
+                        throw new IllegalStateException("MediaStore output stream unavailable".toString());
                     }
-                } else {
-                    throw new IllegalStateException("MediaStore output stream unavailable".toString());
+                } catch (Throwable th) {
+                    contentResolver.delete(insert, null, null);
+                    throw th;
                 }
-            } catch (Throwable th) {
-                contentResolver.delete(insert, null, null);
-                throw th;
+            } else {
+                throw new IllegalStateException("MediaStore insert returned null".toString());
             }
-        } else {
-            throw new IllegalStateException("MediaStore insert returned null".toString());
+        } catch (Throwable th) {
+            throw se.sneaky(th);
         }
     }
 

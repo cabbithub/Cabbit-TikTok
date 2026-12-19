@@ -18,11 +18,11 @@ public final class e9 {
         wb.a("field", str, strArr2);
     }
 
-    public final Field a(Class cls) {
+    public final Field a(Class cls) throws NoSuchFieldException {
         for (String str : this.c) {
             try {
                 return se.a(cls, str);
-            } catch (NoSuchFieldException e) {
+            } catch (Exception e) {
             }
         }
         throw new NoSuchFieldException(cls.getName() + "#" + this.b + " names=" + Arrays.toString(this.c));

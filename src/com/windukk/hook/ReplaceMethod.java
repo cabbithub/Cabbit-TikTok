@@ -3,7 +3,7 @@ package com.windukk.hook;
 public abstract class ReplaceMethod extends HookMethod {
     public static final ReplaceMethod DO_NOTHING = new ReplaceMethod(20000) {
         @Override
-        public Object replaceHookedMethod(HookMethod.HookMethodParam hookMethodParam) {
+        public Object replaceHookedMethod(HookMethod.HookMethodParam hookMethodParam) throws Throwable {
             return null;
         }
     };
@@ -28,7 +28,7 @@ public abstract class ReplaceMethod extends HookMethod {
         }
     }
 
-    public abstract Object replaceHookedMethod(HookMethod.HookMethodParam hookMethodParam);
+    public abstract Object replaceHookedMethod(HookMethod.HookMethodParam hookMethodParam) throws Throwable;
 
     public ReplaceMethod(int i) {
         super(i);

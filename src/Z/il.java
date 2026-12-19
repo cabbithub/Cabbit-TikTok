@@ -21,7 +21,7 @@ public abstract class il {
             v9Var.getClass();
             try {
                 method = v9Var.a(a2, clsArr);
-            } catch (NoSuchMethodException e) {
+            } catch (Exception e) {
                 method = null;
             }
             b = method;

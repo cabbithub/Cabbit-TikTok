@@ -29,7 +29,12 @@ public final class om {
             rmVar.getClass();
             if (rm.a(activity)) {
                 xm.a.getClass();
-                Object invoke = ((Method) xm.g.getValue()).invoke(null, null);
+                Object invoke;
+                try {
+                    invoke = ((Method) xm.g.getValue()).invoke(null, null);
+                } catch (Throwable th) {
+                    throw se.sneaky(th);
+                }
                 if (!Intrinsics.areEqual(invoke != null ? xm.b(invoke) : null, this.d.a)) {
                     throw new mm();
                 }

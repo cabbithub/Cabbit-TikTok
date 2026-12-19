@@ -76,7 +76,7 @@ public abstract class z2 {
                 w7 w7Var = w7VarArr[i];
                 try {
                     HookBridge.hookMethod(com.windukk.mod.o.d.a(w7Var.a(), Context.class, StickerItem.class), bVar);
-                } catch (LinkageError | ReflectiveOperationException | RuntimeException e) {
+                } catch (Throwable e) {
                     String str = "Unable to hook comment sticker template in " + w7Var.b;
                     Object obj = g7.a;
                     g7.a(6, String.valueOf(str), e);
@@ -172,34 +172,39 @@ public abstract class z2 {
     }
 
     public static byte[] a(String str) {
-        HttpURLConnection httpURLConnection = (HttpURLConnection) new URL(str).openConnection();
-        httpURLConnection.setInstanceFollowRedirects(true);
-        httpURLConnection.setConnectTimeout(15000);
-        httpURLConnection.setReadTimeout(20000);
-        httpURLConnection.setRequestProperty("User-Agent", "TikTok");
         try {
-            int responseCode = httpURLConnection.getResponseCode();
-            if (responseCode >= 200 && responseCode < 300) {
-                InputStream inputStream = httpURLConnection.getInputStream();
-                try {
-                    ByteArrayOutputStream byteArrayOutputStream = new ByteArrayOutputStream(Math.max(8192, httpURLConnection.getContentLength()));
-                    byte[] bArr = new byte[8192];
-                    while (true) {
-                        int read = inputStream.read(bArr);
-                        if (read == -1) {
-                            byte[] byteArray = byteArrayOutputStream.toByteArray();
-                            inputStream.close();
-                            return byteArray;
+            HttpURLConnection httpURLConnection = (HttpURLConnection) new URL(str).openConnection();
+            httpURLConnection.setInstanceFollowRedirects(true);
+            httpURLConnection.setConnectTimeout(15000);
+            httpURLConnection.setReadTimeout(20000);
+            httpURLConnection.setRequestProperty("User-Agent", "TikTok");
+            try {
+                int responseCode = httpURLConnection.getResponseCode();
+                if (responseCode >= 200 && responseCode < 300) {
+                    InputStream inputStream = httpURLConnection.getInputStream();
+                    try {
+                        ByteArrayOutputStream byteArrayOutputStream = new ByteArrayOutputStream(Math.max(8192, httpURLConnection.getContentLength()));
+                        byte[] bArr = new byte[8192];
+                        while (true) {
+                            int read = inputStream.read(bArr);
+                            if (read == -1) {
+                                byte[] byteArray = byteArrayOutputStream.toByteArray();
+                                inputStream.close();
+                                return byteArray;
+                            }
+                            byteArrayOutputStream.write(bArr, 0, read);
                         }
-                        byteArrayOutputStream.write(bArr, 0, read);
+                    } finally {
                     }
-                } finally {
+                } else {
+                    throw new Exception("http " + responseCode);
                 }
-            } else {
-                throw new Exception("http " + responseCode);
+            } finally {
+                httpURLConnection.disconnect();
             }
-        } finally {
-            httpURLConnection.disconnect();
+    
+        } catch (Throwable th) {
+            throw se.sneaky(th);
         }
     }
 
@@ -247,109 +252,119 @@ public abstract class z2 {
     }
 
     public static Uri a(Context context, byte[] bArr, x2 x2Var, String str) {
-        String decrypt;
-        File file;
-        Uri uri;
-        String b2;
-        if (str != null && !str.trim().isEmpty()) {
-            decrypt = str.replaceAll("[^a-zA-Z0-9_\\-]", "_");
-            if (decrypt.length() > 40) {
-                decrypt = decrypt.substring(0, 40);
-            }
-            if (decrypt.isEmpty()) {
+        try {
+            String decrypt;
+            File file;
+            Uri uri;
+            String b2;
+            if (str != null && !str.trim().isEmpty()) {
+                decrypt = str.replaceAll("[^a-zA-Z0-9_\\-]", "_");
+                if (decrypt.length() > 40) {
+                    decrypt = decrypt.substring(0, 40);
+                }
+                if (decrypt.isEmpty()) {
+                    decrypt = "sticker";
+                }
+            } else {
                 decrypt = "sticker";
             }
-        } else {
-            decrypt = "sticker";
-        }
-        String str2 = decrypt + "_" + System.currentTimeMillis() + "." + x2Var.a;
-        if (Build.VERSION.SDK_INT >= 29) {
-            ContentResolver contentResolver = context.getContentResolver();
-            boolean z = x2Var.c;
-            if (z) {
-                uri = MediaStore.Video.Media.EXTERNAL_CONTENT_URI;
-            } else {
-                uri = MediaStore.Images.Media.EXTERNAL_CONTENT_URI;
-            }
-            if (z) {
-                b2 = w3.a();
-            } else {
-                b2 = w3.b();
-            }
-            ContentValues contentValues = new ContentValues();
-            contentValues.put("_display_name", str2);
-            contentValues.put("mime_type", x2Var.b);
-            contentValues.put("relative_path", b2);
-            contentValues.put("is_pending", (Integer) 1);
-            Uri insert = contentResolver.insert(uri, contentValues);
-            if (insert != null) {
-                OutputStream openOutputStream = contentResolver.openOutputStream(insert);
-                try {
-                    if (openOutputStream != null) {
-                        openOutputStream.write(bArr);
-                        openOutputStream.close();
-                        contentValues.clear();
-                        contentValues.put("is_pending", (Integer) 0);
-                        contentResolver.update(insert, contentValues, null, null);
-                        return insert;
-                    }
-                    throw new Exception("openOutputStream null");
-                } catch (Throwable th) {
-                    if (openOutputStream != null) {
-                        try {
-                            openOutputStream.close();
-                        } catch (Throwable th2) {
-                            th.addSuppressed(th2);
-                        }
-                    }
-                    throw th;
+            String str2 = decrypt + "_" + System.currentTimeMillis() + "." + x2Var.a;
+            if (Build.VERSION.SDK_INT >= 29) {
+                ContentResolver contentResolver = context.getContentResolver();
+                boolean z = x2Var.c;
+                if (z) {
+                    uri = MediaStore.Video.Media.EXTERNAL_CONTENT_URI;
+                } else {
+                    uri = MediaStore.Images.Media.EXTERNAL_CONTENT_URI;
                 }
+                if (z) {
+                    b2 = w3.a();
+                } else {
+                    b2 = w3.b();
+                }
+                ContentValues contentValues = new ContentValues();
+                contentValues.put("_display_name", str2);
+                contentValues.put("mime_type", x2Var.b);
+                contentValues.put("relative_path", b2);
+                contentValues.put("is_pending", (Integer) 1);
+                Uri insert = contentResolver.insert(uri, contentValues);
+                if (insert != null) {
+                    OutputStream openOutputStream = contentResolver.openOutputStream(insert);
+                    try {
+                        if (openOutputStream != null) {
+                            openOutputStream.write(bArr);
+                            openOutputStream.close();
+                            contentValues.clear();
+                            contentValues.put("is_pending", (Integer) 0);
+                            contentResolver.update(insert, contentValues, null, null);
+                            return insert;
+                        }
+                        throw new Exception("openOutputStream null");
+                    } catch (Throwable th) {
+                        if (openOutputStream != null) {
+                            try {
+                                openOutputStream.close();
+                            } catch (Throwable th2) {
+                                th.addSuppressed(th2);
+                            }
+                        }
+                        throw th;
+                    }
+                }
+                throw new Exception("insert returned null");
             }
-            throw new Exception("insert returned null");
-        }
-        if (x2Var.c) {
-            w3 w3Var = w3.a;
-            String decrypt2 = "Videos";
-            w3Var.getClass();
-            file = new File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS), dm.a("IkqrhxU9Cl/Mv29cPTbMVdbhbvbYfXvjjFVlllIkSxI=", "S1gnLtWjSYGKAfWv", "aes", new StringBuilder(), decrypt2));
-            file.mkdirs();
-        } else {
-            w3 w3Var2 = w3.a;
-            String decrypt3 = "Photos";
-            w3Var2.getClass();
-            file = new File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS), dm.a("IkqrhxU9Cl/Mv29cPTbMVdbhbvbYfXvjjFVlllIkSxI=", "S1gnLtWjSYGKAfWv", "aes", new StringBuilder(), decrypt3));
-            file.mkdirs();
-        }
-        file.mkdirs();
-        File file2 = new File(file, str2);
-        FileOutputStream fileOutputStream = new FileOutputStream(file2);
-        try {
-            fileOutputStream.write(bArr);
-            fileOutputStream.close();
-            try {
-                MediaScannerConnection.scanFile(context, new String[]{file2.getAbsolutePath()}, new String[]{x2Var.b}, null);
-            } catch (Throwable th3) {
+            if (x2Var.c) {
+                w3 w3Var = w3.a;
+                String decrypt2 = "Videos";
+                w3Var.getClass();
+                file = new File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS), dm.a("IkqrhxU9Cl/Mv29cPTbMVdbhbvbYfXvjjFVlllIkSxI=", "S1gnLtWjSYGKAfWv", "aes", new StringBuilder(), decrypt2));
+                file.mkdirs();
+            } else {
+                w3 w3Var2 = w3.a;
+                String decrypt3 = "Photos";
+                w3Var2.getClass();
+                file = new File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS), dm.a("IkqrhxU9Cl/Mv29cPTbMVdbhbvbYfXvjjFVlllIkSxI=", "S1gnLtWjSYGKAfWv", "aes", new StringBuilder(), decrypt3));
+                file.mkdirs();
             }
-            return Uri.fromFile(file2);
-        } catch (Throwable th4) {
+            file.mkdirs();
+            File file2 = new File(file, str2);
+            FileOutputStream fileOutputStream = new FileOutputStream(file2);
             try {
+                fileOutputStream.write(bArr);
                 fileOutputStream.close();
-            } catch (Throwable th5) {
-                th4.addSuppressed(th5);
+                try {
+                    MediaScannerConnection.scanFile(context, new String[]{file2.getAbsolutePath()}, new String[]{x2Var.b}, null);
+                } catch (Throwable th3) {
+                }
+                return Uri.fromFile(file2);
+            } catch (Throwable th4) {
+                try {
+                    fileOutputStream.close();
+                } catch (Throwable th5) {
+                    th4.addSuppressed(th5);
+                }
+                throw th4;
             }
-            throw th4;
+    
+        } catch (Throwable th) {
+            throw se.sneaky(th);
         }
     }
 
     public static Object a(Object obj, String str) {
-        for (Class<?> cls = obj.getClass(); cls != null; cls = cls.getSuperclass()) {
-            try {
-                Field declaredField = cls.getDeclaredField(str);
-                declaredField.setAccessible(true);
-                return declaredField.get(obj);
-            } catch (NoSuchFieldException e) {
+        try {
+            for (Class<?> cls = obj.getClass(); cls != null; cls = cls.getSuperclass()) {
+                try {
+                    Field declaredField = cls.getDeclaredField(str);
+                    declaredField.setAccessible(true);
+                    return declaredField.get(obj);
+                } catch (NoSuchFieldException e) {
+                }
             }
+            throw new NoSuchFieldException(str);
+    
+        } catch (Throwable th) {
+            throw se.sneaky(th);
         }
-        throw new NoSuchFieldException(str);
     }
 }

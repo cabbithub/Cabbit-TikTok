@@ -74,82 +74,103 @@ public final class sn {
     }
 
     public final void b() {
-        Object obj;
-        v9 v9Var = com.windukk.mod.c0.a;
-        Class<?> cls = Class.forName("X.0NBI");
-        Method a2 = com.windukk.mod.c0.a.a(cls, new Class[0]);
-        f = a2;
-        e9 e9Var = com.windukk.mod.d0.a;
-        e9 e9Var2 = com.windukk.mod.d0.a;
-        Field a3 = e9Var.a(Class.forName("X.0NAA"));
-        g = a3;
-        e9 e9Var3 = com.windukk.mod.w.a;
-        e9 e9Var4 = com.windukk.mod.w.a;
-        Field a4 = e9Var3.a(Class.forName("X.0NAF"));
-        h = a4;
-        if (e == null) {
-            Method a5 = se.a(Class.forName("X.0Bzr"), "getLocalExt", new Class[0]);
-            e = a5;
-        }
-        w7[] w7VarArr = {com.windukk.mod.b0.a, com.windukk.mod.b0.b};
-        for (int i2 = 0; i2 < 2; i2++) {
-            w7 w7Var = w7VarArr[i2];
-            try {
-                Result.Companion companion = Result.Companion;
-                Method a6 = com.windukk.mod.b0.c.a(Class.forName(w7Var.b), Object.class);
-                HookMethod.Unhook hookMethod = HookBridge.hookMethod(a6, new sn$after$1(cls, this));
-                obj = ResultCompat.constructor(hookMethod);
-            } catch (Throwable th) {
-                Result.Companion companion2 = Result.Companion;
-                obj = ResultCompat.constructor(ResultKt.createFailure(th));
+        try {
+            Object obj;
+            v9 v9Var = com.windukk.mod.c0.a;
+            Class<?> cls = Class.forName("X.0NBI");
+            Method a2 = com.windukk.mod.c0.a.a(cls, new Class[0]);
+            f = a2;
+            e9 e9Var = com.windukk.mod.d0.a;
+            e9 e9Var2 = com.windukk.mod.d0.a;
+            Field a3 = e9Var.a(Class.forName("X.0NAA"));
+            g = a3;
+            e9 e9Var3 = com.windukk.mod.w.a;
+            e9 e9Var4 = com.windukk.mod.w.a;
+            Field a4 = e9Var3.a(Class.forName("X.0NAF"));
+            h = a4;
+            if (e == null) {
+                Method a5 = se.a(Class.forName("X.0Bzr"), "getLocalExt", new Class[0]);
+                e = a5;
             }
-            Throwable th2 = ResultCompat.exceptionOrNull(obj);
-            if (th2 != null) {
-                g7.a(6, g7.a(dm.a("B2EhgVaW6CF1r0gJrv0Z4JBJcu3lxbc0WPO8cc8chSJGBPAB/6mc0xaUHz5SSo8cArgDpKQkm1nGyw5DxcAR4Q==", "qLN2l2fyDCHanOZd", "aes", new StringBuilder(), w7Var.b), new Object[0]), th2);
+            w7[] w7VarArr = {com.windukk.mod.b0.a, com.windukk.mod.b0.b};
+            for (int i2 = 0; i2 < 2; i2++) {
+                w7 w7Var = w7VarArr[i2];
+                try {
+                    Result.Companion companion = Result.Companion;
+                    Method a6 = com.windukk.mod.b0.c.a(Class.forName(w7Var.b), Object.class);
+                    HookMethod.Unhook hookMethod = HookBridge.hookMethod(a6, new sn$after$1(cls, this));
+                    obj = ResultCompat.constructor(hookMethod);
+                } catch (Throwable th) {
+                    Result.Companion companion2 = Result.Companion;
+                    obj = ResultCompat.constructor(ResultKt.createFailure(th));
+                }
+                Throwable th2 = ResultCompat.exceptionOrNull(obj);
+                if (th2 != null) {
+                    g7.a(6, g7.a(dm.a("B2EhgVaW6CF1r0gJrv0Z4JBJcu3lxbc0WPO8cc8chSJGBPAB/6mc0xaUHz5SSo8cArgDpKQkm1nGyw5DxcAR4Q==", "qLN2l2fyDCHanOZd", "aes", new StringBuilder(), w7Var.b), new Object[0]), th2);
+                }
             }
+    
+        } catch (Throwable th) {
+            throw se.sneaky(th);
         }
     }
 
     public static final void a(sn snVar, Object obj) {
-        snVar.getClass();
-        e9 e9Var = com.windukk.mod.x.a;
-        Class<?> cls = Class.forName("X.0Bgf");
-        v9 v9Var = com.windukk.mod.y.a;
-        Class<?> cls2 = Class.forName("X.0Dql");
-        Object invoke = com.windukk.mod.y.a.a(cls2, cls2).invoke(null, com.windukk.mod.x.a.a(cls).get(null));
-        if (invoke != null) {
-            Object invoke2 = com.windukk.mod.x.b.a(invoke.getClass(), new Class[0]).invoke(invoke, null);
-            if (invoke2 != null) {
-                Class<?> cls3 = Class.forName("X.0Xci");
-                Class<?> cls4 = Class.forName("X.0DTz");
-                v9 v9Var2 = com.windukk.mod.v.a;
-                se.b(Class.forName("X.0Bf2"), com.windukk.mod.v.a.c[0], null, 6, Class.forName("X.0Bzr"), String.class, cls3, cls4).invoke(invoke2, obj, "ttmod_unsent", cls3.getConstructor(String.class).newInstance(String.valueOf(System.currentTimeMillis())), cls4.getConstructor(String.class).newInstance("ttmod_keep_unsent"), Boolean.FALSE, null);
-                return;
+        try {
+            snVar.getClass();
+            e9 e9Var = com.windukk.mod.x.a;
+            Class<?> cls = Class.forName("X.0Bgf");
+            v9 v9Var = com.windukk.mod.y.a;
+            Class<?> cls2 = Class.forName("X.0Dql");
+            Object invoke = com.windukk.mod.y.a.a(cls2, cls2).invoke(null, com.windukk.mod.x.a.a(cls).get(null));
+            if (invoke != null) {
+                Object invoke2 = com.windukk.mod.x.b.a(invoke.getClass(), new Class[0]).invoke(invoke, null);
+                if (invoke2 != null) {
+                    Class<?> cls3 = Class.forName("X.0Xci");
+                    Class<?> cls4 = Class.forName("X.0DTz");
+                    v9 v9Var2 = com.windukk.mod.v.a;
+                    se.b(Class.forName("X.0Bf2"), com.windukk.mod.v.a.c[0], null, 6, Class.forName("X.0Bzr"), String.class, cls3, cls4).invoke(invoke2, obj, "ttmod_unsent", cls3.getConstructor(String.class).newInstance(String.valueOf(System.currentTimeMillis())), cls4.getConstructor(String.class).newInstance("ttmod_keep_unsent"), Boolean.FALSE, null);
+                    return;
+                }
+                throw new IllegalStateException("IM message ext service is unavailable".toString());
             }
-            throw new IllegalStateException("IM message ext service is unavailable".toString());
+            throw new IllegalStateException("IM message service is unavailable".toString());
+    
+        } catch (Throwable th) {
+            throw se.sneaky(th);
         }
-        throw new IllegalStateException("IM message service is unavailable".toString());
     }
 
     public static final boolean a(sn snVar, Object obj, String str) {
-        snVar.getClass();
-        String a2 = z.a();
-        if (a2 == null || Intrinsics.areEqual(str, a2)) {
+        try {
+            snVar.getClass();
+            String a2 = z.a();
+            if (a2 == null || Intrinsics.areEqual(str, a2)) {
+                return false;
+            }
+            Object invoke = se.a(obj.getClass(), "getSender", new Class[0]).invoke(obj, null);
+            Long r1 = invoke instanceof Long ? (Long) invoke : null;
+            if (r1 != null) {
+                return !Intrinsics.areEqual(String.valueOf(r1.longValue()), a2);
+            }
             return false;
+    
+        } catch (Throwable th) {
+            throw se.sneaky(th);
         }
-        Object invoke = se.a(obj.getClass(), "getSender", new Class[0]).invoke(obj, null);
-        if ((invoke instanceof Long ? (Long) invoke : null) != null) {
-            return !Intrinsics.areEqual(String.valueOf(r1.longValue()), a2);
-        }
-        return false;
     }
 
     public static void a() {
-        Class<?> cls = Class.forName("X.0Bzr");
-        Method a2 = se.a(cls, "getLocalExt", new Class[0]);
-        e = a2;
-        v9 v9Var = com.windukk.mod.z.a;
-        Method b2 = se.b(Class.forName("X.0Dcd"), com.windukk.mod.z.a.c[0], null, 3, cls, String.class);
-        HookBridge.hookMethod(b2, new sn$before$1());
+        try {
+            Class<?> cls = Class.forName("X.0Bzr");
+            Method a2 = se.a(cls, "getLocalExt", new Class[0]);
+            e = a2;
+            v9 v9Var = com.windukk.mod.z.a;
+            Method b2 = se.b(Class.forName("X.0Dcd"), com.windukk.mod.z.a.c[0], null, 3, cls, String.class);
+            HookBridge.hookMethod(b2, new sn$before$1());
+    
+        } catch (Throwable th) {
+            throw se.sneaky(th);
+        }
     }
 }

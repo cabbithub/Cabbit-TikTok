@@ -390,7 +390,7 @@ public final class al extends View {
 
     public final void a(Canvas canvas, float f, Bitmap bitmap, String str, String str2, boolean z, boolean z2, String str3, String str4) {
         float f2;
-        Object r10;
+        int r10 = 0;
         String str5;
         float f3;
         float f4;
@@ -412,7 +412,8 @@ public final class al extends View {
         this.c.setTypeface(z ? this.g : this.h);
         this.c.setTextSize(10.885f);
         float f7 = f6 - this.c.getFontMetrics().top;
-        this.c.getTextBounds(str, 0, str.length(), new Rect());
+        Rect r1 = new Rect();
+        this.c.getTextBounds(str, 0, str.length(), r1);
         float f8 = ((r1.top + r1.bottom) / 2.0f) + f7;
         if (str4 == null) {
             f2 = 6.005f;
@@ -439,7 +440,7 @@ public final class al extends View {
             this.c.setColor(-5658199);
             Paint.FontMetrics fontMetrics = this.c.getFontMetrics();
             canvas.drawText(decrypt, f10, (f8 + 0.25f) - ((fontMetrics.ascent + fontMetrics.descent) / 2.0f), this.c);
-            a(canvas, this.A, a("634", 10.134f, r10) + 3.753f + f10 + 0.98500013f, (f8 + 0.5f) - 3.875f, 7.75f, 7.75f, this.M);
+            a(canvas, this.A, a("634", 10.134f, false) + 3.753f + f10 + 0.98500013f, (f8 + 0.5f) - 3.875f, 7.75f, 7.75f, this.M);
         }
         int i = z ? this.J : -8026747;
         this.c.setTypeface(z2 ? this.g : this.h);

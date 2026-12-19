@@ -14,9 +14,7 @@ public class ll extends HookMethod {
             List list = (List) obj;
             try {
                 hookMethodParam.setResult(HookBridge.invokeOriginalMethod(hookMethodParam.method, hookMethodParam.thisObject, new Object[]{new ArrayList(list)}));
-            } catch (IllegalAccessException e) {
-                throw new RuntimeException(e);
-            } catch (InvocationTargetException e2) {
+            } catch (Exception e2) {
                 if (e2.getCause() instanceof IndexOutOfBoundsException) {
                     String str = "FavoriteListReorderGuard: reorder failed, keeping original order: " + e2.getCause();
                     Object obj2 = g7.a;

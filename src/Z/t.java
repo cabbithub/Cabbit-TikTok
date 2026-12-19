@@ -97,7 +97,7 @@ public abstract class t {
             return call;
         } catch (Throwable th) {
             b.set(bool);
-            throw th;
+            throw se.sneaky(th);
         }
     }
 
@@ -114,62 +114,67 @@ public abstract class t {
     }
 
     public static final s a(String str, String str2, int i, Map map, OkHttpClient okHttpClient, String str3) {
-        Request.Builder builder = new Request.Builder().url(str3).get();
-        if (str != null && str.length() != 0) {
-            builder.header("User-Agent", str);
-        }
-        if (str2 != null && str2.length() != 0) {
-            builder.header("If-None-Match", str2);
-        }
-        for (Map.Entry entry : map.entrySet()) {
-            builder.header((String) entry.getKey(), (String) entry.getValue());
-        }
-        Response execute = okHttpClient.newCall(builder.build()).execute();
         try {
-            if (a.compareAndSet(false, true)) {
-                execute.protocol();
+            Request.Builder builder = new Request.Builder().url(str3).get();
+            if (str != null && str.length() != 0) {
+                builder.header("User-Agent", str);
             }
-            int code = execute.code();
-            String header$default = Response.header$default(execute, "ETag", (String) null, 2, (Object) null);
-            String httpUrl = execute.request().url().toString();
-            if (code == 304) {
-                s sVar = new s(code, null, header$default, httpUrl, execute.headers());
-                CloseableKt.closeFinally(execute, (Throwable) null);
-                return sVar;
+            if (str2 != null && str2.length() != 0) {
+                builder.header("If-None-Match", str2);
             }
-            if (!execute.isSuccessful()) {
-                throw new r(code, str3);
+            for (Object _entryObj : map.entrySet()) { Map.Entry entry = (Map.Entry) _entryObj;
+                builder.header((String) entry.getKey(), (String) entry.getValue());
             }
-            ResponseBody body = execute.body();
-            long contentLength = body.contentLength();
-            long j = i;
-            if (contentLength <= j) {
-                ByteArrayOutputStream byteArrayOutputStream = new ByteArrayOutputStream((1 > contentLength || contentLength > j) ? 8192 : (int) contentLength);
-                InputStream byteStream = body.byteStream();
-                try {
-                    byte[] bArr = new byte[8192];
-                    while (true) {
-                        int read = byteStream.read(bArr);
-                        if (read >= 0) {
-                            if (byteArrayOutputStream.size() + read <= i) {
-                                byteArrayOutputStream.write(bArr, 0, read);
-                            } else {
-                                throw new IOException("Response exceeds " + i + " bytes");
-                            }
-                        } else {
-                            Unit unit = Unit.INSTANCE;
-                            CloseableKt.closeFinally(byteStream, (Throwable) null);
-                            s sVar2 = new s(code, byteArrayOutputStream.toByteArray(), header$default, httpUrl, execute.headers());
-                            CloseableKt.closeFinally(execute, (Throwable) null);
-                            return sVar2;
-                        }
-                    }
-                } finally {
+            Response execute = okHttpClient.newCall(builder.build()).execute();
+            try {
+                if (a.compareAndSet(false, true)) {
+                    execute.protocol();
                 }
-            } else {
-                throw new IOException("Response too large: " + contentLength);
+                int code = execute.code();
+                String header$default = Response.header$default(execute, "ETag", (String) null, 2, (Object) null);
+                String httpUrl = execute.request().url().toString();
+                if (code == 304) {
+                    s sVar = new s(code, null, header$default, httpUrl, execute.headers());
+                    CloseableKt.closeFinally(execute, (Throwable) null);
+                    return sVar;
+                }
+                if (!execute.isSuccessful()) {
+                    throw new r(code, str3);
+                }
+                ResponseBody body = execute.body();
+                long contentLength = body.contentLength();
+                long j = i;
+                if (contentLength <= j) {
+                    ByteArrayOutputStream byteArrayOutputStream = new ByteArrayOutputStream((1 > contentLength || contentLength > j) ? 8192 : (int) contentLength);
+                    InputStream byteStream = body.byteStream();
+                    try {
+                        byte[] bArr = new byte[8192];
+                        while (true) {
+                            int read = byteStream.read(bArr);
+                            if (read >= 0) {
+                                if (byteArrayOutputStream.size() + read <= i) {
+                                    byteArrayOutputStream.write(bArr, 0, read);
+                                } else {
+                                    throw new IOException("Response exceeds " + i + " bytes");
+                                }
+                            } else {
+                                Unit unit = Unit.INSTANCE;
+                                CloseableKt.closeFinally(byteStream, (Throwable) null);
+                                s sVar2 = new s(code, byteArrayOutputStream.toByteArray(), header$default, httpUrl, execute.headers());
+                                CloseableKt.closeFinally(execute, (Throwable) null);
+                                return sVar2;
+                            }
+                        }
+                    } finally {
+                    }
+                } else {
+                    throw new IOException("Response too large: " + contentLength);
+                }
+            } finally {
             }
-        } finally {
+    
+        } catch (Throwable th) {
+            throw se.sneaky(th);
         }
     }
 
@@ -188,101 +193,115 @@ public abstract class t {
     }
 
     public static Object a(String str, Function2 function2) {
-        Object obj;
-        int i;
-        OkHttpClient okHttpClient;
-        if (!Intrinsics.areEqual(b.get(), Boolean.TRUE)) {
-            zm zmVar = zm.a;
-            List list = zm.b;
-            if (!(list instanceof Collection) || !list.isEmpty()) {
-                Iterator it = list.iterator();
-                while (true) {
-                    if (!it.hasNext()) {
-                        break;
-                    }
-                    if (StringsKt.startsWith$default(str, (String) it.next(), false, 2, (Object) null)) {
-                        Looper mainLooper = Looper.getMainLooper();
-                        if (mainLooper == null || mainLooper != Looper.myLooper()) {
-                            Long l = (Long) c.get();
-                            long elapsedRealtime = SystemClock.elapsedRealtime();
-                            if (l == null || elapsedRealtime - l.longValue() >= 30000) {
-                                long a2 = q.a();
-                                if (a2 > 0) {
-                                    try {
-                                        Thread.sleep(a2);
-                                    } catch (InterruptedException e2) {
-                                        Thread.currentThread().interrupt();
+        try {
+            Object obj;
+            int i;
+            OkHttpClient okHttpClient;
+            if (!Intrinsics.areEqual(b.get(), Boolean.TRUE)) {
+                zm zmVar = zm.a;
+                List list = zm.b;
+                if (!(list instanceof Collection) || !list.isEmpty()) {
+                    Iterator it = list.iterator();
+                    while (true) {
+                        if (!it.hasNext()) {
+                            break;
+                        }
+                        if (StringsKt.startsWith$default(str, (String) it.next(), false, 2, (Object) null)) {
+                            Looper mainLooper = Looper.getMainLooper();
+                            if (mainLooper == null || mainLooper != Looper.myLooper()) {
+                                Long l = (Long) c.get();
+                                long elapsedRealtime = SystemClock.elapsedRealtime();
+                                if (l == null || elapsedRealtime - l.longValue() >= 30000) {
+                                    long a2 = q.a();
+                                    if (a2 > 0) {
+                                        try {
+                                            Thread.sleep(a2);
+                                        } catch (InterruptedException e2) {
+                                            Thread.currentThread().interrupt();
+                                        }
                                     }
+                                    c.set(Long.valueOf(SystemClock.elapsedRealtime()));
                                 }
-                                c.set(Long.valueOf(SystemClock.elapsedRealtime()));
                             }
                         }
                     }
                 }
             }
-        }
-        zm zmVar2 = zm.a;
-        Iterator it2 = zm.b.iterator();
-        while (true) {
-            if (!it2.hasNext()) {
-                obj = null;
-                break;
-            }
-            obj = it2.next();
-            if (StringsKt.startsWith$default(str, (String) obj, false, 2, (Object) null)) {
-                break;
-            }
-        }
-        String str2 = (String) obj;
-        String removePrefix = str2 != null ? StringsKt.removePrefix(str, str2) : null;
-        if (removePrefix == null) {
-            try {
-                return function2.invoke((OkHttpClient) d.getValue(), str);
-            } catch (IOException e3) {
-                String str3 = yn.c(e3).a;
-                ao aoVar = ao.a;
-                ao.a.a(ao.e, str3, 10000);
-                throw e3;
-            }
-        }
-        ArrayList arrayList = new ArrayList();
-        int i2 = 0;
-        for (String str4 : zm.a.c()) {
-            int i3 = i2 + 1;
-            long elapsedRealtime2 = SystemClock.elapsedRealtime();
-            try {
-                if (i2 == 0) {
-                    okHttpClient = (OkHttpClient) d.getValue();
-                } else {
-                    okHttpClient = (OkHttpClient) f.getValue();
+            zm zmVar2 = zm.a;
+            Iterator it2 = zm.b.iterator();
+            while (true) {
+                if (!it2.hasNext()) {
+                    obj = null;
+                    break;
                 }
-                Object invoke = function2.invoke(okHttpClient, str4 + removePrefix);
-                zm.a.a(str4);
-                if (i2 > 0) {
-                    String decrypt = "fallback_used";
-                    ao aoVar2 = ao.a;
-                    ao.a.a(ao.e, decrypt, 10000);
+                obj = it2.next();
+                if (StringsKt.startsWith$default(str, (String) obj, false, 2, (Object) null)) {
+                    break;
                 }
-                return invoke;
-            } catch (IOException e4) {
-                zm zmVar3 = zm.a;
-                zmVar3.getClass();
-                arrayList.add(new vn(StringsKt.trimEnd(StringsKt.removePrefix(str4, "https://"), new char[]{'/'}), e4, SystemClock.elapsedRealtime() - elapsedRealtime2));
-                String str5 = yn.c(e4).a;
-                ao aoVar3 = ao.a;
-                ao.a.a(ao.e, str5, 10000);
-                if ((e4 instanceof r) && (i = ((r) e4).a) != 408 && (500 > i || i >= 600)) {
-                    if (arrayList.size() == 1) {
-                        throw e4;
+            }
+            String str2 = (String) obj;
+            String removePrefix = str2 != null ? StringsKt.removePrefix(str, str2) : null;
+            if (removePrefix == null) {
+                try {
+                    return function2.invoke((OkHttpClient) d.getValue(), str);
+                } catch (Throwable e3t) {
+                    if (!(e3t instanceof IOException)) {
+                        throw se.sneaky(e3t);
                     }
-                    throw new un(arrayList);
-                }
-                synchronized (zmVar3) {
-                    zm.c.put(str4, Long.valueOf(System.currentTimeMillis() + 600000));
-                    i2 = i3;
+                    IOException e3 = (IOException) e3t;
+                    String str3 = yn.c(e3).a;
+                    ao aoVar = ao.a;
+                    ao.a.a(ao.e, str3, 10000);
+                    throw e3;
                 }
             }
+            ArrayList arrayList = new ArrayList();
+            int i2 = 0;
+            for (Object _o : (List<Object>) zm.a.c()) {
+                String str4 = (String) _o;
+                int i3 = i2 + 1;
+                long elapsedRealtime2 = SystemClock.elapsedRealtime();
+                try {
+                    if (i2 == 0) {
+                        okHttpClient = (OkHttpClient) d.getValue();
+                    } else {
+                        okHttpClient = (OkHttpClient) f.getValue();
+                    }
+                    Object invoke = function2.invoke(okHttpClient, str4 + removePrefix);
+                    zm.a.a(str4);
+                    if (i2 > 0) {
+                        String decrypt = "fallback_used";
+                        ao aoVar2 = ao.a;
+                        ao.a.a(ao.e, decrypt, 10000);
+                    }
+                    return invoke;
+                } catch (Throwable e4t) {
+                    if (!(e4t instanceof IOException)) {
+                        throw se.sneaky(e4t);
+                    }
+                    IOException e4 = (IOException) e4t;
+                    zm zmVar3 = zm.a;
+                    zmVar3.getClass();
+                    arrayList.add(new vn(StringsKt.trimEnd(StringsKt.removePrefix(str4, "https://"), new char[]{'/'}), e4, SystemClock.elapsedRealtime() - elapsedRealtime2));
+                    String str5 = yn.c(e4).a;
+                    ao aoVar3 = ao.a;
+                    ao.a.a(ao.e, str5, 10000);
+                    if ((e4 instanceof r) && (i = ((r) e4).a) != 408 && (500 > i || i >= 600)) {
+                        if (arrayList.size() == 1) {
+                            throw e4;
+                        }
+                        throw new un(arrayList);
+                    }
+                    synchronized (zmVar3) {
+                        zm.c.put(str4, Long.valueOf(System.currentTimeMillis() + 600000));
+                        i2 = i3;
+                    }
+                }
+            }
+            throw new un(arrayList);
+    
+        } catch (Throwable th) {
+            throw se.sneaky(th);
         }
-        throw new un(arrayList);
     }
 }

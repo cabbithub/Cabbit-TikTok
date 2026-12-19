@@ -23,6 +23,10 @@ public final class pe implements Runnable {
             float f2 = f - min;
             int i = iArr[min];
             int i2 = iArr[min + 1];
+            int r3 = (i >>> 24) & 255;
+            int r5 = (i >>> 16) & 255;
+            int r6 = (i >>> 8) & 255;
+            int r4 = i & 255;
             int round = Math.round(((((i2 >>> 24) & 255) - r3) * f2) + ((i >>> 24) & 255));
             int round2 = Math.round(((((i2 >>> 16) & 255) - r5) * f2) + ((i >>> 16) & 255));
             int round3 = Math.round(((((i2 >>> 8) & 255) - r6) * f2) + ((i >>> 8) & 255));

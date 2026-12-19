@@ -428,19 +428,24 @@ public final class u0 {
     }
 
     public static Object a(Class cls) {
-        Object obj = f;
-        if (obj != null) {
-            return obj;
+        try {
+            Object obj = f;
+            if (obj != null) {
+                return obj;
+            }
+            ClassLoader classLoader = cls.getClassLoader();
+            e9 e9Var = w8.a;
+            Class<?> cls2 = Class.forName("X.04Vx", false, classLoader);
+            Object obj2 = w8.a.a(cls2).get(null);
+            if (obj2 != null) {
+                f = obj2;
+                return obj2;
+            }
+            throw new IllegalStateException(d3.a("eCsP8BWhuWs57Lj670n9jEulzYyZHUe4QjdbfolVvhOpKsI2YlIErDjoZb4Gn7fO", "yIIuv0Xpd5R3txmG", "aes", new StringBuilder().append(cls2.getName())));
+    
+        } catch (Throwable th) {
+            throw se.sneaky(th);
         }
-        ClassLoader classLoader = cls.getClassLoader();
-        e9 e9Var = w8.a;
-        Class<?> cls2 = Class.forName("X.04Vx", false, classLoader);
-        Object obj2 = w8.a.a(cls2).get(null);
-        if (obj2 != null) {
-            f = obj2;
-            return obj2;
-        }
-        throw new IllegalStateException(d3.a("eCsP8BWhuWs57Lj670n9jEulzYyZHUe4QjdbfolVvhOpKsI2YlIErDjoZb4Gn7fO", "yIIuv0Xpd5R3txmG", "aes", new StringBuilder().append(cls2.getName())));
     }
 
     public static java.util.List a() {

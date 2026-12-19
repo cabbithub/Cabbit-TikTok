@@ -140,13 +140,21 @@ public final class fg {
 
     public static final Class f() {
         v9 v9Var = t8.a;
-        return Class.forName("X.18KZ", false, fg.class.getClassLoader());
+        try {
+            return Class.forName("X.18KZ", false, fg.class.getClassLoader());
+        } catch (ClassNotFoundException e) {
+            throw se.sneaky(e);
+        }
     }
 
     public static final Constructor g() {
-        Constructor declaredConstructor = ((Class) f.getValue()).getDeclaredConstructor(Integer.TYPE, Aweme.class, String.class);
-        declaredConstructor.setAccessible(true);
-        return declaredConstructor;
+        try {
+            Constructor declaredConstructor = ((Class) f.getValue()).getDeclaredConstructor(Integer.TYPE, Aweme.class, String.class);
+            declaredConstructor.setAccessible(true);
+            return declaredConstructor;
+        } catch (NoSuchMethodException e) {
+            throw se.sneaky(e);
+        }
     }
 
     public static final Method h() {
@@ -327,7 +335,7 @@ public final class fg {
             this.b.post(new Runnable() {
                 @Override
                 public final void run() {
-                    fg.a(fgVar, function0, egVar);
+                    fg.a(fg.this, function0, egVar);
                 }
             });
         }

@@ -186,8 +186,9 @@ public abstract class b3 {
     public static void a() {
         int i;
         char c2;
+        Exception e = null;
         try {
-            for (Map.Entry entry : h.entrySet()) {
+            for (Object _entryObj : h.entrySet()) { Map.Entry entry = (Map.Entry) _entryObj;
                 HashMap hashMap = a;
                 if (!hashMap.containsKey(entry.getKey())) {
                     hashMap.put((String) entry.getKey(), entry.getValue());
@@ -203,7 +204,7 @@ public abstract class b3 {
         if (hashMap2.isEmpty() && b.isEmpty()) {
             return;
         }
-        for (Map.Entry entry2 : hashMap2.entrySet()) {
+        for (Object _entryObj : hashMap2.entrySet()) { Map.Entry entry2 = (Map.Entry) _entryObj;
             Objects.toString(entry2.getValue());
             if (entry2.getValue() != null) {
                 entry2.getValue().getClass();
@@ -233,12 +234,6 @@ public abstract class b3 {
                             HookBridge.hookMethod(method, new a3(i3, method, str2.substring(str2.lastIndexOf(46) + 1)));
                             i++;
                         }
-                    } catch (ClassNotFoundException e3) {
-                        String a2 = d3.a("PIr5MuHGOufFemktZAOV3EttFiMVZBjriNzY+GaBHLY=", "XGOPeCjuTKofPMP6", "aes", io.a("SGF7Hcr2o11Dr5Qerbtq7QdZqIw2mpXaNCqjcVRcb6xrKU5uwZwvWAtY6ROwDnls", "qbNAH9tBqXNZRCrM", "aes", new StringBuilder(), str2));
-                        Object obj2 = g7.a;
-                        c2 = 6;
-                        g7.a(6, String.valueOf(a2), null);
-                        i2 += i;
                     } catch (Exception e4) {
                         e = e4;
                         String a3 = dm.a("pwCru3+n3EPhl/Y9L3fz8gBgj5mu7y5d9ovyhhLrhl8=", "kvOXEGo9wtVZvh0H", "aes", new StringBuilder(), str2);

@@ -19,7 +19,7 @@ public abstract class ol {
                 Object obj = g7.a;
                 g7.a(6, String.valueOf(decrypt), th);
             }
-        } catch (ClassNotFoundException e) {
+        } catch (Throwable e) {
         }
     }
 

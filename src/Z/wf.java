@@ -361,7 +361,7 @@ public final class wf {
         this.y.setTextSize(2, 14.0f);
         x5.a("sJqcoTfB0aRAbKZLvL2EzecPFbeO32+KVCySIFmp7alEHcERwktuYVSf8YMRoBNy", "Oj9oy58Nm6Ak4hff", "aes", 0, this.y);
         this.y.setGravity(17);
-        this.y.setMinWidth(Math.max((int) Math.ceil(r2.getPaint().measureText(k7.a("settings_check_updates"))), (int) Math.ceil(this.y.getPaint().measureText(k7.a("settings_check_updates_progress")))));
+        this.y.setMinWidth(Math.max((int) Math.ceil(this.y.getPaint().measureText(k7.a("settings_check_updates"))), (int) Math.ceil(this.y.getPaint().measureText(k7.a("settings_check_updates_progress")))));
         LinearLayout.LayoutParams layoutParams5 = new LinearLayout.LayoutParams(-2, -2);
         layoutParams5.leftMargin = this.b.a(8.0f);
         linearLayout2.addView(this.y, layoutParams5);
@@ -485,7 +485,7 @@ public final class wf {
         if (rotation <= 1.0f) {
             this.w.setRotation(0.0f);
         } else {
-            this.w.animate().rotation(360.0f).setDuration(Math.max(60L, ((360.0f - rotation) * 800.0f) / 360.0f)).setInterpolator(new LinearInterpolator()).withEndAction(new Runnable() {
+            this.w.animate().rotation(360.0f).setDuration(Math.max(60L, (long) (((360.0f - rotation) * 800.0f) / 360.0f))).setInterpolator(new LinearInterpolator()).withEndAction(new Runnable() {
                 @Override
                 public final void run() {
                     wf.this.g();
@@ -969,7 +969,7 @@ public final class wf {
                 }
                 this.w.animate().cancel();
                 float rotation = this.w.getRotation();
-                ObjectAnimator ofFloat = ObjectAnimator.ofFloat(this.w, (Property<ImageView, Float>) View.ROTATION, rotation, 360.0f + rotation);
+                ObjectAnimator ofFloat = ObjectAnimator.ofFloat(this.w, (Property<View, Float>) View.ROTATION, rotation, 360.0f + rotation);
                 ofFloat.setDuration(800L);
                 ofFloat.setRepeatCount(-1);
                 ofFloat.setRepeatMode(1);

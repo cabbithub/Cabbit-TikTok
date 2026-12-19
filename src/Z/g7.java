@@ -182,25 +182,22 @@ public abstract class g7 {
     }
 
     public static void a(String str) {
-        FileOutputStream fileOutputStream;
         synchronized (a) {
             if (c == null) {
                 return;
             }
+            FileOutputStream fileOutputStream = null;
             try {
                 fileOutputStream = new FileOutputStream(c, true);
-            } catch (IOException e2) {
-            }
-            try {
                 fileOutputStream.write(str.getBytes(StandardCharsets.UTF_8));
                 fileOutputStream.close();
             } catch (Throwable th) {
-                try {
-                    fileOutputStream.close();
-                } catch (Throwable th2) {
-                    th.addSuppressed(th2);
+                if (fileOutputStream != null) {
+                    try {
+                        fileOutputStream.close();
+                    } catch (Throwable th2) {
+                    }
                 }
-                throw th;
             }
         }
     }
@@ -216,7 +213,7 @@ public abstract class g7 {
         }
         File file = new File(filesDir, "tty_log_exports");
         if (!file.exists() && !file.mkdirs()) {
-            throw new IOException("Cannot create log export directory");
+            throw se.sneaky(new IOException("Cannot create log export directory"));
         }
         synchronized (a) {
             format = e.format(new Date());
@@ -245,40 +242,44 @@ public abstract class g7 {
     }
 
     public static int a(File file) {
-        int length;
-        synchronized (a) {
-            File[] d2 = d(b);
-            if (d2.length != 0) {
-                byte[] bArr = new byte[65536];
-                ZipOutputStream zipOutputStream = new ZipOutputStream(new FileOutputStream(file));
-                try {
-                    for (File file2 : d2) {
-                        ZipEntry zipEntry = new ZipEntry(file2.getName());
-                        zipEntry.setTime(file2.lastModified());
-                        zipOutputStream.putNextEntry(zipEntry);
-                        FileInputStream fileInputStream = new FileInputStream(file2);
-                        while (true) {
-                            try {
-                                int read = fileInputStream.read(bArr);
-                                if (read == -1) {
-                                    break;
+        try {
+            int length;
+            synchronized (a) {
+                File[] d2 = d(b);
+                if (d2.length != 0) {
+                    byte[] bArr = new byte[65536];
+                    ZipOutputStream zipOutputStream = new ZipOutputStream(new FileOutputStream(file));
+                    try {
+                        for (File file2 : d2) {
+                            ZipEntry zipEntry = new ZipEntry(file2.getName());
+                            zipEntry.setTime(file2.lastModified());
+                            zipOutputStream.putNextEntry(zipEntry);
+                            FileInputStream fileInputStream = new FileInputStream(file2);
+                            while (true) {
+                                try {
+                                    int read = fileInputStream.read(bArr);
+                                    if (read == -1) {
+                                        break;
+                                    }
+                                    zipOutputStream.write(bArr, 0, read);
+                                } finally {
                                 }
-                                zipOutputStream.write(bArr, 0, read);
-                            } finally {
                             }
+                            fileInputStream.close();
+                            zipOutputStream.closeEntry();
                         }
-                        fileInputStream.close();
-                        zipOutputStream.closeEntry();
+                        zipOutputStream.close();
+                        length = d2.length;
+                    } finally {
                     }
-                    zipOutputStream.close();
-                    length = d2.length;
-                } finally {
+                } else {
+                    throw new IOException("No log files found");
                 }
-            } else {
-                throw new IOException("No log files found");
             }
+            return length;
+        } catch (Throwable th) {
+            throw se.sneaky(th);
         }
-        return length;
     }
 
     public static  boolean a(File file, String str) {

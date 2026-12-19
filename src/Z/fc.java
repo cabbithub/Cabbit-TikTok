@@ -292,7 +292,7 @@ public final class fc {
         a(charSequence, new Runnable() {
             @Override
             public final void run() {
-                fc.this.b(runnable);
+                runnable.run();
             }
         });
     }
@@ -477,7 +477,8 @@ public final class fc {
         a(linearLayout, 4);
         linearLayout.setLayoutParams(new LinearLayout.LayoutParams(-1, -2));
         final TextView[] textViewArr = new TextView[charSequenceArr.length];
-        for (final int i3 = 0; i3 < charSequenceArr.length; i3++) {
+        for (int i3 = 0; i3 < charSequenceArr.length; i3++) {
+            final int i4 = i3;
             TextView a2 = a(14.0f, false, this.j);
             a2.setText(charSequenceArr[i3]);
             a2.setGravity(17);
@@ -487,7 +488,7 @@ public final class fc {
             a2.setOnClickListener(new View.OnClickListener() {
                 @Override
                 public final void onClick(View view) {
-                    fc.this.a(textViewArr, i3, intConsumer, view);
+                    fc.this.a(textViewArr, i4, intConsumer, view);
                 }
             });
             textViewArr[i3] = a2;

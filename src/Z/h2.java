@@ -105,7 +105,7 @@ public abstract class h2 {
             a(context, intent);
             context.startActivity(intent);
             if (concurrentHashMap.size() >= 32) {
-                for (Map.Entry entry : concurrentHashMap.entrySet()) {
+                for (Object _entryObj : concurrentHashMap.entrySet()) { Map.Entry entry = (Map.Entry) _entryObj;
                     if (currentTimeMillis - ((Long) entry.getValue()).longValue() > 1500) {
                         a.remove(entry.getKey(), entry.getValue());
                     }

@@ -15,7 +15,7 @@ public abstract class se {
             } catch (NoSuchFieldException e) {
             }
         }
-        throw new NoSuchFieldException(cls.getName() + "#" + str);
+        throw sneaky(new NoSuchFieldException(cls.getName() + "#" + str));
     }
 
     public static Method b(Class cls, String str, Class cls2, int i, Class... clsArr) {
@@ -48,7 +48,7 @@ public abstract class se {
             Class cls4 = clsArr[i2];
             sb.append(cls4 != null ? cls4.getName() : "<any>");
         }
-        throw new NoSuchMethodException(append.append(sb.toString()).toString());
+        throw sneaky(new NoSuchMethodException(append.append(sb.toString()).toString()));
     }
 
     public static Method c(Class cls, String str, Class cls2, int i, Class... clsArr) {
@@ -78,7 +78,7 @@ public abstract class se {
                 }
             }
         }
-        throw new NoSuchMethodException(cls.getName() + "#" + str);
+        throw sneaky(new NoSuchMethodException(cls.getName() + "#" + str));
     }
 
     public static Method a(Class cls, String str, Class cls2, int i, Class... clsArr) {
@@ -145,5 +145,15 @@ public abstract class se {
         } catch (Throwable th) {
             return null;
         }
+    }
+
+    static RuntimeException sneaky(Throwable th) {
+        se.<RuntimeException>sneakyThrow(th);
+        return null;
+    }
+
+    @SuppressWarnings("unchecked")
+    private static <T extends Throwable> void sneakyThrow(Throwable th) throws T {
+        throw (T) th;
     }
 }

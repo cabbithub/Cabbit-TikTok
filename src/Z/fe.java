@@ -277,15 +277,14 @@ public abstract class fe {
     }
 
     public static void a(String str, Context context, WeakReference weakReference) {
-        final View view;
+        final View view = (View) weakReference.get();
         Bitmap bitmap = null;
         try {
             if (str.startsWith("asset:")) {
                 InputStream open = ResourceOverlay.open(context, str.substring("asset:".length()));
                 try {
-                    Bitmap a2 = w4.a(a(open), 1280);
+                    bitmap = w4.a(a(open), 1280);
                     open.close();
-                    bitmap = a2;
                 } finally {
                 }
             } else {
@@ -294,21 +293,10 @@ public abstract class fe {
             if (bitmap != null) {
                 c.put(str, bitmap);
             }
-        } finally {
-            try {
-                if (bitmap == null) {
-                    return;
-                }
-                view.post(new Runnable() {
-                    @Override
-                    public final void run() {
-                        fe.a(view);
-                    }
-                });
-            } finally {
-            }
+        } catch (Throwable th) {
+            g7.a(6, String.valueOf("Banner load failed"), th);
         }
-        if (bitmap == null && (view = (View) weakReference.get()) != null) {
+        if (view != null) {
             view.post(new Runnable() {
                 @Override
                 public final void run() {
@@ -359,7 +347,7 @@ public abstract class fe {
                     w4.a(file, a5);
                     b(file);
                     return a5;
-                } catch (IOException e2) {
+                } catch (Exception e2) {
                     g7.a(6, g7.a("Cache write failed for %s: %s", new Object[]{r6.a(str.getBytes(StandardCharsets.UTF_8)), e2.getMessage()}), null);
                 }
             }
@@ -379,7 +367,7 @@ public abstract class fe {
         return file.isFile() && file.getName().endsWith(new String(a));
     }
 
-    public static byte[] a(InputStream inputStream) {
+    public static byte[] a(InputStream inputStream) throws IOException {
         ByteArrayOutputStream byteArrayOutputStream = new ByteArrayOutputStream();
         byte[] bArr = new byte[16384];
         while (true) {

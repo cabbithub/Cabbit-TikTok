@@ -55,7 +55,7 @@ public final class o4 {
             Result.Companion companion2 = Result.Companion;
             obj = ResultCompat.constructor(ResultKt.createFailure(th));
         }
-        final String str = null;
+        String str = null;
         if (ResultCompat.isFailure(obj)) {
             obj = null;
         }
@@ -67,6 +67,7 @@ public final class o4 {
             function1.invoke(CollectionsKt.emptyList());
             return;
         }
+        final String aid = str;
         ConcurrentHashMap concurrentHashMap = d;
         n4 n4Var = (n4) concurrentHashMap.get(str);
         if (n4Var != null) {
@@ -85,13 +86,13 @@ public final class o4 {
         c.postDelayed(new Runnable() {
             @Override
             public final void run() {
-                o4.a(atomicBoolean, str, function1);
+                o4.a(atomicBoolean, aid, function1);
             }
         }, 2500L);
         b.execute(new Runnable() {
             @Override
             public final void run() {
-                o4.a(str, function12, video);
+                o4.a(aid, function12, video);
             }
         });
     }

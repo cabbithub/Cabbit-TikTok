@@ -110,10 +110,10 @@ public abstract class fl {
         }
     }
 
-    public static View a(View view, Comment comment) {
+    public static View a(View view, Comment comment) throws Exception {
         Object obj;
         String cid;
-        Field field;
+        Field field = null;
         Object obj2;
         Method method;
         if (view != null && view.isAttachedToWindow()) {
@@ -132,7 +132,6 @@ public abstract class fl {
                                 } catch (NoSuchFieldException e) {
                                 }
                             }
-                            field = null;
                         } catch (Throwable th) {
                         }
                         if (field != null && (obj2 = field.get(childViewHolder)) != null) {
@@ -142,7 +141,7 @@ public abstract class fl {
                             v9Var.getClass();
                             try {
                                 method = v9Var.a(cls2, clsArr);
-                            } catch (NoSuchMethodException e2) {
+                            } catch (Exception e2) {
                                 method = null;
                             }
                             if (method != null && method.getParameterCount() == 0) {
@@ -226,7 +225,7 @@ public abstract class fl {
         return d3.a("pqeRYxyv/n1KERSLcRgUoDWOCALCH7NJgxVzBQE2q48=", "0rZNOeMTA7hd9Osu", "aes", io.a("EfNtwEIykT8bEEh7bfPlI/edmWNK8qg/BtQF58gc95U=", "tTha8KOTqgkQNbnK", "aes", new StringBuilder(), cid));
     }
 
-    public static void a(Context context, Bitmap bitmap, String str) {
+    public static void a(Context context, Bitmap bitmap, String str) throws Exception {
         if (Build.VERSION.SDK_INT >= 29) {
             ContentResolver contentResolver = context.getContentResolver();
             ContentValues contentValues = new ContentValues();
@@ -254,7 +253,7 @@ public abstract class fl {
                     }
                 } catch (Throwable th) {
                     contentResolver.delete(insert, null, null);
-                    throw th;
+                    throw se.sneaky(th);
                 }
             }
             throw new IllegalStateException("MediaStore insert returned null");
@@ -282,7 +281,7 @@ public abstract class fl {
             } catch (Throwable th3) {
                 th2.addSuppressed(th3);
             }
-            throw th2;
+            throw se.sneaky(th2);
         }
     }
 }

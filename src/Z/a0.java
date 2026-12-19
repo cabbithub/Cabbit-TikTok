@@ -27,11 +27,7 @@ public final class a0 implements Runnable {
             }
             Context context = (Context) obj;
             if (context == null) {
-                if (z) {
-                    return;
-                } else {
-                    return;
-                }
+                return;
             }
             b0.a.getClass();
             if (ac.b == null) {

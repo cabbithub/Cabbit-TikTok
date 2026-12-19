@@ -171,21 +171,26 @@ public abstract class x0 {
     }
 
     public static void a(File file, String str) {
-        File parentFile = file.getParentFile();
-        if (parentFile != null && !parentFile.exists() && !parentFile.mkdirs() && !parentFile.exists()) {
-            throw new IOException("Failed to create " + parentFile.getAbsolutePath());
-        }
-        FileOutputStream fileOutputStream = new FileOutputStream(file, false);
         try {
-            fileOutputStream.write(str.getBytes(StandardCharsets.UTF_8));
-            fileOutputStream.close();
-        } catch (Throwable th) {
-            try {
-                fileOutputStream.close();
-            } catch (Throwable th2) {
-                th.addSuppressed(th2);
+            File parentFile = file.getParentFile();
+            if (parentFile != null && !parentFile.exists() && !parentFile.mkdirs() && !parentFile.exists()) {
+                throw new IOException("Failed to create " + parentFile.getAbsolutePath());
             }
-            throw th;
+            FileOutputStream fileOutputStream = new FileOutputStream(file, false);
+            try {
+                fileOutputStream.write(str.getBytes(StandardCharsets.UTF_8));
+                fileOutputStream.close();
+            } catch (Throwable th) {
+                try {
+                    fileOutputStream.close();
+                } catch (Throwable th2) {
+                    th.addSuppressed(th2);
+                }
+                throw th;
+            }
+    
+        } catch (Throwable th) {
+            throw se.sneaky(th);
         }
     }
 

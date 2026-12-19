@@ -72,25 +72,30 @@ public final class xl {
     }
 
     public static final String c(xl xlVar, Object obj) {
-        xlVar.getClass();
-        Method method = c;
-        if (method == null) {
-            method = se.a(obj.getClass(), "request", new Class[0]);
-            c = method;
-        }
-        Object invoke = method.invoke(obj, null);
-        if (invoke == null) {
+        try {
+            xlVar.getClass();
+            Method method = c;
+            if (method == null) {
+                method = se.a(obj.getClass(), "request", new Class[0]);
+                c = method;
+            }
+            Object invoke = method.invoke(obj, null);
+            if (invoke == null) {
+                return null;
+            }
+            Method method2 = d;
+            if (method2 == null) {
+                method2 = null;
+            }
+            Object invoke2 = method2.invoke(invoke, null);
+            if (invoke2 instanceof String) {
+                return (String) invoke2;
+            }
             return null;
+    
+        } catch (Throwable th) {
+            throw se.sneaky(th);
         }
-        Method method2 = d;
-        if (method2 == null) {
-            method2 = null;
-        }
-        Object invoke2 = method2.invoke(invoke, null);
-        if (invoke2 instanceof String) {
-            return (String) invoke2;
-        }
-        return null;
     }
 
     public static void d() {
@@ -210,42 +215,52 @@ public final class xl {
     }
 
     public static void b() {
-        String decrypt = "com.bytedance.im.core.proto.Request";
-        ClassLoader classLoader = b;
-        Class<?> cls = Class.forName(decrypt, false, classLoader);
-        Class<?> cls2 = Class.forName("com.bytedance.im.core.proto.RequestBody", false, classLoader);
-        Field a2 = se.a((Class) cls, "body");
-        e = a2;
-        Field a3 = se.a((Class) cls2, "send_input_status_body");
-        f = a3;
-        g = CollectionsKt.listOf(new Field[]{se.a((Class) cls2, "mark_conversation_read_body"), se.a((Class) cls2, "batch_mark_read_body")});
-        Method b2 = se.b(com.windukk.mod.a0.a.a(), com.windukk.mod.a0.b.c[0], null, 4, cls);
-        HookBridge.hookMethod(b2, new xl$before$6());
+        try {
+            String decrypt = "com.bytedance.im.core.proto.Request";
+            ClassLoader classLoader = b;
+            Class<?> cls = Class.forName(decrypt, false, classLoader);
+            Class<?> cls2 = Class.forName("com.bytedance.im.core.proto.RequestBody", false, classLoader);
+            Field a2 = se.a((Class) cls, "body");
+            e = a2;
+            Field a3 = se.a((Class) cls2, "send_input_status_body");
+            f = a3;
+            g = CollectionsKt.listOf(new Field[]{se.a((Class) cls2, "mark_conversation_read_body"), se.a((Class) cls2, "batch_mark_read_body")});
+            Method b2 = se.b(com.windukk.mod.a0.a.a(), com.windukk.mod.a0.b.c[0], null, 4, cls);
+            HookBridge.hookMethod(b2, new xl$before$6());
+    
+        } catch (Throwable th) {
+            throw se.sneaky(th);
+        }
     }
 
     public static void c() {
-        String decrypt = "com.bytedance.retrofit2.CallServerInterceptor";
-        ClassLoader classLoader = b;
-        Class<?> cls = Class.forName(decrypt, false, classLoader);
-        Method a2 = se.a(Class.forName("com.bytedance.retrofit2.client.Request", false, classLoader), "getPath", new Class[0]);
-        d = a2;
-        Method[] declaredMethods = cls.getDeclaredMethods();
-        Method method = null;
-        boolean z = false;
-        for (Method method2 : declaredMethods) {
-            if (Intrinsics.areEqual(method2.getName(), "intercept") && method2.getParameterTypes().length == 1) {
-                if (z) {
-                    throw new IllegalArgumentException("Array contains more than one matching element.");
+        try {
+            String decrypt = "com.bytedance.retrofit2.CallServerInterceptor";
+            ClassLoader classLoader = b;
+            Class<?> cls = Class.forName(decrypt, false, classLoader);
+            Method a2 = se.a(Class.forName("com.bytedance.retrofit2.client.Request", false, classLoader), "getPath", new Class[0]);
+            d = a2;
+            Method[] declaredMethods = cls.getDeclaredMethods();
+            Method method = null;
+            boolean z = false;
+            for (Method method2 : declaredMethods) {
+                if (Intrinsics.areEqual(method2.getName(), "intercept") && method2.getParameterTypes().length == 1) {
+                    if (z) {
+                        throw new IllegalArgumentException("Array contains more than one matching element.");
+                    }
+                    method = method2;
+                    z = true;
                 }
-                method = method2;
-                z = true;
             }
+            if (z) {
+                HookBridge.hookMethod(method, new xl$before$7());
+                return;
+            }
+            throw new NoSuchElementException("Array contains no element matching the predicate.");
+    
+        } catch (Throwable th) {
+            throw se.sneaky(th);
         }
-        if (z) {
-            HookBridge.hookMethod(method, new xl$before$7());
-            return;
-        }
-        throw new NoSuchElementException("Array contains no element matching the predicate.");
     }
 
     public static final boolean a(xl xlVar, Object obj) {
@@ -269,10 +284,15 @@ public final class xl {
     }
 
     public static void a() {
-        v9 v9Var = com.windukk.mod.c.a;
-        Class<?> cls = Class.forName("X.02wj", false, w7.class.getClassLoader());
-        Class cls2 = Boolean.TYPE;
-        Method a2 = v9Var.a(Class.forName(v9Var.a.b), List.class, cls, cls2, cls2);
-        HookBridge.hookMethod(a2, new xl$before$8());
+        try {
+            v9 v9Var = com.windukk.mod.c.a;
+            Class<?> cls = Class.forName("X.02wj", false, w7.class.getClassLoader());
+            Class cls2 = Boolean.TYPE;
+            Method a2 = v9Var.a(Class.forName(v9Var.a.b), List.class, cls, cls2, cls2);
+            HookBridge.hookMethod(a2, new xl$before$8());
+    
+        } catch (Throwable th) {
+            throw se.sneaky(th);
+        }
     }
 }

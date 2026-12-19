@@ -28,7 +28,7 @@ public final class bn extends BaseAdapter {
         if (!fnVar.y.isEmpty() && (fnVar.E || fnVar.F != null)) {
             fn fnVar2 = this.a;
             int size = fnVar2.y.size();
-            return ((((size + r0) - 1) / fnVar2.l) * this.a.l) + 1;
+            return ((((size + fnVar2.l) - 1) / fnVar2.l) * this.a.l) + 1;
         }
         return this.a.y.size();
     }
