@@ -314,7 +314,7 @@ public final class wf {
         });
         linearLayout.addView(frameLayout, new LinearLayout.LayoutParams(this.b.a(96.0f), this.b.a(96.0f)));
         TextView textView = new TextView(this.a);
-        textView.setText("TikTok You");
+        textView.setText("CabbitTok");
         textView.setTextColor(-1);
         textView.setTextSize(2, 22.0f);
         x5.a("B/JKQ8wb3CEBsC0AUwS6ypOFCqsnWpLaWF/riKnF/7DuoXDjl/b3VQaEUKXPchMw", "RyB43GHdxlyNOJaS", "aes", 1, textView);
@@ -856,7 +856,7 @@ public final class wf {
         frameLayout2.setLayoutParams(new LinearLayout.LayoutParams(-1, this.u));
         TextView textView = new TextView(this.a);
         this.m = textView;
-        textView.setText("TikTok You");
+        textView.setText("CabbitTok");
         textView.setTextSize(2, 16.0f);
         x5.a("WoehOiuI+UeZCPQTHSYlBkOHRsfp3l/XAAccKl+1Y/8=", "WL0sMN3vfiUy1vgr", "aes", 1, textView);
         textView.setTextColor(this.b.e());

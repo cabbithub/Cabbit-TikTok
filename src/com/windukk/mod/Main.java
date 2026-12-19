@@ -98,7 +98,7 @@ public final class Main {
         mainApplication = application;
         appContext = context;
         File filesDir = context.getFilesDir();
-        g7.b(FilesKt.resolve(filesDir, "tiktokyoulogs"));
+        g7.b(FilesKt.resolve(filesDir, "cabbittoklogs"));
         f3.a((ContextWrapper) application);
         f3.a((Context) application);
         CommonUtils.init(context);

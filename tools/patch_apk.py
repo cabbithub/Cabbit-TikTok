@@ -38,6 +38,7 @@ TOOLS = pathlib.Path(__file__).resolve().parent
 PROJECT = TOOLS.parent
 sys.path.insert(0, str(TOOLS))
 import env  # noqa: E402
+import rebrand  # noqa: E402
 
 DEX_RE = re.compile(r"classes(\d*)\.dex")
 STABLE_MARKERS = (b"Lcom/windukk/stable/StableBootstrap;",)
@@ -329,6 +330,23 @@ def main() -> int:
         local_ttmod = PROJECT / "src" / "proprietary" / "libttmod.so"
         if local_ttmod.is_file():
             plan["lib/arm64-v8a/libttmod.so"] = ("file", local_ttmod)
+
+        # CabbitTok rebranding: use the recovered mod manifest with a literal
+        # CabbitTok application label, and rebrand resource strings from the
+        # reference APK (or target when no reference is supplied).
+        local_manifest = PROJECT / "src" / "proprietary" / "AndroidManifest.xml"
+        if local_manifest.is_file():
+            plan["AndroidManifest.xml"] = (
+                "bytes", rebrand.rebrand_axml(local_manifest.read_bytes()),
+                zipfile.ZIP_DEFLATED,
+            )
+        arsc_name = "resources.arsc"
+        arsc_src = zr if arsc_name in ref_names else zt
+        if arsc_name in arsc_src.namelist():
+            plan[arsc_name] = (
+                "bytes", rebrand.rebrand_arsc(arsc_src.read(arsc_name)),
+                zipfile.ZIP_DEFLATED,
+            )
 
         mode = args.mode
         if mode == "auto":

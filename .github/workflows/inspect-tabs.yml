@@ -1,0 +1,37 @@
+name: Inspect profile tabs
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Download reference APK
+        env:
+          REF_MOD_URL: ${{ secrets.REF_MOD_URL }}
+        run: |
+          set -euo pipefail
+          test -n "$REF_MOD_URL"
+          curl -fsSL --retry 3 --retry-delay 2 -o ref.apk "$REF_MOD_URL"
+
+      - name: Locate profile tab smali
+        run: |
+          set -euo pipefail
+          java -jar tools/bin/apktool.jar d -r -f ref.apk -o "$RUNNER_TEMP/ref"
+          echo "===== tv_recent 0x7f0a96bb ====="
+          grep -rn -m 40 '0x7f0a96bb' "$RUNNER_TEMP/ref/smali"* || true
+          echo "===== tv_popular 0x7f0a963d ====="
+          grep -rn -m 40 '0x7f0a963d' "$RUNNER_TEMP/ref/smali"* || true

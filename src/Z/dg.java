@@ -84,7 +84,7 @@ public final class dg {
                 final Ref.BooleanRef booleanRef2 = new Ref.BooleanRef();
                 final Ref.IntRef intRef = new Ref.IntRef();
                 intRef.element = 4;
-                a2 = new fc(activity).b("ic_startup_logo").b((CharSequence) k7.a("startup_title", "TikTok You")).a((CharSequence) k7.a("startup_subtitle", "Прежде чем продолжить"));
+                a2 = new fc(activity).b("ic_startup_logo").b((CharSequence) k7.a("startup_title", "CabbitTok")).a((CharSequence) k7.a("startup_subtitle", "Прежде чем продолжить"));
                 a2.v = false;
                 a2.b.setCancelable(false);
                 LinearLayout a3 = a2.a(12);

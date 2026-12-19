@@ -66,6 +66,18 @@ jobs:
           curl -fsSL --retry 3 --retry-delay 2 \
             -o com.zhiliaoapp.musically-base.apk "$BASE_APK_URL"
 
+      - name: Download reference mod APK
+        env:
+          REF_MOD_URL: ${{ secrets.REF_MOD_URL }}
+        run: |
+          set -euo pipefail
+          if [ -z "$REF_MOD_URL" ]; then
+            echo "REF_MOD_URL secret is not set" >&2
+            exit 1
+          fi
+          curl -fsSL --retry 3 --retry-delay 2 \
+            -o TikTok_You-ref.apk "$REF_MOD_URL"
+
       - name: Generate host library
         run: |
           set -euo pipefail
@@ -79,7 +91,7 @@ jobs:
         run: ./gradlew buildDex
 
       - name: Patch APK
-        run: ./gradlew patch com.zhiliaoapp.musically-base.apk
+        run: ./gradlew patch com.zhiliaoapp.musically-base.apk -PrefMod=TikTok_You-ref.apk
 
       - name: Align and sign APK
         env:

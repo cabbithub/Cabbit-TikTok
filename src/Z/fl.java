@@ -46,7 +46,7 @@ public abstract class fl {
     }
 
     public static  Thread a(Runnable runnable) {
-        Thread thread = new Thread(runnable, "TikTokYou-CommentImage");
+        Thread thread = new Thread(runnable, "CabbitTok-CommentImage");
         thread.setDaemon(true);
         return thread;
     }

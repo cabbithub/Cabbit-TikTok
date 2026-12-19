@@ -86,7 +86,7 @@ public final class f3 implements Thread.UncaughtExceptionHandler {
         gradientDrawable.setCornerRadius((int) TypedValue.applyDimension(1, 18.0f, activity.getResources().getDisplayMetrics()));
         linearLayout.setBackground(gradientDrawable);
         TextView textView = new TextView(activity);
-        textView.setText("TikTok You crash report");
+        textView.setText("CabbitTok crash report");
         textView.setTextColor(i);
         textView.setTextSize(2, 22.0f);
         textView.setTypeface(Typeface.DEFAULT_BOLD);
@@ -192,7 +192,7 @@ public final class f3 implements Thread.UncaughtExceptionHandler {
                 }
             }
         } catch (Throwable th) {
-            Log.w("TikTokYou-CrashHandler", "Failed to mark crash report for clipboard copy", th);
+            Log.w("CabbitTok-CrashHandler", "Failed to mark crash report for clipboard copy", th);
         }
     }
 
@@ -288,7 +288,7 @@ public final class f3 implements Thread.UncaughtExceptionHandler {
             }
         }
         if (application == null) {
-            Log.w("TikTokYou-CrashHandler", "Cannot register crash report dialog: Application context is unavailable");
+            Log.w("CabbitTok-CrashHandler", "Cannot register crash report dialog: Application context is unavailable");
         } else if (d.compareAndSet(false, true)) {
             application.registerActivityLifecycleCallbacks(new e3());
         }
@@ -318,7 +318,7 @@ public final class f3 implements Thread.UncaughtExceptionHandler {
         try {
             clipboardManager.setPrimaryClip(ClipData.newPlainText("tiktok_you_java_crash", str));
         } catch (Throwable th) {
-            Log.w("TikTokYou-CrashHandler", "Failed to copy crash report to clipboard", th);
+            Log.w("CabbitTok-CrashHandler", "Failed to copy crash report to clipboard", th);
         }
     }
 
@@ -370,7 +370,7 @@ public final class f3 implements Thread.UncaughtExceptionHandler {
                 }
             } catch (Throwable th) {
                 e.set(false);
-                Log.w("TikTokYou-CrashHandler", "Failed to show pending crash report dialog", th);
+                Log.w("CabbitTok-CrashHandler", "Failed to show pending crash report dialog", th);
             }
         }
     }
@@ -429,7 +429,7 @@ public final class f3 implements Thread.UncaughtExceptionHandler {
             clipboardManager.setPrimaryClip(ClipData.newPlainText("tiktok_you_java_crash", str));
             return true;
         } catch (Throwable th) {
-            Log.w("TikTokYou-CrashHandler", "Failed to copy crash report from dialog", th);
+            Log.w("CabbitTok-CrashHandler", "Failed to copy crash report from dialog", th);
             Toast.makeText(activity, "Не удалось скопировать crash report", 0).show();
             return false;
         }
@@ -441,7 +441,7 @@ public final class f3 implements Thread.UncaughtExceptionHandler {
                 if (!file.exists() || file.delete()) {
                     return;
                 }
-                Log.w("TikTokYou-CrashHandler", "Failed to delete " + file.getAbsolutePath());
+                Log.w("CabbitTok-CrashHandler", "Failed to delete " + file.getAbsolutePath());
             } catch (Throwable th) {
             }
         }

@@ -362,7 +362,7 @@ public abstract class yn {
         try {
             Result.Companion companion = Result.Companion;
             Object systemService = sfVar.getSystemService("clipboard");
-            ((ClipboardManager) systemService).setPrimaryClip(ClipData.newPlainText("TikTok You report", str));
+            ((ClipboardManager) systemService).setPrimaryClip(ClipData.newPlainText("CabbitTok report", str));
             obj = ResultCompat.constructor(Boolean.TRUE);
         } catch (Throwable th) {
             Result.Companion companion2 = Result.Companion;
