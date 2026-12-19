@@ -387,8 +387,10 @@ def main() -> int:
                 if not DEX_RE.fullmatch(name):
                     continue
                 data = zr.read(name)
-                if any(m in data for m in SHIM_MARKERS) and not any(
-                        m in data for m in STABLE_MARKERS):
+                # The reference shim dex may also contain the old stable
+                # classes. Carry it anyway: our rebuilt stable dex is appended
+                # first, so its classes win classloader ordering.
+                if any(m in data for m in SHIM_MARKERS):
                     maxn += 1
                     plan[f"classes{maxn}.dex"] = ("bytes", data, zipfile.ZIP_DEFLATED)
                     carried += 1
