@@ -109,7 +109,7 @@ def inject_entrypoint(classes_dex_bytes: bytes, manifest_bytes: bytes,
         if res_d.returncode != 0:
             raise RuntimeError(f"apktool d failed: {res_d.stderr}")
 
-        hook_call = "invoke-static {p0, p1}, Lcom/windukk/stable/StableBootstrap;->start(Landroid/app/Application;Landroid/content/Context;)V"
+        bootstrap_ref = "Lcom/windukk/stable/StableBootstrap;->start(Landroid/app/Application;Landroid/content/Context;)V"
 
         candidates = list(decomp_dir.glob("**/AwemeHostApplication.smali"))
         if not candidates:
@@ -137,7 +137,7 @@ def inject_entrypoint(classes_dex_bytes: bytes, manifest_bytes: bytes,
         patched = False
         for smali_file in candidates:
             text = smali_file.read_text(encoding="utf-8")
-            if hook_call in text:
+            if bootstrap_ref in text:
                 print("entrypoint hook already present in AwemeHostApplication")
                 return classes_dex_bytes
 
@@ -155,6 +155,11 @@ def inject_entrypoint(classes_dex_bytes: bytes, manifest_bytes: bytes,
 
             super_match = super_re.search(block)
             if super_match:
+                regs_match = re.search(r"\{([^}]*)\}", super_match.group(0))
+                regs = regs_match.group(1).strip() if regs_match else "p0, p1"
+                # Non-range invoke instructions only allow v0-v15; reuse the
+                # exact low registers the original super call already uses.
+                hook_call = f"invoke-static {{{regs}}}, {bootstrap_ref}"
                 insert_at = method_start + super_match.end()
                 hook_line = f"\n\n{super_match.group(1)}{hook_call}"
                 reason = "after super call"
@@ -163,6 +168,7 @@ def inject_entrypoint(classes_dex_bytes: bytes, manifest_bytes: bytes,
                 if not ret_match:
                     diagnostics.append(f"{smali_file.name}: no return-void in attachBaseContext")
                     continue
+                hook_call = f"invoke-static/range {{p0 .. p1}}, {bootstrap_ref}"
                 insert_at = method_start + ret_match.start()
                 hook_line = f"{ret_match.group(1)}{hook_call}\n\n"
                 reason = "before return-void"
