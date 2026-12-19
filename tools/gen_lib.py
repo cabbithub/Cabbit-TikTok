@@ -95,6 +95,7 @@ def main() -> int:
         print(f"ERROR: apk not found: {args.apk}")
         return 1
     args.raw.parent.mkdir(parents=True, exist_ok=True)
+    args.out.parent.mkdir(parents=True, exist_ok=True)
 
     if not dex2jar_apk(args.dex2jar, args.apk, args.raw):
         print("ERROR: dex2jar failed")
