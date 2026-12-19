@@ -41,8 +41,8 @@ jobs:
           chmod +x "$RUNNER_TEMP"/dex-tools/dex-tools-v2.4/*.sh
           DEX2JAR="$RUNNER_TEMP/dex-tools/dex-tools-v2.4/d2j-dex2jar.sh"
           test -x "$DEX2JAR"
-          sed -i 's/-Xmx2048m/-Xmx6g/' "$DEX2JAR"
-          grep -q -- '-Xmx6g' "$DEX2JAR"
+          sed -i 's/-Xmx2048m/-Xmx4g/' "$DEX2JAR"
+          grep -q -- '-Xmx4g' "$DEX2JAR"
           echo "DEX2JAR=$DEX2JAR" >> "$GITHUB_ENV"
 
       - name: Locate Android build-tools

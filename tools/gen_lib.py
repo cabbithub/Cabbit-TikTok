@@ -2,7 +2,9 @@
 """Generate the compile-time host jar (libs/tiktok.jar) from a vanilla TikTok APK.
 
 Pipeline:
-  1. dex2jar the APK -> raw jar (build/host-raw.jar)
+  1. dex2jar the APK -> raw jar (build/host-raw.jar). Multi-dex APKs are
+     converted one dex at a time to keep Java heap usage bounded, then the
+     resulting jars are merged.
   2. tools/prepare_host_jar.py: clear ACC_SYNTHETIC on Kotlin bridges, bump
      class-file versions, rename digit-prefixed classes so javac accepts the
      host classes on the compile classpath.
@@ -14,13 +16,67 @@ Usage:
 """
 import argparse
 import pathlib
+import re
+import shutil
 import subprocess
 import sys
+import tempfile
+import zipfile
 
 TOOLS = pathlib.Path(__file__).resolve().parent
 PROJECT = TOOLS.parent
 sys.path.insert(0, str(TOOLS))
 import env  # noqa: E402
+
+DEX_RE = re.compile(r"^classes(\d*)\.dex$")
+
+
+def dex2jar_single(dex2jar: str, inp: pathlib.Path, out: pathlib.Path) -> bool:
+    print(f"$ {dex2jar} -f {inp} -o {out}")
+    r = subprocess.run([dex2jar, "-f", str(inp), "-o", str(out)])
+    if r.returncode != 0 or not out.is_file():
+        print(f"ERROR: dex2jar failed for {inp.name}")
+        return False
+    return True
+
+
+def dex2jar_apk(dex2jar: str, apk: pathlib.Path, raw: pathlib.Path) -> bool:
+    try:
+        with zipfile.ZipFile(apk) as z:
+            dex_names = [
+                name for name in z.namelist()
+                if DEX_RE.fullmatch(name)
+            ]
+            if len(dex_names) <= 1:
+                return dex2jar_single(dex2jar, apk, raw)
+
+            dex_names.sort(key=lambda n: int(DEX_RE.fullmatch(n).group(1) or 0))
+            with tempfile.TemporaryDirectory(prefix="dex2jar-") as tmp:
+                tmp_dir = pathlib.Path(tmp)
+                part_jars = []
+                for name in dex_names:
+                    dex_path = tmp_dir / name
+                    with z.open(name) as src, open(dex_path, "wb") as dst:
+                        shutil.copyfileobj(src, dst)
+                    part_jar = tmp_dir / f"{name}.jar"
+                    if not dex2jar_single(dex2jar, dex_path, part_jar):
+                        return False
+                    part_jars.append(part_jar)
+
+                seen = set()
+                with zipfile.ZipFile(raw, "w", zipfile.ZIP_DEFLATED) as zout:
+                    for part_jar in part_jars:
+                        with zipfile.ZipFile(part_jar) as zin:
+                            for info in zin.infolist():
+                                if info.is_dir() or info.filename in seen:
+                                    continue
+                                seen.add(info.filename)
+                                zout.writestr(info.filename, zin.read(info))
+                print(f"merged {len(part_jars)} dex jars -> {raw} "
+                      f"({len(seen)} entries)")
+                return True
+    except zipfile.BadZipFile:
+        return dex2jar_single(dex2jar, apk, raw)
 
 
 def main() -> int:
@@ -40,9 +96,7 @@ def main() -> int:
         return 1
     args.raw.parent.mkdir(parents=True, exist_ok=True)
 
-    print(f"$ {args.dex2jar} -f {args.apk} -o {args.raw}")
-    r = subprocess.run([args.dex2jar, "-f", str(args.apk), "-o", str(args.raw)])
-    if r.returncode != 0 or not args.raw.is_file():
+    if not dex2jar_apk(args.dex2jar, args.apk, args.raw):
         print("ERROR: dex2jar failed")
         return 1
 
