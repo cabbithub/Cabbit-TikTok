@@ -109,24 +109,73 @@ def inject_entrypoint(classes_dex_bytes: bytes, manifest_bytes: bytes,
         if res_d.returncode != 0:
             raise RuntimeError(f"apktool d failed: {res_d.stderr}")
 
+        hook_call = "invoke-static {p0, p1}, Lcom/windukk/stable/StableBootstrap;->start(Landroid/app/Application;Landroid/content/Context;)V"
+
         candidates = list(decomp_dir.glob("**/AwemeHostApplication.smali"))
         if not candidates:
+            # Fall back to any Application subclass whose attachBaseContext
+            # actually performs a super call; some host versions move the
+            # application implementation into a differently named class.
+            for smali_file in decomp_dir.glob("**/*.smali"):
+                probe = smali_file.read_text(encoding="utf-8")
+                if (".super Landroid/app/Application;" in probe
+                        and "attachBaseContext(Landroid/content/Context;)V" in probe
+                        and "invoke-super" in probe):
+                    candidates.append(smali_file)
+        if not candidates:
             raise RuntimeError("AwemeHostApplication.smali not found in decompiled classes.dex")
-        aweme_smali = candidates[0]
 
-        text = aweme_smali.read_text(encoding="utf-8")
-        hook_call = "invoke-static {p0, p1}, Lcom/windukk/stable/StableBootstrap;->start(Landroid/app/Application;Landroid/content/Context;)V"
-        if hook_call in text:
-            print("entrypoint hook already present in AwemeHostApplication")
-            return classes_dex_bytes
+        method_re = re.compile(
+            r"(?m)^([ \t]*)\.method[^\n]*attachBaseContext\(Landroid/content/Context;\)V[^\n]*$"
+        )
+        super_re = re.compile(
+            r"(?m)^([ \t]*)invoke-super[^\n]*->attachBaseContext\(Landroid/content/Context;\)V[^\n]*$"
+        )
+        return_re = re.compile(r"(?m)^([ \t]*)return-void[ \t]*$")
 
-        target_call = "invoke-super {p0, p1}, Landroid/app/Application;->attachBaseContext(Landroid/content/Context;)V"
-        if target_call not in text:
-            raise RuntimeError("invoke-super attachBaseContext not found in AwemeHostApplication.smali")
+        diagnostics = []
+        patched = False
+        for smali_file in candidates:
+            text = smali_file.read_text(encoding="utf-8")
+            if hook_call in text:
+                print("entrypoint hook already present in AwemeHostApplication")
+                return classes_dex_bytes
 
-        patched_text = text.replace(target_call, f"{target_call}\n\n    {hook_call}", 1)
-        aweme_smali.write_text(patched_text, encoding="utf-8")
-        print("injected StableBootstrap.start() into AwemeHostApplication.smali")
+            method_match = method_re.search(text)
+            if not method_match:
+                diagnostics.append(f"{smali_file.name}: no attachBaseContext method")
+                continue
+            end_match = re.search(r"(?m)^[ \t]*\.end method[ \t]*$", text[method_match.start():])
+            if not end_match:
+                diagnostics.append(f"{smali_file.name}: unterminated attachBaseContext method")
+                continue
+            method_start = method_match.start()
+            method_end = method_start + end_match.end()
+            block = text[method_start:method_end]
+
+            super_match = super_re.search(block)
+            if super_match:
+                insert_at = method_start + super_match.end()
+                hook_line = f"\n\n{super_match.group(1)}{hook_call}"
+                reason = "after super call"
+            else:
+                ret_match = return_re.search(block)
+                if not ret_match:
+                    diagnostics.append(f"{smali_file.name}: no return-void in attachBaseContext")
+                    continue
+                insert_at = method_start + ret_match.start()
+                hook_line = f"{ret_match.group(1)}{hook_call}\n\n"
+                reason = "before return-void"
+
+            smali_file.write_text(text[:insert_at] + hook_line + text[insert_at:], encoding="utf-8")
+            print(f"injected StableBootstrap.start() into {smali_file.name} ({reason})")
+            patched = True
+            break
+
+        if not patched:
+            raise RuntimeError(
+                "unable to inject entrypoint hook: " + "; ".join(diagnostics)
+            )
 
         rebuilt_apk = temp_dir / "rebuilt.apk"
         print("reassembling classes.dex with apktool...")
