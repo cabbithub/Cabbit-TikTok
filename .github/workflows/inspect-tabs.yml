@@ -35,3 +35,5 @@ jobs:
           grep -rn -m 40 '0x7f0a96bb' "$RUNNER_TEMP/ref/smali"* || true
           echo "===== tv_popular 0x7f0a963d ====="
           grep -rn -m 40 '0x7f0a963d' "$RUNNER_TEMP/ref/smali"* || true
+          echo "===== avatar bubble strings ====="
+          grep -rn -m 40 -e 'Кофе' -e 'Пошушука' "$RUNNER_TEMP/ref/smali"* || true

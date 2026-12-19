@@ -148,7 +148,7 @@ public final class bc {
         this.g = this.a.getBoolean("anti_burnout_show_on_main", true);
         this.h = this.a.getBoolean("anti_burnout_enable_on_start", false);
         this.i = this.a.getBoolean("anti_burnout_hide_system_bars", false);
-        this.j = this.a.getBoolean("hide_stories", false);
+        this.j = this.a.getBoolean("hide_stories", true);
         this.a.getBoolean("hide_series", false);
         this.a.getBoolean("hide_paid", false);
         this.k = this.a.getBoolean("simple_mode", false);
