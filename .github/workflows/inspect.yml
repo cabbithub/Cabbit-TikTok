@@ -1,0 +1,43 @@
+name: Inspect host smali
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Download base APK
+        env:
+          BASE_APK_URL: ${{ secrets.BASE_APK_URL }}
+        run: |
+          set -euo pipefail
+          test -n "$BASE_APK_URL"
+          curl -fsSL --retry 3 --retry-delay 2 -o base.apk "$BASE_APK_URL"
+
+      - name: Show AwemeHostApplication smali
+        run: |
+          set -euo pipefail
+          WORK="$RUNNER_TEMP/inspect"
+          mkdir -p "$WORK"
+          unzip -p base.apk classes.dex > "$WORK/classes.dex"
+          (cd "$WORK" && zip -q classes.zip classes.dex)
+          java -jar "$GITHUB_WORKSPACE/tools/bin/apktool.jar" d -r -f "$WORK/classes.zip" -o "$WORK/decomp"
+          SMALI="$(find "$WORK/decomp" -name AwemeHostApplication.smali | head -n 1)"
+          echo "SMALI=$SMALI"
+          echo "===== attachBaseContext context ====="
+          grep -n -B 8 -A 30 'attachBaseContext' "$SMALI" | head -n 120
+          echo "===== lines 300-360 ====="
+          nl -ba "$SMALI" | sed -n '300,360p'
