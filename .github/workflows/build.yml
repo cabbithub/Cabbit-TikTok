@@ -38,9 +38,9 @@ jobs:
             -o "$RUNNER_TEMP/dex-tools.zip" \
             https://github.com/pxb1988/dex2jar/releases/download/v2.4/dex-tools-v2.4.zip
           unzip -q "$RUNNER_TEMP/dex-tools.zip" -d "$RUNNER_TEMP/dex-tools"
-          DEX2JAR="$(find "$RUNNER_TEMP/dex-tools" -type f -name d2j-dex2jar.sh | head -n 1)"
-          test -n "$DEX2JAR"
-          chmod +x "$DEX2JAR"
+          chmod +x "$RUNNER_TEMP"/dex-tools/dex-tools-v2.4/*.sh
+          DEX2JAR="$RUNNER_TEMP/dex-tools/dex-tools-v2.4/d2j-dex2jar.sh"
+          test -x "$DEX2JAR"
           echo "DEX2JAR=$DEX2JAR" >> "$GITHUB_ENV"
 
       - name: Locate Android build-tools
@@ -65,7 +65,10 @@ jobs:
             -o com.zhiliaoapp.musically-base.apk "$BASE_APK_URL"
 
       - name: Generate host library
-        run: ./gradlew libGen com.zhiliaoapp.musically-base.apk
+        run: |
+          set -euo pipefail
+          chmod +x gradlew
+          ./gradlew libGen com.zhiliaoapp.musically-base.apk
 
       - name: Build support jar
         run: ./gradlew supportJar
@@ -87,46 +90,4 @@ jobs:
           KEYSTORE="$RUNNER_TEMP/release.keystore"
           ALIGNED="$RUNNER_TEMP/aligned.apk"
           OUT="CabbitTok-v0.1.apk"
-          PATCHED="build/patch/com.zhiliaoapp.musically-base-patched.apk"
-          trap 'rm -f "$KEYSTORE" "$ALIGNED"' EXIT
-
-          if [ -z "$KEYSTORE_B64" ] || [ -z "$KEY_ALIAS" ] || [ -z "$KEYSTORE_PASS" ] || [ -z "$KEY_PASS" ]; then
-            echo "Signing secrets are not set" >&2
-            exit 1
-          fi
-          if [ ! -f "$PATCHED" ]; then
-            echo "Patched APK not found: $PATCHED" >&2
-            exit 1
-          fi
-
-          printf '%s' "$KEYSTORE_B64" | base64 -d > "$KEYSTORE"
-          chmod 600 "$KEYSTORE"
-
-          zipalign -p -f 4 "$PATCHED" "$ALIGNED"
-          apksigner sign \
-            --ks "$KEYSTORE" \
-            --ks-key-alias "$KEY_ALIAS" \
-            --ks-pass env:KEYSTORE_PASS \
-            --key-pass env:KEY_PASS \
-            --out "$OUT" \
-            "$ALIGNED"
-
-          rm -f "$KEYSTORE"
-          echo "Signed APK: $OUT"
-
-      - name: Verify alignment and signature
-        run: |
-          set -euo pipefail
-          zipalign -c -v 4 CabbitTok-v0.1.apk
-          apksigner verify --verbose CabbitTok-v0.1.apk
-
-      - name: Upload APK to Release v0.1
-        env:
-          GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
-        run: |
-          set -euo pipefail
-          if ! gh release view v0.1 >/dev/null 2>&1; then
-            gh release create v0.1 --title "CabbitTok v0.1" --generate-notes
-          fi
-          gh release upload v0.1 CabbitTok-v0.1.apk --clobber
+          PATCHED="build/patch/com.zhiliaoapp.musically-
