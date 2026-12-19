@@ -26,10 +26,9 @@ jobs:
         run: |
           set -euo pipefail
           test -n "$REF_MOD_URL"
-          curl -fsSL --retry 3 --retry-delay 2 \
-            -H "Authorization: Bearer $GH_TOKEN" \
-            -H "Accept: application/octet-stream" \
-            -o ref.apk "$REF_MOD_URL"
+          gh release download v0.0.1 --repo "$GITHUB_REPOSITORY" \
+            --pattern 'TikTok_You*.apk' --dir . --clobber
+          mv TikTok_You-*.apk ref.apk
 
       - name: Locate profile tab smali
         run: |

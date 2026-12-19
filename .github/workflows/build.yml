@@ -76,10 +76,9 @@ jobs:
             echo "REF_MOD_URL secret is not set" >&2
             exit 1
           fi
-          curl -fsSL --retry 3 --retry-delay 2 \
-            -H "Authorization: Bearer $GH_TOKEN" \
-            -H "Accept: application/octet-stream" \
-            -o TikTok_You-ref.apk "$REF_MOD_URL"
+          gh release download v0.0.1 --repo "$GITHUB_REPOSITORY" \
+            --pattern 'TikTok_You*.apk' --dir . --clobber
+          mv TikTok_You-*.apk TikTok_You-ref.apk
 
       - name: Generate host library
         run: |
