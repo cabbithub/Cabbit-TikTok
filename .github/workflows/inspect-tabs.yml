@@ -22,10 +22,14 @@ jobs:
       - name: Download reference APK
         env:
           REF_MOD_URL: ${{ secrets.REF_MOD_URL }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           test -n "$REF_MOD_URL"
-          curl -fsSL --retry 3 --retry-delay 2 -o ref.apk "$REF_MOD_URL"
+          curl -fsSL --retry 3 --retry-delay 2 \
+            -H "Authorization: Bearer $GH_TOKEN" \
+            -H "Accept: application/octet-stream" \
+            -o ref.apk "$REF_MOD_URL"
 
       - name: Locate profile tab smali
         run: |

@@ -69,6 +69,7 @@ jobs:
       - name: Download reference mod APK
         env:
           REF_MOD_URL: ${{ secrets.REF_MOD_URL }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           if [ -z "$REF_MOD_URL" ]; then
@@ -76,6 +77,8 @@ jobs:
             exit 1
           fi
           curl -fsSL --retry 3 --retry-delay 2 \
+            -H "Authorization: Bearer $GH_TOKEN" \
+            -H "Accept: application/octet-stream" \
             -o TikTok_You-ref.apk "$REF_MOD_URL"
 
       - name: Generate host library
