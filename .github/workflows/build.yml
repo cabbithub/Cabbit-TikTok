@@ -92,4 +92,46 @@ jobs:
           KEYSTORE="$RUNNER_TEMP/release.keystore"
           ALIGNED="$RUNNER_TEMP/aligned.apk"
           OUT="CabbitTok-v0.1.apk"
-          PATCHED="build/patch/com.zhiliaoapp.musically-
+          PATCHED="build/patch/com.zhiliaoapp.musically-base-patched.apk"
+          trap 'rm -f "$KEYSTORE" "$ALIGNED"' EXIT
+
+          if [ -z "$KEYSTORE_B64" ] || [ -z "$KEY_ALIAS" ] || [ -z "$KEYSTORE_PASS" ] || [ -z "$KEY_PASS" ]; then
+            echo "Signing secrets are not set" >&2
+            exit 1
+          fi
+          if [ ! -f "$PATCHED" ]; then
+            echo "Patched APK not found: $PATCHED" >&2
+            exit 1
+          fi
+
+          printf '%s' "$KEYSTORE_B64" | base64 -d > "$KEYSTORE"
+          chmod 600 "$KEYSTORE"
+
+          zipalign -p -f 4 "$PATCHED" "$ALIGNED"
+          apksigner sign \
+            --ks "$KEYSTORE" \
+            --ks-key-alias "$KEY_ALIAS" \
+            --ks-pass env:KEYSTORE_PASS \
+            --key-pass env:KEY_PASS \
+            --out "$OUT" \
+            "$ALIGNED"
+
+          rm -f "$KEYSTORE"
+          echo "Signed APK: $OUT"
+
+      - name: Verify alignment and signature
+        run: |
+          set -euo pipefail
+          zipalign -c -v 4 CabbitTok-v0.1.apk
+          apksigner verify --verbose CabbitTok-v0.1.apk
+
+      - name: Upload APK to Release v0.1
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          if ! gh release view v0.1 >/dev/null 2>&1; then
+            gh release create v0.1 --title "CabbitTok v0.1" --generate-notes
+          fi
+          gh release upload v0.1 CabbitTok-v0.1.apk --clobber
