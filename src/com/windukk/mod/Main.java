@@ -32,6 +32,7 @@ import Z.m7;
 import Z.mi;
 import Z.ml;
 import com.windukk.mod.hooks.MandatoryLoginHooks;
+import com.windukk.mod.hooks.OldVideosTabHooks;
 import Z.o6;
 import Z.of;
 import Z.pj;
@@ -178,6 +179,7 @@ public final class Main {
                 ye.a();
                 m5.b();
                 SearchHooks.a();
+                OldVideosTabHooks.a();
                 kg.a();
                 of.e();
                 v3.d();
