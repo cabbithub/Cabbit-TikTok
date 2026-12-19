@@ -1,0 +1,42 @@
+# Build outputs
+build/
+.gradle/
+*.class
+
+# Machine-specific / local config
+local.properties
+.idea/
+*.iml
+.vscode/
+*.swp
+*.bak
+*~
+
+# Generated host libraries
+libs/tiktok.jar
+libs/mod-support.jar
+
+# Python cache
+__pycache__/
+*.pyc
+
+# Local binaries / logs
+*.apk
+*.log
+
+# Generated support jar (built from sources, not tracked)
+src/proprietary/hook.jar
+
+# Generated extraction artifacts (recreated by ./gradlew extract)
+src/proprietary/classes*.dex
+src/proprietary/resources.arsc
+src/proprietary/res/
+
+# Release artifacts, signing material and scratch files
+*.apk
+*.jks
+*.keystore
+*.idsig
+release.pass.txt
+.tmp/
+build/

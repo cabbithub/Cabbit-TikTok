@@ -1,0 +1,132 @@
+name: Build CabbitTok APK
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  PYTHONUNBUFFERED: "1"
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Python dependencies
+        run: python3 -m pip install --disable-pip-version-check -r requirements.txt
+
+      - name: Install dex2jar
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/dex-tools"
+          curl -fsSL --retry 3 --retry-delay 2 \
+            -o "$RUNNER_TEMP/dex-tools.zip" \
+            https://github.com/pxb1988/dex2jar/releases/download/v2.4/dex-tools-v2.4.zip
+          unzip -q "$RUNNER_TEMP/dex-tools.zip" -d "$RUNNER_TEMP/dex-tools"
+          DEX2JAR="$(find "$RUNNER_TEMP/dex-tools" -type f -name d2j-dex2jar.sh | head -n 1)"
+          test -n "$DEX2JAR"
+          chmod +x "$DEX2JAR"
+          echo "DEX2JAR=$DEX2JAR" >> "$GITHUB_ENV"
+
+      - name: Locate Android build-tools
+        run: |
+          set -euo pipefail
+          SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          TOOLS_DIR="$(find "$SDK/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -n 1)"
+          test -x "$TOOLS_DIR/zipalign"
+          test -x "$TOOLS_DIR/apksigner"
+          echo "$TOOLS_DIR" >> "$GITHUB_PATH"
+
+      - name: Download base APK
+        env:
+          BASE_APK_URL: ${{ secrets.BASE_APK_URL }}
+        run: |
+          set -euo pipefail
+          if [ -z "$BASE_APK_URL" ]; then
+            echo "BASE_APK_URL secret is not set" >&2
+            exit 1
+          fi
+          curl -fsSL --retry 3 --retry-delay 2 \
+            -o com.zhiliaoapp.musically-base.apk "$BASE_APK_URL"
+
+      - name: Generate host library
+        run: ./gradlew libGen com.zhiliaoapp.musically-base.apk
+
+      - name: Build support jar
+        run: ./gradlew supportJar
+
+      - name: Build DEX
+        run: ./gradlew buildDex
+
+      - name: Patch APK
+        run: ./gradlew patch com.zhiliaoapp.musically-base.apk
+
+      - name: Align and sign APK
+        env:
+          KEYSTORE_B64: ${{ secrets.KEYSTORE_B64 }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEYSTORE_PASS: ${{ secrets.KEYSTORE_PASS }}
+          KEY_PASS: ${{ secrets.KEY_PASS }}
+        run: |
+          set -euo pipefail
+          KEYSTORE="$RUNNER_TEMP/release.keystore"
+          ALIGNED="$RUNNER_TEMP/aligned.apk"
+          OUT="CabbitTok-v0.1.apk"
+          PATCHED="build/patch/com.zhiliaoapp.musically-base-patched.apk"
+          trap 'rm -f "$KEYSTORE" "$ALIGNED"' EXIT
+
+          if [ -z "$KEYSTORE_B64" ] || [ -z "$KEY_ALIAS" ] || [ -z "$KEYSTORE_PASS" ] || [ -z "$KEY_PASS" ]; then
+            echo "Signing secrets are not set" >&2
+            exit 1
+          fi
+          if [ ! -f "$PATCHED" ]; then
+            echo "Patched APK not found: $PATCHED" >&2
+            exit 1
+          fi
+
+          printf '%s' "$KEYSTORE_B64" | base64 -d > "$KEYSTORE"
+          chmod 600 "$KEYSTORE"
+
+          zipalign -p -f 4 "$PATCHED" "$ALIGNED"
+          apksigner sign \
+            --ks "$KEYSTORE" \
+            --ks-key-alias "$KEY_ALIAS" \
+            --ks-pass env:KEYSTORE_PASS \
+            --key-pass env:KEY_PASS \
+            --out "$OUT" \
+            "$ALIGNED"
+
+          rm -f "$KEYSTORE"
+          echo "Signed APK: $OUT"
+
+      - name: Verify alignment and signature
+        run: |
+          set -euo pipefail
+          zipalign -c -v 4 CabbitTok-v0.1.apk
+          apksigner verify --verbose CabbitTok-v0.1.apk
+
+      - name: Upload APK to Release v0.1
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          if ! gh release view v0.1 >/dev/null 2>&1; then
+            gh release create v0.1 --title "CabbitTok v0.1" --generate-notes
+          fi
+          gh release upload v0.1 CabbitTok-v0.1.apk --clobber
