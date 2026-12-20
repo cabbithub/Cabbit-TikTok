@@ -1,42 +1,34 @@
-# Build outputs
+
+# Someone else's: the original apk and anything derived from it.
+apk/
+work/
 build/
-.gradle/
-*.class
 
-# Machine-specific / local config
-local.properties
-.idea/
-*.iml
-.vscode/
-*.swp
-*.bak
-*~
+# Downloaded tooling
+tools/
 
-# Generated host libraries
-libs/tiktok.jar
-libs/mod-support.jar
+# Packed plugins: the sources are here, the zip is a build artefact
+*.mtp
 
-# Python cache
+# Somebody else's source, shared in confidence and not ours to publish.
+# Read it here, take ideas from it, never commit a line of it.
+reference/
+vendor/
+*-source/
+*_source/
+
 __pycache__/
 *.pyc
+tools/jadx/
 
-# Local binaries / logs
-*.apk
-*.log
+# Margy Helper's provider credential and private chat memory.
+/server/elisart.key
+/server/margyai.db*
 
-# Generated support jar (built from sources, not tracked)
-src/proprietary/hook.jar
+CLAUDE.md
+CLAUDE.local.md
+.claude/
+AGENTS.md
+.Codex/
 
-# Generated extraction artifacts (recreated by ./gradlew extract)
-src/proprietary/classes*.dex
-src/proprietary/resources.arsc
-src/proprietary/res/
-
-# Release artifacts, signing material and scratch files
-*.apk
-*.jks
-*.keystore
-*.idsig
-release.pass.txt
-.tmp/
-build/
+keys/

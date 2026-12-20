@@ -1,7 +1,12 @@
-name: Verify released APK
+name: Verify released CabbitTok APK
 
 on:
   workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag to verify
+        required: false
+        default: v0.2
 
 permissions:
   contents: read
@@ -22,10 +27,11 @@ jobs:
       - name: Download released APK
         env:
           GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
         run: |
           set -euo pipefail
-          gh release download v0.1 --repo "$GITHUB_REPOSITORY" \
-            --pattern 'CabbitTok-v0.1.apk' --dir . --clobber
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" \
+            --pattern 'CabbitTok-*.apk' --dir . --clobber
 
       - name: Locate Android build-tools
         run: |
@@ -37,16 +43,15 @@ jobs:
       - name: Check zip and signature
         run: |
           set +e
+          APK="$(find . -maxdepth 1 -name 'CabbitTok-*.apk' -print -quit)"
           echo "===== unzip -t ====="
-          unzip -t CabbitTok-v0.1.apk | tail -n 5
+          unzip -t "$APK" | tail -n 5
           echo "===== zipalign ====="
-          zipalign -c -v 4 CabbitTok-v0.1.apk | tail -n 5
+          zipalign -c -v 4 "$APK" | tail -n 5
           echo "===== apksigner ====="
-          apksigner verify --verbose CabbitTok-v0.1.apk 2>&1 | tail -n 20
+          apksigner verify --verbose "$APK" 2>&1 | tail -n 20
           echo "===== aapt badging ====="
-          aapt dump badging CabbitTok-v0.1.apk 2>&1 | head -n 12
+          aapt dump badging "$APK" 2>&1 | head -n 12
           echo "===== aapt application ====="
-          aapt dump xmltree CabbitTok-v0.1.apk AndroidManifest.xml 2>&1 | grep -A 6 'E: application' | head -n 10
-          echo "===== apktool decode ====="
-          java -jar tools/bin/apktool.jar d -r -f CabbitTok-v0.1.apk -o "$RUNNER_TEMP/decoded" 2>&1 | tail -n 15
+          aapt dump xmltree "$APK" AndroidManifest.xml 2>&1 | grep -A 6 'E: application' | head -n 10
           exit 0
