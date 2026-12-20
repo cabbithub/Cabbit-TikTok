@@ -380,22 +380,9 @@ def main() -> int:
             plan[f"classes{new_n}.dex"] = ("bytes", stable_bytes, zipfile.ZIP_DEFLATED)
             print(f"dex mode: append (rebuilt stable dex -> classes{new_n}.dex)")
 
-        if ref != target and not has_shim:
-            carried = 0
-            maxn = max((dex_key(n) for n in plan if DEX_RE.fullmatch(n)), default=0)
-            for name in ref_names:
-                if not DEX_RE.fullmatch(name):
-                    continue
-                data = zr.read(name)
-                # The reference shim dex may also contain the old stable
-                # classes. Carry it anyway: our rebuilt stable dex is appended
-                # first, so its classes win classloader ordering.
-                if any(m in data for m in SHIM_MARKERS):
-                    maxn += 1
-                    plan[f"classes{maxn}.dex"] = ("bytes", data, zipfile.ZIP_DEFLATED)
-                    carried += 1
-            if carried:
-                print(f"carried over {carried} shim dex(es) from the reference")
+        # The ni.shikatu runtime shim is now packaged inside stable.dex by
+        # build_dex.py; do not carry the reference's old dex (it would
+        # duplicate com.windukk classes and can break package installation).
 
         old_manifest = b""
         if MANIFEST_ENTRY in plan:

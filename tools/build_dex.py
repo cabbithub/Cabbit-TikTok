@@ -96,7 +96,10 @@ def build_stable(args, lib_jar: pathlib.Path, ni_jar: pathlib.Path, hap_jar: pat
     would fail, so the jar itself is the stable input.
     """
     print(f"stable jar: {lib_jar}")
-    return run_d8(args, "stable", [str(lib_jar)],
+    # Package the runtime shim and hidden-api bypass into the stable dex so
+    # the payload can resolve ni.shikatu.* without carrying a second, older
+    # mod dex (which would duplicate com.windukk classes).
+    return run_d8(args, "stable", [str(lib_jar), str(ni_jar), str(hap_jar)],
                   [str(args.android_jar), str(args.host_jar)], args.out)
 
 
