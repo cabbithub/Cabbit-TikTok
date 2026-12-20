@@ -27,6 +27,13 @@ jobs:
           gh release download v0.1 --repo "$GITHUB_REPOSITORY" \
             --pattern 'CabbitTok-v0.1.apk' --dir . --clobber
 
+      - name: Locate Android build-tools
+        run: |
+          set -euo pipefail
+          SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          TOOLS_DIR="$(find "$SDK/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -n 1)"
+          echo "$TOOLS_DIR" >> "$GITHUB_PATH"
+
       - name: Check zip and signature
         run: |
           set +e
