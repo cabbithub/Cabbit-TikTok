@@ -69,6 +69,20 @@ def filtered_support_jar(support_jar: pathlib.Path, dest: pathlib.Path) -> pathl
     return dest
 
 
+def filtered_ni_jar(ni_jar: pathlib.Path, dest: pathlib.Path) -> pathlib.Path:
+    """Keep only ni.shikatu runtime classes to avoid annotation duplicates."""
+    kept = 0
+    with zipfile.ZipFile(ni_jar) as zin, \
+            zipfile.ZipFile(dest, "w", zipfile.ZIP_DEFLATED) as zout:
+        for item in zin.infolist():
+            n = item.filename
+            if n.startswith("ni/shikatu/") and n.endswith(".class"):
+                zout.writestr(item, zin.read(n))
+                kept += 1
+    print(f"ni runtime jar: only {kept} ni/shikatu classes")
+    return dest
+
+
 def run_d8(args, name, inputs, libs, out_dir) -> pathlib.Path:
     tmp = out_dir / f".{name}-d8"
     if tmp.exists():
@@ -99,7 +113,8 @@ def build_stable(args, lib_jar: pathlib.Path, ni_jar: pathlib.Path, hap_jar: pat
     # Package the runtime shim and hidden-api bypass into the stable dex so
     # the payload can resolve ni.shikatu.* without carrying a second, older
     # mod dex (which would duplicate com.windukk classes).
-    return run_d8(args, "stable", [str(lib_jar), str(ni_jar), str(hap_jar)],
+    ni_runtime = filtered_ni_jar(ni_jar, args.out / "ni-runtime.jar")
+    return run_d8(args, "stable", [str(lib_jar), str(ni_runtime), str(hap_jar)],
                   [str(args.android_jar), str(args.host_jar)], args.out)
 
 
