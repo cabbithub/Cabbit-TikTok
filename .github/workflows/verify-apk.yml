@@ -1,0 +1,45 @@
+name: Verify released APK
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Download released APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh release download v0.1 --repo "$GITHUB_REPOSITORY" \
+            --pattern 'CabbitTok-v0.1.apk' --dir . --clobber
+
+      - name: Check zip and signature
+        run: |
+          set +e
+          echo "===== unzip -t ====="
+          unzip -t CabbitTok-v0.1.apk | tail -n 5
+          echo "===== zipalign ====="
+          zipalign -c -v 4 CabbitTok-v0.1.apk | tail -n 5
+          echo "===== apksigner ====="
+          apksigner verify --verbose CabbitTok-v0.1.apk 2>&1 | tail -n 20
+          echo "===== aapt badging ====="
+          aapt dump badging CabbitTok-v0.1.apk 2>&1 | head -n 12
+          echo "===== aapt application ====="
+          aapt dump xmltree CabbitTok-v0.1.apk AndroidManifest.xml 2>&1 | grep -A 6 'E: application' | head -n 10
+          echo "===== apktool decode ====="
+          java -jar tools/bin/apktool.jar d -r -f CabbitTok-v0.1.apk -o "$RUNNER_TEMP/decoded" 2>&1 | tail -n 15
+          exit 0
