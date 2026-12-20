@@ -487,7 +487,6 @@ final class Text {
             "Автор мода — cabbitstiktok (Козявка) · на базе MargyT от @narezany · GPL-3.0 с доп. условиями",
             "Автор мода — cabbitstiktok (Козявка) · на базі MargyT від @narezany · GPL-3.0 з дод. умовами",
             "Mod author — cabbitstiktok (Козявка) · based on MargyT by @narezany · GPL-3.0 with additional terms");
-            "Mod author — cabbitstiktok (Козявка) · based on CabbitTok by Козявка · GPL-3.0 with additional terms");
 
     static final String TAGS = pick("Фильтр хештегов", "Фільтр хештегів", "Hashtag filter");
 
@@ -1141,7 +1140,6 @@ final class Text {
                     + "• TT Extras — some of MargyT's features\n"
                     + "• ttcuz — some features\n"
                     + "• Sanek — help with MargyT");
-                    + "• Sanek — help with CabbitTok");
 
     static final String THANKS_AI = pick(
             "Помог с разработкой",
