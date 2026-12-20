@@ -114,7 +114,9 @@ def build_stable(args, lib_jar: pathlib.Path, ni_jar: pathlib.Path, hap_jar: pat
     # the payload can resolve ni.shikatu.* without carrying a second, older
     # mod dex (which would duplicate com.windukk classes).
     ni_runtime = filtered_ni_jar(ni_jar, args.out / "ni-runtime.jar")
-    return run_d8(args, "stable", [str(lib_jar), str(ni_runtime), str(hap_jar)],
+    # hook.jar already includes hidden-api bypass classes from src/org;
+    # adding the standalone jar would duplicate them.
+    return run_d8(args, "stable", [str(lib_jar), str(ni_runtime)],
                   [str(args.android_jar), str(args.host_jar)], args.out)
 
 
