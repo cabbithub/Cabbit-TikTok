@@ -22,8 +22,8 @@ import java.util.Locale;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
 
-import cat.Козявка.margyt.plugin.MargyPlugin;
-import cat.Козявка.margyt.plugin.PluginContext;
+import cat.narezany.margyt.plugin.MargyPlugin;
+import cat.narezany.margyt.plugin.PluginContext;
 
 import dalvik.system.DexClassLoader;
 
@@ -75,7 +75,7 @@ public final class Plugins {
         if (dot <= 0) return;
         String prefix = info.entry.substring(0, dot + 1);
         // not a package the app, Android or the mod itself has classes in
-        for (String taken : new String[] {"cat.Козявка.margyt.", "android.", "androidx.", "java.", "kotlin.", "com.ss.", "com.bytedance.", "X."}) {
+        for (String taken : new String[] {"cat.narezany.margyt.", "android.", "androidx.", "java.", "kotlin.", "com.ss.", "com.bytedance.", "X."}) {
             if (prefix.startsWith(taken)) return;
         }
         String before = PACKAGES.put(prefix, info.id);
@@ -605,19 +605,19 @@ public final class Plugins {
         public final String plugin;
         public final String title;
         public final String detail;
-        public final cat.Козявка.margyt.plugin.PluginContext.Tapped action;
+        public final cat.narezany.margyt.plugin.PluginContext.Tapped action;
         public final int kind;
         public final String key;
         public final String[] options;
         public final int min, max, def;
 
         Row(String plugin, String title, String detail,
-            cat.Козявка.margyt.plugin.PluginContext.Tapped action) {
+            cat.narezany.margyt.plugin.PluginContext.Tapped action) {
             this(plugin, title, detail, action, ACTION, null, null, 0, 0, 0);
         }
 
         Row(String plugin, String title, String detail,
-            cat.Козявка.margyt.plugin.PluginContext.Tapped action,
+            cat.narezany.margyt.plugin.PluginContext.Tapped action,
             int kind, String key, String[] options, int min, int max, int def) {
             this.plugin = plugin;
             this.title = title;
@@ -646,7 +646,7 @@ public final class Plugins {
     }
 
     public static void addRow(String plugin, String title, String detail,
-                              cat.Козявка.margyt.plugin.PluginContext.Tapped action) {
+                              cat.narezany.margyt.plugin.PluginContext.Tapped action) {
         add(new Row(plugin, title, detail, action));
     }
 

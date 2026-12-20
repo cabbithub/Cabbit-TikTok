@@ -256,7 +256,7 @@ final class LeakTrace {
             dalvik.system.DexFile dex = new dalvik.system.DexFile(context.getPackageCodePath());
             for (Enumeration<String> names = dex.entries(); names.hasMoreElements(); ) {
                 String name = names.nextElement();
-                if (!name.startsWith("cat.Козявка.")) continue;
+                if (!name.startsWith("cat.narezany.")) continue;
                 try {
                     found.add(Class.forName(name, false, loader));
                 } catch (Throwable ignored) {
@@ -292,7 +292,7 @@ final class LeakTrace {
             out.put("lines", total[0]);
             int n = 0;
             for (Map.Entry<String, Integer> entry : kinds.entrySet()) {
-                if (entry.getValue() < 3 && !entry.getKey().startsWith("cat.Козявка")) continue;
+                if (entry.getValue() < 3 && !entry.getKey().startsWith("cat.narezany")) continue;
                 if (n++ >= 20) break;
                 out.put(entry.getKey(), entry.getValue());
             }

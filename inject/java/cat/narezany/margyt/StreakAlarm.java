@@ -39,9 +39,9 @@ import java.util.List;
  */
 public final class StreakAlarm extends BroadcastReceiver {
 
-    static final String FIRE = "cat.Козявка.margyt.STREAK_FIRE";
+    static final String FIRE = "cat.narezany.margyt.STREAK_FIRE";
     /** The network came back while a send was waiting for it. */
-    static final String NET = "cat.Козявка.margyt.STREAK_NET";
+    static final String NET = "cat.narezany.margyt.STREAK_NET";
     private static final int REQUEST = 0x5712;
     private static final long CADENCE = 15 * 60 * 1000L;
     /** One short wait for TikTok's service; the round is retried rather than held. */

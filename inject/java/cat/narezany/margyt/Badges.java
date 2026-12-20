@@ -593,7 +593,7 @@ public static final String KEY = "badges_on";
             // which is why the server's badges looked shrunken beside it.
             // spelled out, because `Badge` inside this class means the one
             // nested in it rather than the class that draws them
-            bitmap = cat.Козявка.margyt.Badge.crop(bitmap);
+            bitmap = cat.narezany.margyt.Badge.crop(bitmap);
             synchronized (pictures) {
                 pictures.put(path, bitmap);
             }

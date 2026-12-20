@@ -12,7 +12,7 @@ final class Shots {
 
     private Shots() {}
 
-    static final String DEFAULT = "cat.Козявка.margyt.IconDefault";
+    static final String DEFAULT = "cat.narezany.margyt.IconDefault";
 
     static final String ENTRY = "com.ss.android.ugc.aweme.splash.SplashActivity";
 
@@ -73,30 +73,30 @@ final class Shots {
     };
 
     static final String[] COMPONENTS = {
-        "cat.Козявка.margyt.Icon0",
-        "cat.Козявка.margyt.Icon1",
-        "cat.Козявка.margyt.Icon2",
-        "cat.Козявка.margyt.Icon3",
-        "cat.Козявка.margyt.Icon4",
-        "cat.Козявка.margyt.Icon5",
-        "cat.Козявка.margyt.Icon6",
-        "cat.Козявка.margyt.Icon7",
-        "cat.Козявка.margyt.Icon8",
-        "cat.Козявка.margyt.Icon9",
-        "cat.Козявка.margyt.Icon10",
-        "cat.Козявка.margyt.Icon11",
-        "cat.Козявка.margyt.Icon12",
-        "cat.Козявка.margyt.Icon13",
-        "cat.Козявка.margyt.Icon14",
-        "cat.Козявка.margyt.Icon15",
-        "cat.Козявка.margyt.Icon16",
-        "cat.Козявка.margyt.Icon17",
-        "cat.Козявка.margyt.Icon18",
-        "cat.Козявка.margyt.Icon19",
-        "cat.Козявка.margyt.Icon20",
-        "cat.Козявка.margyt.Icon21",
-        "cat.Козявка.margyt.Icon22",
-        "cat.Козявка.margyt.Icon23",
+        "cat.narezany.margyt.Icon0",
+        "cat.narezany.margyt.Icon1",
+        "cat.narezany.margyt.Icon2",
+        "cat.narezany.margyt.Icon3",
+        "cat.narezany.margyt.Icon4",
+        "cat.narezany.margyt.Icon5",
+        "cat.narezany.margyt.Icon6",
+        "cat.narezany.margyt.Icon7",
+        "cat.narezany.margyt.Icon8",
+        "cat.narezany.margyt.Icon9",
+        "cat.narezany.margyt.Icon10",
+        "cat.narezany.margyt.Icon11",
+        "cat.narezany.margyt.Icon12",
+        "cat.narezany.margyt.Icon13",
+        "cat.narezany.margyt.Icon14",
+        "cat.narezany.margyt.Icon15",
+        "cat.narezany.margyt.Icon16",
+        "cat.narezany.margyt.Icon17",
+        "cat.narezany.margyt.Icon18",
+        "cat.narezany.margyt.Icon19",
+        "cat.narezany.margyt.Icon20",
+        "cat.narezany.margyt.Icon21",
+        "cat.narezany.margyt.Icon22",
+        "cat.narezany.margyt.Icon23",
     };
 
     static final String[][] PNG = {

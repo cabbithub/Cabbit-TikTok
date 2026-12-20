@@ -354,7 +354,7 @@ public final class Lag {
     static String outermost(StackTraceElement[] stack) {
         String found = null;
         for (StackTraceElement frame : stack) {
-            if (frame.getClassName().startsWith("cat.Козявка.margyt.")) found = name(frame);
+            if (frame.getClassName().startsWith("cat.narezany.margyt.")) found = name(frame);
         }
         return found;
     }
@@ -374,7 +374,7 @@ public final class Lag {
     static String mine(StackTraceElement[] stack) {
         if (stack == null) return null;
         for (StackTraceElement frame : stack) {
-            if (frame.getClassName().startsWith("cat.Козявка.margyt.")) return name(frame);
+            if (frame.getClassName().startsWith("cat.narezany.margyt.")) return name(frame);
         }
         return null;
     }
@@ -400,7 +400,7 @@ public final class Lag {
         String mine = null;
         for (StackTraceElement frame : stack) {
             String type = frame.getClassName();
-            if (mine == null && type.startsWith("cat.Козявка.margyt.")) mine = name(frame);
+            if (mine == null && type.startsWith("cat.narezany.margyt.")) mine = name(frame);
             if (said < 5) {
                 if (out.length() > 0) out.append(" < ");
                 out.append(name(frame));

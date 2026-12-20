@@ -4,7 +4,7 @@ import android.app.Activity;
 import android.view.View;
 import android.widget.EditText;
 
-import cat.Козявка.margyt.textanim.Main;
+import cat.narezany.margyt.textanim.Main;
 
 /**
  * Typing animation: «Анимация текста» 12.8 by @mihailkotovski and @mishabotov, which was a

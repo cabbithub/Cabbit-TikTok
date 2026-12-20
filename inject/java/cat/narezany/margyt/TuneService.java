@@ -21,7 +21,7 @@ import android.os.IBinder;
 public final class TuneService extends Service {
     private static final String CHANNEL = "margyt_music";
     private static final int ID = 0x4D7573;
-    private static final String ACT = "cat.Козявка.margyt.music.";
+    private static final String ACT = "cat.narezany.margyt.music.";
     private static volatile TuneService running;
     private MediaSession session;
     private String coverOf;

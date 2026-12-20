@@ -891,7 +891,7 @@ public final class Themes {
      * is moving.
      */
     public static void watch(final android.app.Activity activity) {
-        if (activity == null || activity.getClass().getName().startsWith("cat.Козявка.margyt.")) return;
+        if (activity == null || activity.getClass().getName().startsWith("cat.narezany.margyt.")) return;
         try {
             final View root = activity.getWindow().getDecorView();
             if (!Boolean.TRUE.equals(root.getTag(WATCHING))) {
@@ -939,7 +939,7 @@ public final class Themes {
                         && ((android.view.ViewGroup) root).getChildCount() > 0)
                     owner = unwrap(((android.view.ViewGroup) root).getChildAt(0).getContext());
                 if (owner instanceof android.app.Activity && (((android.app.Activity) owner).getWindow().getDecorView() == root
-                        || owner.getClass().getName().startsWith("cat.Козявка.margyt."))) continue;
+                        || owner.getClass().getName().startsWith("cat.narezany.margyt."))) continue;
                 watchRoot(root, null);
                 DownloadChoice.window(root);
             }
@@ -957,7 +957,7 @@ public final class Themes {
     }
 
     private static boolean ours(View view, int depth) {
-        if (view.getClass().getName().startsWith("cat.Козявка.margyt.")) return true;
+        if (view.getClass().getName().startsWith("cat.narezany.margyt.")) return true;
         if (depth >= 4 || !(view instanceof android.view.ViewGroup)) return false;
         android.view.ViewGroup group = (android.view.ViewGroup) view;
         for (int i = 0; i < group.getChildCount(); i++) if (ours(group.getChildAt(i), depth + 1)) return true;
@@ -1350,7 +1350,7 @@ public final class Themes {
             android.app.Activity here = Watch.here();
             if (here == null) return null;
             // the mod's own screens are painted its own way, which says nothing about TikTok's
-            if (here.getClass().getName().startsWith("cat.Козявка.margyt.")) return null;
+            if (here.getClass().getName().startsWith("cat.narezany.margyt.")) return null;
             android.view.View decor = here.getWindow() == null
                     ? null : here.getWindow().getDecorView();
             android.graphics.drawable.Drawable ground =

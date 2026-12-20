@@ -2977,7 +2977,7 @@ column.addView(section(Text.FUN_TILCAYO_RUN));
     }
 
     private static String ta(String ru) {
-        return cat.Козявка.margyt.textanim.Strings.t(ru);
+        return cat.narezany.margyt.textanim.Strings.t(ru);
     }
 
     /** A small heading inside the typing section; not a section of its own, so it is not on the shelves. */
@@ -3059,9 +3059,9 @@ column.addView(section(Text.FUN_TILCAYO_RUN));
         LinearLayout send = card();
         send.addView(animToggle("upload", "send_particles", ta("Искры при отправке"), true));
         send.addView(animToggle("check", "send_guess", ta("Угадывать отправку по очистке поля"), true));
-        send.addView(animChoice("flare", "send_preset", ta("Эффект отправки"), cat.Козявка.margyt.textanim.Particles.sendPresetNames(true), 1));
-        send.addView(animChoice("palette", "send_palette", ta("Цвета отправки"), cat.Козявка.margyt.textanim.Particles.sendPaletteNames(true), 0));
-        send.addView(animChoice("text_fields", "send_shape", ta("Во что превращаются буквы"), cat.Козявка.margyt.textanim.Particles.sendShapeNames(true), 0));
+        send.addView(animChoice("flare", "send_preset", ta("Эффект отправки"), cat.narezany.margyt.textanim.Particles.sendPresetNames(true), 1));
+        send.addView(animChoice("palette", "send_palette", ta("Цвета отправки"), cat.narezany.margyt.textanim.Particles.sendPaletteNames(true), 0));
+        send.addView(animChoice("text_fields", "send_shape", ta("Во что превращаются буквы"), cat.narezany.margyt.textanim.Particles.sendShapeNames(true), 0));
         send.addView(animSlider("tune", "send_amount", ta("Частиц с буквы при отправке"), 1, 8, 4, ""));
         send.addView(animSlider("speed", "send_speed", ta("Скорость частиц отправки (%)"), 40, 300, 100, "%"));
         send.addView(animSlider("animation", "send_swirl", ta("Закрутка вихря (%)"), 0, 250, 100, "%"));

@@ -133,7 +133,7 @@ final class HeapCount {
             if (!named && counts[i] < 50) continue;
             if (shown++ >= 45) break;
             String name = types[i].isArray() ? types[i].getComponentType().getName() + "[]" : types[i].getName();
-            top.put(name.replace("cat.Козявка.margyt.", "m."), counts[i]);
+            top.put(name.replace("cat.narezany.margyt.", "m."), counts[i]);
         }
         out.put("counts", top);
         last = out;

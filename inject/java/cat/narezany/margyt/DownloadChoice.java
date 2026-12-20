@@ -3,7 +3,7 @@ import android.app.Dialog;import android.view.View;import android.view.ViewGroup
 /** One bounded pass when the native share sheet opens, without polling the feed. */
 public final class DownloadChoice {
  
- public static void show(Dialog dialog){dialog.show();try{if(dialog.getWindow()!=null)dialog.getWindow().getDecorView().setTag(Themes.TIKTOK_WINDOW,Boolean.TRUE);}catch(Throwable ignored){}if(!VideoActions.windowOn()||dialog.getClass().getName().startsWith("cat.Козявка.margyt.")||dialog.getWindow()==null)return;
+ public static void show(Dialog dialog){dialog.show();try{if(dialog.getWindow()!=null)dialog.getWindow().getDecorView().setTag(Themes.TIKTOK_WINDOW,Boolean.TRUE);}catch(Throwable ignored){}if(!VideoActions.windowOn()||dialog.getClass().getName().startsWith("cat.narezany.margyt.")||dialog.getWindow()==null)return;
   dialog.getWindow().getDecorView().setTag(TAKEN,Boolean.TRUE);
   Object found=VideoActions.downloadPost(dialog.getContext());if(found==null)found=SheetPost.of(dialog);if(found==null){HookStatus.missing("download window","post","sheet opened without a video");return;}HookStatus.bound("download window","sheet");final Object post=found;guard(dialog,post);View root=dialog.getWindow().getDecorView();root.post(()->bind(root,dialog,post,0,new int[]{512}));for(int delay:new int[]{150,500})root.postDelayed(()->{if(dialog.isShowing())bind(root,dialog,post,0,new int[]{512});},delay);
  }

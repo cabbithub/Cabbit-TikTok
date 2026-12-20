@@ -66,7 +66,7 @@ final class Diagnostics {
         out.append("\n== build ==\n");
         out.append("mod: ").append(Version.MOD).append('\n');
         out.append("tiktok: ").append(Version.TIKTOK).append('\n');
-        out.append("plugin api: ").append(cat.Козявка.margyt.plugin.MargyPlugin.API).append('\n');
+        out.append("plugin api: ").append(cat.narezany.margyt.plugin.MargyPlugin.API).append('\n');
         out.append("rewrites: ").append(BuildInfo.REWRITES).append(" in ")
                 .append(BuildInfo.PATCHED_DEX).append('/').append(BuildInfo.TOTAL_DEX)
                 .append(" dex, ").append(BuildInfo.STATIC_TARGETS)

@@ -218,7 +218,7 @@ public final class Updater {
     // ----------------------------------------------------------- Margy Store
 
     /** The store as it is called now, then as it was until 2.1, when it moved to its own key. */
-    static final String[] STORE_PACKAGES = {"cat.Козявка.store", "cat.Козявка.patcher"};
+    static final String[] STORE_PACKAGES = {"cat.narezany.store", "cat.narezany.patcher"};
     private static final String STORE_PAGE = "https://margy.narez.xyz/app/margyt";
     private static final String STORE_APK = "https://margy.narez.xyz/get";
 

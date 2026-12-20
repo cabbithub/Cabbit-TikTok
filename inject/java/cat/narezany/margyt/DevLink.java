@@ -58,7 +58,7 @@ public final class DevLink {
 
     private DevLink() {}
 
-    static final String MARGYCODE = "cat.Козявка.margycode";
+    static final String MARGYCODE = "cat.narezany.margycode";
     /** SHA-256 of the certificate MargyCode is signed with. */
     private static final String SIGNED_BY = "5821624A80C17D15CE684D2657BC42098A948336242E5FA9F85D973F761E2474";
     private static final String PREFS = "margyt_devlink";
@@ -272,7 +272,7 @@ public final class DevLink {
     private static JSONObject status(Context context) throws Exception {
         StringBuilder out = new StringBuilder();
         out.append("CabbitTok ").append(Version.MOD).append(" on TikTok ").append(Version.TIKTOK)
-                .append(", plugin api ").append(cat.Козявка.margyt.plugin.MargyPlugin.API).append('\n');
+                .append(", plugin api ").append(cat.narezany.margyt.plugin.MargyPlugin.API).append('\n');
         out.append("Android ").append(android.os.Build.VERSION.SDK_INT).append(", account ").append(Account.liveId()).append('\n');
         Activity now = Screen.now();
         out.append("In front: ").append(now == null ? "nothing, TikTok is in the background" : now.getClass().getName()).append('\n');

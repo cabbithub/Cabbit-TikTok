@@ -110,7 +110,7 @@ public final class Dim {
     }
 
     private static void apply(Activity activity, boolean immediate) {
-        if (activity == null || activity.getClass().getName().startsWith("cat.Козявка.margyt.")) return;
+        if (activity == null || activity.getClass().getName().startsWith("cat.narezany.margyt.")) return;
         long now = android.os.SystemClock.uptimeMillis();
         View root = activity.getWindow().getDecorView();
         View previousRoot = lastRoot == null ? null : lastRoot.get();
@@ -425,7 +425,7 @@ public final class Dim {
 
     /** Keep the effect active on a still video, where no layout event occurs. */
     public static void watch(Activity activity) {
-        if (activity == null || activity.getClass().getName().startsWith("cat.Козявка.margyt.")) return;
+        if (activity == null || activity.getClass().getName().startsWith("cat.narezany.margyt.")) return;
         View root = activity.getWindow().getDecorView();
         applyNow(activity);
         synchronized (ticking) {

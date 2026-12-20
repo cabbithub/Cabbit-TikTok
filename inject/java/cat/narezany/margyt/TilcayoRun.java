@@ -127,7 +127,7 @@ final class TilcayoRun {
 
     /** A TikTok screen came up: the cats go on it, if they are wanted. */
     static void resumed(Activity activity) {
-        if (activity == null || activity.getClass().getName().startsWith("cat.Козявка.margyt.")) return;
+        if (activity == null || activity.getClass().getName().startsWith("cat.narezany.margyt.")) return;
         if (!isOn(activity)) return;
         MAIN.postDelayed(() -> attach(activity), 300L);
     }

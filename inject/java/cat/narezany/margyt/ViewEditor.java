@@ -535,7 +535,7 @@ public final class ViewEditor {
     /** A screen came up: the rules are kept on it, and the editor is put over it if it is on. */
     static void attach(Activity activity) {
         try {
-            if (activity == null || activity.getClass().getName().startsWith("cat.Козявка")) return;
+            if (activity == null || activity.getClass().getName().startsWith("cat.narezany")) return;
             load();
             View decor = activity.getWindow().getDecorView();
             if (decor.getTag(ONCE) == null) {
