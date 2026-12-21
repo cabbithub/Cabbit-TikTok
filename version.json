@@ -1,9 +1,9 @@
 {
-  "_comment": "What the app checks to know whether it is out of date. It reads this from the project's own git server at startup and every five minutes; the badges come from the same box.",
-  "version": "0.2.1",
+  "_comment": "What the app checks to know whether it is out of date. It reads this from GitHub at startup and every five minutes; the badges come from the CabbitTok badge server.",
+  "version": "0.2.2",
   "title": "CabbitTok",
-  "url": "https://github.com/cabbithub/Cabbit-TikTok/releases/download/v0.2.1/CabbitTok-v0.2.1.apk",
-  "notes": "CabbitTok 0.2.1 — native TikTok look, all sections open, CabbitTok icons and котозаяц wording",
-  "notes_ru": "CabbitTok 0.2.1 — родной стиль TikTok, все разделы открываются, значки CabbitTok и котозаяц",
-  "notes_uk": "CabbitTok 0.2.1 — рідний стиль TikTok, усі розділи відкриваються, значки CabbitTok і котозаєць"
+  "url": "https://github.com/cabbithub/Cabbit-TikTok/releases/download/v0.2.2/CabbitTok-v0.2.2.apk",
+  "notes": "CabbitTok 0.2.2 — new badge server, Telegram channel, vertical settings, blue accent",
+  "notes_ru": "CabbitTok 0.2.2 — новый сервер значков, телеграм-канал, вертикальные настройки, синий акцент",
+  "notes_uk": "CabbitTok 0.2.2 — новий сервер значків, телеграм-канал, вертикальні налаштування, синій акцент"
 }

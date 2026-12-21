@@ -44,7 +44,7 @@ public final class Badges {
      * and nobody could decide anything about their own. So there is a small
      * service instead, and it answers with the same shape the file had.
      */
-    public static final String SERVER = "https://margy.narez.xyz/api";
+    public static final String SERVER = "https://cabbittok-badges-default-rtdb.europe-west1.firebasedatabase.app";
 
     private static final String SOURCE = SERVER + "/badges";
     private static final String FILES = SERVER + "/icon/";

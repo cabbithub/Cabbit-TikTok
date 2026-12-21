@@ -6,7 +6,7 @@
 CabbitTok by cabbitstiktok (Козявка).
 Built from the official apk with the patches in this repository.
 
-[![release](https://img.shields.io/badge/release-0.2.1-FE2C55?style=flat-square)](https://github.com/cabbithub/Cabbit-TikTok/releases)
+[![release](https://img.shields.io/badge/release-0.2.2-0B57D0?style=flat-square)](https://github.com/cabbithub/Cabbit-TikTok/releases)
 [![tiktok](https://img.shields.io/badge/TikTok-47.9.3-FE2C55?style=flat-square)](#building-it-yourself)
 [![plugins](https://img.shields.io/badge/plugins-docs-FE2C55?style=flat-square)](docs/plugins.md)
 [![licence](https://img.shields.io/badge/licence-GPL--3.0%20%2B%20terms-FE2C55?style=flat-square)](#licence)
@@ -451,7 +451,7 @@ in this repository were found by reading it rather than by guessing.
 <details>
 <summary><b>Where to find the mod, and who made it</b></summary>
 
-The last card on the mod's screen: the channel, the forum, the account id you
+The last card on the mod's screen: the channel, the source, the account id you
 would quote when reporting something, and a **Thanks** that opens the names —
 and, for anyone who wants to, a card number and a YooMoney link.
 </details>

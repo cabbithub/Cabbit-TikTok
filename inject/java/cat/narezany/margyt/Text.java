@@ -1033,7 +1033,7 @@ final class Text {
     static final String UPDATE = pick("Обновление", "Оновлення", "An update");
 
     static final String UPDATE_THERE_IS = pick(
-            "Вышла версия", "Вийшла версія", "There is a version");
+            "Обновления на GitHub", "Оновлення на GitHub", "Updates on GitHub");
 
     static final String UPDATE_GET = pick("Скачать", "Завантажити", "Get it");
     static final String UPDATE_IN_STORE = pick("Обновления выходят на GitHub, данные остаются.", "Оновлення виходять на GitHub, дані лишаються.", "Updates come out on GitHub, and your data stays.");

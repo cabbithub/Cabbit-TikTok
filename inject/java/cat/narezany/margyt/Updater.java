@@ -35,7 +35,7 @@ public final class Updater {
     private Updater() {}
 
     private static final String SOURCE =
-            "https://git.narez.xyz/narezany/MargyT/raw/branch/main/version.json";
+            "https://raw.githubusercontent.com/cabbithub/Cabbit-TikTok/main/version.json";
 
     public static final String KEY_REMIND = "update_remind";
 
@@ -108,8 +108,9 @@ public final class Updater {
                     if (byHand) Screen.say(Text.UPDATE_NONE);
                     return;
                 }
-                if (!byHand && (refused || !remind(context))) return;
-                offer(context);
+                if (!byHand) return;
+                Screen.say(Text.UPDATE_GET_STORE);
+                downloadStore(context);
             }
         });
     }
@@ -179,36 +180,7 @@ public final class Updater {
     }
 
     public static void offer(final Context context) {
-        new Handler(Looper.getMainLooper()).post(new Runnable() {
-            @Override
-            public void run() {
-                android.app.Activity activity = Screen.now();
-                if (activity == null || activity.isFinishing()) return;
-                // New versions are published on GitHub Releases. The button opens the latest release.
-                String named = title == null || title.length() == 0 ? "" : " «" + title + "»";
-                String message = Text.UPDATE_THERE_IS + " " + latest + named + ". " + Text.UPDATE_IN_STORE
-                        + (notes == null || notes.length() == 0 ? "" : "\n\n" + notes);
-                Popup.askUpdate(activity, Text.UPDATE, message,
-                        Text.UPDATE_DOWNLOAD_STORE, new Runnable() {
-                            @Override
-                            public void run() {
-                                downloadStore(activity);
-                            }
-                        },
-                        Text.UPDATE_LATER, new Runnable() {
-                            @Override
-                            public void run() {
-                                refused = true;
-                            }
-                        },
-                        Text.UPDATE_NEVER, new Popup.Ticked() {
-                            @Override
-                            public void ticked(boolean on) {
-                                setRemind(context, !on);
-                            }
-                        });
-            }
-        });
+        // Updates are published on GitHub Releases; the app never shows an update popup.
     }
 
     // ----------------------------------------------------------- GitHub releases

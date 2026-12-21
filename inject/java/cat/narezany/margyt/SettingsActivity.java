@@ -85,18 +85,17 @@ public class SettingsActivity extends Activity {
     private static boolean pending;
 
     /** Where the mod, its people and its money live. */
-    private static final String CHANNEL = "https://t.me/margymods";
-    private static final String FORUM = "https://t.me/margeletforum";
+    private static final String CHANNEL = "https://t.me/cabbittiktok";
     private static final String OWNER_TELEGRAM = "https://t.me/Козявка";
     private static final String OWNER_TIKTOK =
             "https://tiktok.com/Козявка?_r=1&_t=ZT-99hPDJ26hji_";
     /** Where a receipt goes: the channel's own messages, not somebody's inbox. */
-    private static final String CHANNEL_WRITE = "https://t.me/margytiktok?direct";
+    private static final String CHANNEL_WRITE = "https://t.me/cabbittiktok?direct";
     private static final String TTCUZ = "https://t.me/ttcuzmod";
     private static final String SKYTOK = "https://t.me/SkyTok_Mod";
-    private static final String GIT = "https://git.narez.xyz/narezany/MargyT";
+    private static final String GIT = "https://github.com/cabbithub/Cabbit-TikTok";
     private static final String DOCS_PLUGINS =
-            "https://git.narez.xyz/narezany/MargyT/src/branch/main/docs/plugins.md";
+            "https://github.com/cabbithub/Cabbit-TikTok/blob/main/docs/plugins.md";
     private static final String YOOMONEY = "https://yoomoney.ru/to/4100118196133693";
     private static final String BOOSTY = "https://boosty.to/ega_link";
     private static final String FUNPAY = "https://funpay.com/lots/offer?id=80127335";
@@ -1353,8 +1352,7 @@ public class SettingsActivity extends Activity {
 
         column.addView(section(Text.UPDATE));
         LinearLayout updates = card();
-        updates.addView(actionRow("download", Text.UPDATE_CHECK,
-                Updater.newer() ? Text.UPDATE_THERE_IS + " " + Updater.latest() : null,
+        updates.addView(actionRow("download", Text.UPDATE_CHECK, null,
                 () -> Updater.check(this, true)));
         updates.addView(line());
         updates.addView(actionRow("download", Text.UPDATE_DOWNLOAD_STORE,
@@ -6520,7 +6518,6 @@ column.addView(section(Text.FUN_TILCAYO_RUN));
         LinearLayout links = new LinearLayout(this);
         links.setOrientation(LinearLayout.HORIZONTAL);
         headerLink(links, Text.CHANNEL, "telegram_plane", CHANNEL, surface(), skin.text, 1.55f, true, null);
-        headerLink(links, Text.FORUM, "group", FORUM, surface(), skin.text, 1.0f, false, null);
         headerLink(links, Text.SOURCE, "forgejo_branch", GIT, surface(), skin.text, 1.0f, false, null);
         LinearLayout.LayoutParams laneAt = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(64));
         laneAt.leftMargin = laneAt.rightMargin = edge();
@@ -6744,18 +6741,12 @@ column.addView(section(Text.FUN_TILCAYO_RUN));
             }
         }
         int gap = dp(8);
-        for (int i = 0; i < chips.size(); i += 2) {
-            LinearLayout row = new LinearLayout(this);
-            row.setOrientation(LinearLayout.HORIZONTAL);
-            for (int c = 0; c < 2 && i + c < chips.size(); c++) {
-                View tile = chips.get(i + c);
-                LinearLayout.LayoutParams at = new LinearLayout.LayoutParams(0, dp(84), 1f);
-                if (c > 0) at.leftMargin = gap;
-                row.addView(tile, at);
-            }
-            LinearLayout.LayoutParams at = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        for (int i = 0; i < chips.size(); i++) {
+            View tile = chips.get(i);
+            LinearLayout.LayoutParams at = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, dp(68));
             if (i > 0) at.topMargin = gap;
-            box.addView(row, at);
+            box.addView(tile, at);
         }
         return box;
     }
@@ -7224,36 +7215,25 @@ column.addView(section(Text.FUN_TILCAYO_RUN));
         headAt.leftMargin = dp(4);
         box.addView(heading, headAt);
 
-        java.util.List<View> tiles = new java.util.ArrayList<>();
-        tiles.add(bentoTile(groupName(2), "group", () -> openGroup(2)));
-        tiles.add(bentoTile(Text.FEED, "play_circle", () -> openShelf("feed")));
-        tiles.add(bentoTile(ENTRY_PROTECTION, "lock", () -> openShelf("applock")));
-        tiles.add(bentoTile(Local.of("Антивыгорание"), "eye_open", () -> openShelf("burn")));
-        tiles.add(bentoTile(Text.STREAKS, "flare", () -> openShelf("streaks")));
-        tiles.add(bentoTile(Text.NOTIFICATIONS, "notifications", () -> openShelf("notifications")));
-        tiles.add(regionTile());
-        tiles.add(bentoTile(Local.of("Значок"), "image", () -> openShelf("style")));
+        View[] tiles = new View[] {
+                bentoWide(groupName(2), "group", () -> openGroup(2)),
+                bentoWide(Text.FEED, "play_circle", () -> openShelf("feed")),
+                bentoWide(ENTRY_PROTECTION, "lock", () -> openShelf("applock")),
+                bentoWide(Local.of("Антивыгорание"), "eye_open", () -> openShelf("burn")),
+                bentoWide(Text.STREAKS, "flare", () -> openShelf("streaks")),
+                bentoWide(Text.NOTIFICATIONS, "notifications", () -> openShelf("notifications")),
+                regionTile(),
+                bentoWide(Local.of("Значок"), "image", () -> openShelf("style")),
+                bentoWide(groupName(6), "extension", () -> openGroup(6)),
+                bentoWide(Local.of("Котозаяц"), "animation", () -> openGroup(8))
+        };
         int gap = dp(8);
-        for (int i = 0; i < tiles.size(); i += 2) {
-            LinearLayout row = new LinearLayout(this);
-            row.setOrientation(LinearLayout.HORIZONTAL);
-            for (int c = 0; c < 2 && i + c < tiles.size(); c++) {
-                LinearLayout.LayoutParams at = new LinearLayout.LayoutParams(0, dp(92), 1f);
-                if (c > 0) at.leftMargin = gap;
-                row.addView(tiles.get(i + c), at);
-            }
-            LinearLayout.LayoutParams rowAt = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-            if (i > 0) rowAt.topMargin = gap;
-            box.addView(row, rowAt);
+        for (int i = 0; i < tiles.length; i++) {
+            LinearLayout.LayoutParams at = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            if (i > 0) at.topMargin = gap;
+            box.addView(tiles[i], at);
         }
-        View pluginsTile = bentoWide(groupName(6), "extension", () -> openGroup(6));
-        LinearLayout.LayoutParams pAt = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        pAt.topMargin = gap;
-        box.addView(pluginsTile, pAt);
-        View catTile = bentoWide(Local.of("Котозаяц"), "animation", () -> openGroup(8));
-        LinearLayout.LayoutParams cAt = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        cAt.topMargin = gap;
-        box.addView(catTile, cAt);
         return box;
     }
 
@@ -7293,6 +7273,7 @@ column.addView(section(Text.FUN_TILCAYO_RUN));
         final int bg = surface();
         final int ink = skin.text;
         FrameLayout tile = new FrameLayout(this);
+        tile.setMinimumHeight(dp(72));
         tile.setBackground(plateSolid(bg, dp(8)));
         tile.setContentDescription(Text.REGION);
         Motion.touch(tile);
@@ -7908,21 +7889,12 @@ column.addView(section(Text.FUN_TILCAYO_RUN));
         box.setPadding(edge(), 0, edge(), dp(6));
         box.setLayoutParams(new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         int gap = dp(8);
-        int rows = (pages.size() + 1) / 2;
-        for (int r = 0; r < rows; r++) {
-            LinearLayout row = new LinearLayout(this);
-            row.setOrientation(LinearLayout.HORIZONTAL);
-            for (int c = 0; c < 2; c++) {
-                int index = r * 2 + c;
-                if (index >= pages.size()) break;
-                View pill = shelfPill(pages.get(index), null);
-                LinearLayout.LayoutParams at = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
-                if (c == 1) at.leftMargin = gap;
-                row.addView(pill, at);
-            }
-            LinearLayout.LayoutParams rowAt = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-            if (r > 0) rowAt.topMargin = gap;
-            box.addView(row, rowAt);
+        for (int index = 0; index < pages.size(); index++) {
+            View pill = shelfPill(pages.get(index), null);
+            LinearLayout.LayoutParams at = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            if (index > 0) at.topMargin = gap;
+            box.addView(pill, at);
         }
         return box;
     }

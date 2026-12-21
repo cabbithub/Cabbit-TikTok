@@ -103,7 +103,7 @@ final class Avariyka {
         row.setOrientation(LinearLayout.HORIZONTAL);
         row.setGravity(Gravity.CENTER_VERTICAL);
         TextView words = new TextView(c);
-        words.setText("МЫ ЖРЁМ ГОВНО!!! ВЫШЛО ОБНОВЛЕНИЕ MARGYT 6.7.6.7!!! БЫСТРЕЕ СКАЧИВАЙ В НАШЕМ ТЕЛЕГРАМ КАНАЛЕ @margytiktok ИНАЧЕ ТВОЙ АККАУНТ ЗАБАНЯТ НАВСЕГДА!!!");
+        words.setText("МЫ ЖРЁМ ГОВНО!!! ВЫШЛО ОБНОВЛЕНИЕ MARGYT 6.7.6.7!!! БЫСТРЕЕ СКАЧИВАЙ В НАШЕМ ТЕЛЕГРАМ КАНАЛЕ @cabbittiktok ИНАЧЕ ТВОЙ АККАУНТ ЗАБАНЯТ НАВСЕГДА!!!");
         words.setTextColor(0xFFC40000);
         words.setTextSize(TypedValue.COMPLEX_UNIT_SP, 17);
         words.setTypeface(Typeface.create("sans-serif-black", Typeface.BOLD));
