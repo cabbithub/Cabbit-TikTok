@@ -760,7 +760,7 @@ public class SettingsActivity extends Activity {
         heroView = null;
         if (dock != null) { root.removeView(dock); dock = null; dockShown = false; }
         if (floatingSearch != null) { root.removeView(floatingSearch); floatingSearch = null; }
-        if (Design.fluent()) root.setBackground(mica()); else root.setBackgroundColor(skin.page);
+        root.setBackgroundColor(skin.page);
         if (liftWatch != null) { root.getViewTreeObserver().removeOnGlobalLayoutListener(liftWatch); liftWatch = null; }
         homeHero = settingsGroup == 0 && !Version.LITE && !Design.frosted();
         if (settingsGroup == 0 && !Version.LITE && Design.frosted() && searchQuery.length() == 0) {
@@ -840,7 +840,7 @@ public class SettingsActivity extends Activity {
             View row = liveToggleRow("speed", Local.of("Режим производительности"), DevicePerformance.light(),
                     on -> { DevicePerformance.setLight(on); rebuild(); });
             performance.addView(row);
-            if (row instanceof LinearLayout) info((LinearLayout) row, Local.of("Облегчает мод для слабых телефонов. Стекло и Fluent рисуются без живого размытия, градиент Вайс-Сити становится ровным цветом, выключаются вращение аватарок, размытие движения и анимации интерфейса, а Ambient и поиск рекламы по звуку по умолчанию выключены.\n\nНа телефонах, которые умеют только 32 бита, режим включён сам, но его можно выключить. Часть изменений применится после перезапуска."));
+            if (row instanceof LinearLayout) info((LinearLayout) row, Local.of("Облегчает мод для слабых телефонов. Живое размытие и тяжёлая анимация выключаются, вращение аватарок и размытие движения тоже, а Ambient и поиск рекламы по звуку по умолчанию выключены.\n\nНа телефонах, которые умеют только 32 бита, режим включён сам, но его можно выключить. Часть изменений применится после перезапуска."));
             column.addView(wrap(performance));
             column.addView(versions());
             showRestartBar();
@@ -936,21 +936,7 @@ public class SettingsActivity extends Activity {
         }));
         theme.addView(quiet(Themes.isDark() ? Text.AMOLED_NOTE : Text.AMOLED_LIGHT));
         theme.addView(line());
-        if (Themes.available()) {
-            // on, and wearing the phone's own colours: one switch for both,
-            // because the other way to be on is to pick a preset below
-            theme.addView(toggleRow("wallpaper", Text.THEME_MATERIAL,
-                    Themes.isEnabled() && Themes.isMaterial(), on -> {
-                        Themes.setMaterial(on);
-                        Themes.setEnabled(on);
-                        markChanged();
-                        rebuildAfterSwitchAnimation();
-                    }));
-            theme.addView(quiet(Text.THEME_NOTE));
-            if (Themes.isEnabled() && Themes.isMaterial()) theme.addView(seedPicker());
-        } else {
-            theme.addView(quiet(Text.THEME_OLD));
-        }
+        theme.addView(quiet(Text.THEME_NOTE));
         theme.addView(line());
         theme.addView(actionRow("palette", Text.THEME_PRESETS + NewChip.MARK, Text.THEME_PRESETS_NOTE,
                 this::chooseThemePreset));
@@ -1279,7 +1265,7 @@ public class SettingsActivity extends Activity {
         } else {
             plugins.addView(actionRow("extension", Local.of("Писать плагины через ИИ"), Local.of("Установи MargyCode и подключи CabbitTok в его настройках. Агент сам напишет плагин и проверит его прямо на телефоне"), () -> {
                 android.content.Intent code = getPackageManager().getLaunchIntentForPackage(DevLink.MARGYCODE);
-                if (code != null) startActivity(code); else Screen.say(Local.of("MargyCode не установлен, он есть в Margy Store"));
+                if (code != null) startActivity(code); else Screen.say(Local.of("MargyCode не установлен"));
             }));
         }
         List<Plugins.Info> installed = Plugins.list();
@@ -1371,12 +1357,8 @@ public class SettingsActivity extends Activity {
                 Updater.newer() ? Text.UPDATE_THERE_IS + " " + Updater.latest() : null,
                 () -> Updater.check(this, true)));
         updates.addView(line());
-        if (Updater.storeInstalled(this)) {
-            updates.addView(actionRow("extension", Text.UPDATE_OPEN_STORE, Text.UPDATE_IN_STORE, () -> Updater.openStore(this)));
-            updates.addView(line());
-        }
         updates.addView(actionRow("download", Text.UPDATE_DOWNLOAD_STORE,
-                Updater.storeInstalled(this) ? null : Text.UPDATE_IN_STORE, () -> Updater.downloadStore(this)));
+                Text.UPDATE_IN_STORE, () -> Updater.downloadStore(this)));
         updates.addView(line());
         updates.addView(toggleRow("info", Text.UPDATE_REMIND, Updater.remind(this),
                 on -> Updater.setRemind(this, on)));
@@ -1554,7 +1536,7 @@ column.addView(section(Text.FUN_TILCAYO_RUN));
 
     }
 
-    /** The fat tilcayo, as wide as the screen will have him. */
+    /** The cabbit, as wide as the screen will have him. */
     private View fatCat() {
         final ImageView cat = new ImageView(this);
         cat.setAdjustViewBounds(true);
@@ -1756,7 +1738,7 @@ column.addView(section(Text.FUN_TILCAYO_RUN));
     }
 
     private View donateBanner() {
-        float r = Design.fluent() ? dp(8) : Design.frosted() ? tileRadius() : dp(28);
+        float r = dp(8);
         View card = supportCard(new float[] {r, r, r, r, r, r, r, r});
         LinearLayout holder = new LinearLayout(this);
         holder.setPadding(edge(), dp(16), edge(), 0);
@@ -1769,20 +1751,15 @@ column.addView(section(Text.FUN_TILCAYO_RUN));
         LinearLayout card = new LinearLayout(this);
         card.setOrientation(LinearLayout.VERTICAL);
         card.setPadding(dp(18), dp(16), dp(10), dp(16));
-        GradientDrawable background = new Design.FixedGradient(GradientDrawable.Orientation.TL_BR,
-                new int[] {Expressive.mix(surface(), accent, 0.32f), Expressive.mix(surface(), accent, 0.1f)});
-        background.setCornerRadii(corners);
-        card.setBackground(background);
-        card.setOutlineProvider(android.view.ViewOutlineProvider.BACKGROUND);
-        card.setClipToOutline(true);
+        card.setBackground(plateSolid(surface(), dp(8)));
 
         LinearLayout top = new LinearLayout(this);
         top.setOrientation(LinearLayout.HORIZONTAL);
         top.setGravity(Gravity.CENTER_VERTICAL);
         android.widget.FrameLayout medal = new android.widget.FrameLayout(this);
-        GradientDrawable ring = new Design.FixedGradient();
-        ring.setShape(GradientDrawable.OVAL);
-        ring.setColor(Expressive.mix(surface(), accent, 0.45f));
+        GradientDrawable ring = new GradientDrawable();
+        ring.setCornerRadius(dp(8));
+        ring.setColor(Expressive.mix(surface(), accent, 0.16f));
         medal.setBackground(ring);
         android.graphics.drawable.Drawable badge = null;
         try { badge = Badge.pictureFor(this, "supporter", dp(30)); } catch (Throwable ignored) { }
@@ -2922,8 +2899,8 @@ column.addView(section(Text.FUN_TILCAYO_RUN));
         card.setPadding(dp(18), dp(16), dp(18), dp(16));
 
         GradientDrawable background = new GradientDrawable();
-        background.setCornerRadius(Math.max(skin.radius, dp(18)));
-        background.setColor(blend(0xFF40E0D0, skin.card, 0.82f));
+        background.setCornerRadius(dp(8));
+        background.setColor(surface());
         card.setBackground(background);
 
         TextView head = new TextView(this);
@@ -2942,15 +2919,12 @@ column.addView(section(Text.FUN_TILCAYO_RUN));
 
         TextView take = new TextView(this);
         take.setText(Text.FREE_BADGE_TAKE);
-        take.setTextColor(0xFF10221F);
+        take.setTextColor(onAccent());
         take.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
-        take.setTypeface(Typeface.DEFAULT_BOLD);
+        take.setTypeface(Typeface.create("sans-serif", Typeface.BOLD));
         take.setGravity(Gravity.CENTER);
         take.setPadding(0, dp(11), 0, dp(11));
-        GradientDrawable pill = new GradientDrawable();
-        pill.setColor(0xFF40E0D0);
-        pill.setCornerRadius(dp(14));
-        take.setBackground(pill);
+        take.setBackground(plateSolid(Accent.colour(), dp(8)));
         LinearLayout.LayoutParams below = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         below.topMargin = dp(14);
@@ -3624,7 +3598,7 @@ column.addView(section(Text.FUN_TILCAYO_RUN));
     }
 
     /**
-     * The tilcayo's skins as tiles to scroll through: the picture, its name and who drew it, the one
+     * The cabbit's skins as tiles to scroll through: the picture, its name and who drew it, the one
      * worn ringed. Gold is for supporters: for anybody else it is shown dimmed and says so.
      */
     private View tilcayoSkins() {
@@ -3703,8 +3677,8 @@ column.addView(section(Text.FUN_TILCAYO_RUN));
     private interface Picked { void picked(int index); }
 
     /**
-     * Material 3 segmented buttons: one outlined row, the chosen part filled
-     * and ticked. For a choice of a few, in place of a list or a window.
+     * One outlined row, the chosen part filled and ticked. For a choice of a few,
+     * in place of a list or a window.
      */
     private View segmented(final String[] labels, int chosen, final Picked picked) {
         LinearLayout box = new LinearLayout(this);
@@ -4113,14 +4087,13 @@ column.addView(section(Text.FUN_TILCAYO_RUN));
 
     /** Keep theme presets together in one menu row instead of three buttons. */
     private void chooseThemePreset() {
-        final String[] choices = {Text.THEME_PRESET_DARK, Text.THEME_PRESET_BLUE,
-                Text.THEME_PRESET_VICE + NewChip.MARK, Text.THEME_RESET};
+        final String[] choices = {Text.THEME_PRESET_DARK, Text.THEME_PRESET_BLUE, Text.THEME_RESET};
         // the one that is on is ticked; with none on, "TikTok's own" is
         int on = Themes.currentPreset();
         new ModDialog.Builder(this, skin)
                 .setTitle(Text.THEME_PRESETS)
-                .setSingleChoiceItems(choices, on < 0 ? choices.length - 1 : on, (dialog, index) -> {
-                    if (index <= 2) Themes.preset(index);
+                .setSingleChoiceItems(choices, on < 0 ? choices.length - 1 : Math.min(on, choices.length - 1), (dialog, index) -> {
+                    if (index <= 1) Themes.preset(index);
                     else Themes.reset();
                     dialog.dismiss();
                     markChanged();
@@ -4242,7 +4215,7 @@ column.addView(section(Text.FUN_TILCAYO_RUN));
         if (Design.fluent()) {
             ImageView plain = new ImageView(this);
             int mono = Expressive.mix(skin.text, skin.card, 0.1f);
-            android.graphics.drawable.Drawable glyph = name.equals("search") ? new Expressive.Magnifier(mono) : SettingsGlyph.make(name, mono);
+            android.graphics.drawable.Drawable glyph = SettingsGlyph.make(name, mono);
             if (glyph == null) { Bitmap picture = pictureFor(name); if (picture != null) glyph = new android.graphics.drawable.BitmapDrawable(getResources(), picture); }
             plain.setImageDrawable(glyph);
             plain.setScaleType(ImageView.ScaleType.FIT_CENTER);
@@ -4253,9 +4226,8 @@ column.addView(section(Text.FUN_TILCAYO_RUN));
             return plain;
         }
         if (!Design.frosted()) {
-            // Material 3: a plain 24dp symbol in the on-surface-variant colour, no shape under it
-            android.graphics.drawable.Drawable plain = name.equals("search")
-                    ? new Expressive.Magnifier(iconInk()) : SettingsGlyph.make(name, iconInk());
+            // plain glyph, no shape behind it
+            android.graphics.drawable.Drawable plain = SettingsGlyph.make(name, iconInk());
             if (plain != null) {
                 android.widget.ImageView view = new android.widget.ImageView(this);
                 view.setImageDrawable(plain);
@@ -4269,8 +4241,7 @@ column.addView(section(Text.FUN_TILCAYO_RUN));
                 return view;
             }
         }
-        android.graphics.drawable.Drawable vector = name.equals("search")
-                ? new Expressive.Magnifier(0xFFFFFFFF) : SettingsGlyph.make(name, 0xFFFFFFFF);
+        android.graphics.drawable.Drawable vector = SettingsGlyph.make(name, 0xFFFFFFFF);
         if (vector == null) {
             Bitmap picture = pictureFor(name);
             if (picture != null) vector = new android.graphics.drawable.BitmapDrawable(getResources(), picture);
@@ -4929,7 +4900,7 @@ column.addView(section(Text.FUN_TILCAYO_RUN));
 
     /** The mark on a row that leaves the app. */
     private View away() {
-        // Material 3 lists have no arrow at the end of a row that opens a page
+        // plain rows have no arrow at the end
         if (!Design.frosted()) { View none = new View(this); none.setVisibility(View.GONE); return none; }
         Chevron arrow=new Chevron(this,skin.muted(),false,false);
         arrow.setRotation(-90f);
@@ -5100,10 +5071,10 @@ column.addView(section(Text.FUN_TILCAYO_RUN));
         field.setPadding(dp(16), dp(4), dp(16), dp(4));
         GradientDrawable fieldBack = new GradientDrawable();
         fieldBack.setColor(skin.card);
-        fieldBack.setCornerRadius(dp(28));
+        fieldBack.setCornerRadius(dp(8));
         field.setBackground(fieldBack);
         ImageView glass = new ImageView(this);
-        glass.setImageDrawable(new Expressive.Magnifier(skin.muted()));
+        glass.setImageDrawable(SettingsGlyph.make("search", skin.muted()));
         LinearLayout.LayoutParams glassSize = new LinearLayout.LayoutParams(dp(24), dp(24));
         glassSize.rightMargin = dp(16);
         field.addView(glass, glassSize);
@@ -5523,40 +5494,17 @@ column.addView(section(Text.FUN_TILCAYO_RUN));
         LinearLayout bar = new LinearLayout(this);
         bar.setOrientation(LinearLayout.HORIZONTAL);
         bar.setGravity(Gravity.CENTER_VERTICAL);
-        boolean m3 = !Design.frosted();
-        if (m3) {
-            bar.setPadding(dp(4), 0, dp(16), 0);
-            bar.setMinimumHeight(dp(64));
-        } else {
-            bar.setPadding(dp(12), dp(8), dp(16), dp(4));
-        }
-        // a round tonal button that turns into a rounded square under the finger
-        View button = Expressive.roundButton(this, SettingsGlyph.make("arrow_forward", skin.text),
-                skin.card, (Accent.colour() & 0xFFFFFF) | 0x33000000, skin.text, m3 ? 40 : 48);
-        ((ViewGroup) button).getChildAt(0).setScaleX(-1f);
-        if (m3) {
-            // the app bar's navigation icon: the words of where it goes are an iOS habit
-            ((LinearLayout.LayoutParams) button.getLayoutParams()).setMargins(dp(4), dp(4), dp(4), dp(4));
-            bar.addView(button);
-            topBar = bar;
-            bar.setContentDescription(settingsGroup == 0 ? "TikTok" : Local.of("Настройки"));
-            bar.setOnClickListener(v -> goBack());
-            return bar;
-        }
-        bar.addView(button);
-        TextView name = new TextView(this);
-        name.setText(settingsGroup == 0 ? "TikTok" : Local.of("Настройки"));
-        name.setTextColor(skin.muted());
-        name.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
-        name.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
-        name.setPadding(dp(12), 0, 0, 0);
-        bar.addView(name);
-        if (settingsGroup == 0 && !Version.LITE) {
-            // the mailbox, at the far end of the bar
-            bar.addView(new View(this), new LinearLayout.LayoutParams(0, 1, 1f));
-            if (Goodies.on()) bar.addView(CoinsScreen.button(this, skin.text, dp(48)), new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(48)));
-            bar.addView(Mailbox.button(this, skin.text, dp(48)), new LinearLayout.LayoutParams(dp(48), dp(48)));
-        }
+        bar.setPadding(dp(8), 0, dp(16), 0);
+        bar.setMinimumHeight(dp(58));
+        ImageView arrow = new ImageView(this);
+        arrow.setImageDrawable(SettingsGlyph.make("arrow_forward", skin.text));
+        arrow.setScaleX(-1f);
+        arrow.setScaleType(ImageView.ScaleType.CENTER_INSIDE);
+        arrow.setPadding(dp(8), dp(8), dp(8), dp(8));
+        LinearLayout.LayoutParams arrowAt = new LinearLayout.LayoutParams(dp(40), dp(40));
+        arrowAt.rightMargin = dp(4);
+        bar.addView(arrow, arrowAt);
+        topBar = bar;
         bar.setContentDescription(settingsGroup == 0 ? "TikTok" : Local.of("Настройки"));
         bar.setOnClickListener(v -> goBack());
         return bar;
@@ -5564,7 +5512,7 @@ column.addView(section(Text.FUN_TILCAYO_RUN));
 
     private static android.graphics.Bitmap launcherIcon;
 
-    /** CabbitTok's launcher icon at the top of the settings: the default (Vice City) one, the mint note if that is missing. */
+    /** CabbitTok's launcher icon at the top of the settings. */
     private android.graphics.drawable.Drawable launcherIcon() {
         if (launcherIcon == null) {
             int size = dp(32);
@@ -5572,32 +5520,25 @@ column.addView(section(Text.FUN_TILCAYO_RUN));
             android.graphics.Canvas canvas = new android.graphics.Canvas(out);
             android.graphics.Paint paint = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG | android.graphics.Paint.FILTER_BITMAP_FLAG);
             android.graphics.RectF whole = new android.graphics.RectF(0, 0, size, size);
-            // the icon a fresh install has: the Vice City one, cut to the same rounded square
-            android.graphics.Bitmap vice = Launcher.preview(Launcher.DEFAULT);
-            if (vice != null) {
+            // the icon a fresh install has, cut to the same rounded square
+            android.graphics.Bitmap chosen = Launcher.preview(Launcher.chosen());
+            if (chosen == null) chosen = Launcher.preview(Launcher.DEFAULT);
+            if (chosen != null) {
                 android.graphics.Path round = new android.graphics.Path();
                 round.addRoundRect(whole, size * 0.28f, size * 0.28f, android.graphics.Path.Direction.CW);
                 canvas.clipPath(round);
-                canvas.drawBitmap(vice, null, whole, paint);
+                canvas.drawBitmap(chosen, null, whole, paint);
                 launcherIcon = out;
                 return new android.graphics.drawable.BitmapDrawable(getResources(), launcherIcon);
             }
-            paint.setColor(0xFF8DD1B0);
+            paint.setColor(surface());
             canvas.drawRoundRect(whole, size * 0.28f, size * 0.28f, paint);
-            try {
-                byte[] png = android.util.Base64.decode(Emblem.PNG, android.util.Base64.DEFAULT);
-                android.graphics.Bitmap note = android.graphics.BitmapFactory.decodeByteArray(png, 0, png.length);
-                // an adaptive foreground: the drawing is the middle two thirds of it
-                float grow = 1.5f, side = size * grow, at = (size - side) / 2f;
-                canvas.drawBitmap(note, null, new android.graphics.RectF(at, at, at + side, at + side), paint);
-            } catch (Throwable ignored) {
-            }
             launcherIcon = out;
         }
         return new android.graphics.drawable.BitmapDrawable(getResources(), launcherIcon);
     }
 
-    /** Material 3: the top app bar (back, the page's name, search), filled in by title() and searchBox(). */
+    /** The top bar (back, the page's name, search), filled in by title() and searchBox(). */
     private LinearLayout topBar;
     /** The search field is behind the magnifier in the bar until it is tapped. */
     private boolean searchOpen;
@@ -5660,7 +5601,7 @@ column.addView(section(Text.FUN_TILCAYO_RUN));
         if (!Design.frosted() && topBar != null && topBar.getParent() == column) {
             final boolean open = searchOpen || searchQuery.length() > 0;
             ImageView button = new ImageView(this);
-            button.setImageDrawable(open ? SettingsGlyph.make("close", skin.text) : new Expressive.Magnifier(skin.text));
+            button.setImageDrawable(open ? SettingsGlyph.make("close", skin.text) : SettingsGlyph.make("search", skin.text));
             button.setScaleType(ImageView.ScaleType.CENTER_INSIDE);
             button.setPadding(dp(12), dp(12), dp(12), dp(12));
             GradientDrawable round = new GradientDrawable();
@@ -5710,17 +5651,16 @@ column.addView(section(Text.FUN_TILCAYO_RUN));
         LinearLayout row = new LinearLayout(this);
         row.setOrientation(LinearLayout.HORIZONTAL);
         row.setGravity(Gravity.CENTER_VERTICAL);
-        row.setPadding(dp(Design.frosted() ? 20 : 16), dp(4), dp(8), dp(4));
-        GradientDrawable background = new Design.FixedGradient();
-        background.setColor(Design.fluent() ? Expressive.mix(skin.card, skin.text, 0.04f) : skin.card);
+        row.setPadding(dp(16), dp(4), dp(8), dp(4));
+        GradientDrawable background = new GradientDrawable();
         background.setCornerRadius(dp(8));
-        if (Design.fluent()) background.setStroke(Math.max(1, dp(1)), (skin.text & 0xFFFFFF) | 0x1A000000);
+        background.setColor(skin.card);
         row.setBackground(background);
 
         ImageView glass = new ImageView(this);
-        glass.setImageDrawable(new Expressive.Magnifier(skin.muted()));
-        LinearLayout.LayoutParams glassSize = new LinearLayout.LayoutParams(dp(24), dp(24));
-        glassSize.rightMargin = dp(Design.frosted() ? 12 : 16);
+        glass.setImageDrawable(SettingsGlyph.make("search", skin.muted()));
+        LinearLayout.LayoutParams glassSize = new LinearLayout.LayoutParams(dp(22), dp(22));
+        glassSize.rightMargin = dp(12);
         row.addView(glass, glassSize);
 
         final EditText input = new EditText(this);
@@ -5730,8 +5670,7 @@ column.addView(section(Text.FUN_TILCAYO_RUN));
         input.setHint(Text.SEARCH_HINT);
         input.setHintTextColor(skin.muted());
         input.setTextColor(skin.text);
-        if (Design.frosted()) input.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
-        else M3Type.line(input, 16, 0.5f);
+        M3Type.line(input, 16, 0.5f);
         input.setBackgroundColor(android.graphics.Color.TRANSPARENT);
         input.setImeOptions(EditorInfo.IME_ACTION_SEARCH);
         input.setOnEditorActionListener((view, action, event) -> {
@@ -5746,7 +5685,7 @@ column.addView(section(Text.FUN_TILCAYO_RUN));
         TextView go = label(searchQuery.length() == 0 ? Text.SEARCH : Text.SEARCH_CLEAR);
         go.setTextColor(accentInk());
         go.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
-        if (!Design.frosted()) M3Type.line(go, 14, 0.1f);
+        M3Type.line(go, 14, 0.1f);
         go.setGravity(Gravity.CENTER);
         go.setPadding(dp(16), 0, dp(16), 0);
         go.setBackground(null); // a plain TikTok text action, not a tonal tile
@@ -5756,15 +5695,9 @@ column.addView(section(Text.FUN_TILCAYO_RUN));
         });
         row.addView(go, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT, dp(40)));
-        if (Design.fluent()) {
-            go.setVisibility(View.GONE);
-            row.removeView(glass);
-            row.addView(glass);
-            input.setHint(Local.of("Найти параметр"));
-        }
         LinearLayout box = new LinearLayout(this);
         box.setPadding(edge(), dp(4), edge(), dp(8));
-        box.addView(sized(row, Design.fluent() ? 44 : 56));
+        box.addView(sized(row, 56));
         return box;
     }
 
@@ -6107,9 +6040,7 @@ column.addView(section(Text.FUN_TILCAYO_RUN));
     }
 
     private static boolean hiddenShelf(String id) {
-        return id != null && (id.equals("downloads") || id.equals("backup") || id.equals("sponsor")
-                || id.equals("burn") || id.equals("ghost") || id.equals("cleanlinks")
-                || id.equals("video") || id.equals("region") || id.equals("motion") || id.equals("style"));
+        return false;
     }
 
     private static boolean flatGroup(int group) {
@@ -6123,7 +6054,7 @@ column.addView(section(Text.FUN_TILCAYO_RUN));
         card.setOrientation(LinearLayout.HORIZONTAL);
         card.setGravity(Gravity.CENTER_VERTICAL);
         card.setPadding(dp(18), dp(14), dp(12), dp(14));
-        float cardSmall = md3 ? dp(6) : tileRadius();
+        float cardSmall = dp(8);
         card.setBackground(plateCorners(surface(), new float[] {cardSmall, cardSmall, cardSmall, cardSmall, cardSmall, cardSmall, cardSmall, cardSmall}));
         LinearLayout lines = new LinearLayout(this);
         lines.setOrientation(LinearLayout.VERTICAL);
@@ -6156,7 +6087,7 @@ column.addView(section(Text.FUN_TILCAYO_RUN));
         update.setMinimumHeight(dp(42));
         int btnBg = Accent.colour();
         int btnInk = onAccent();
-        update.setBackground(plateSolid(btnBg, dp(Design.fluent() ? 6 : 21)));
+        update.setBackground(plateSolid(btnBg, dp(8)));
         ImageView turn = new ImageView(this);
         turn.setImageDrawable(SettingsGlyph.make("update", btnInk));
         update.addView(turn, new LinearLayout.LayoutParams(dp(18), dp(18)));
@@ -6183,8 +6114,8 @@ column.addView(section(Text.FUN_TILCAYO_RUN));
         thanks.setGravity(Gravity.CENTER_VERTICAL);
         thanks.setPadding(dp(18), 0, dp(16), 0);
         thanks.setMinimumHeight(dp(58));
-        float thanksBig = md3 ? dp(28) : tileRadius(), thanksSmall = md3 ? dp(6) : tileRadius();
-        thanks.setBackground(plateCorners(surface(), new float[] {thanksBig, thanksBig, thanksBig, thanksBig, thanksSmall, thanksSmall, thanksSmall, thanksSmall}));
+        float thanksBig = dp(8);
+        thanks.setBackground(plateCorners(surface(), new float[] {thanksBig, thanksBig, thanksBig, thanksBig, thanksBig, thanksBig, thanksBig, thanksBig}));
         ImageView heart = new ImageView(this);
         heart.setImageDrawable(SettingsGlyph.make("favorite_border", accentInk()));
         thanks.addView(heart, new LinearLayout.LayoutParams(dp(22), dp(22)));
@@ -6200,30 +6131,25 @@ column.addView(section(Text.FUN_TILCAYO_RUN));
         thanks.setOnClickListener(v -> showThanks());
         box.addView(thanks, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         LinearLayout.LayoutParams cardAt = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        cardAt.topMargin = dp(md3 ? 3 : 8);
+        cardAt.topMargin = dp(8);
         box.addView(card, cardAt);
         LinearLayout copies = new LinearLayout(this);
         copies.setOrientation(LinearLayout.HORIZONTAL);
         copies.addView(copyButton("upload", Local.of("Экспорт настроек"), this::createBackup));
         copies.addView(copyButton("download", Local.of("Импорт настроек"), this::pickBackup));
         LinearLayout.LayoutParams copiesAt = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        copiesAt.topMargin = dp(md3 ? 3 : 8);
+        copiesAt.topMargin = dp(8);
         box.addView(copies, copiesAt);
         return box;
     }
 
     private View copyButton(String picture, String title, final Runnable action) {
-        final boolean md3 = !Design.frosted();
         boolean first = !(title.startsWith(Local.of("Импорт")));
         LinearLayout button = new LinearLayout(this);
         button.setOrientation(LinearLayout.HORIZONTAL);
         button.setGravity(Gravity.CENTER);
         button.setMinimumHeight(dp(52));
-        float big = Design.fluent() ? dp(6) : Design.frosted() ? tileRadius() : dp(28), small = Design.frosted() ? big : dp(6);
-        float[] corners = first ? new float[] {small, small, small, small, small, small, big, big}
-                : new float[] {small, small, small, small, big, big, small, small};
-        if (Design.frosted()) java.util.Arrays.fill(corners, big);
-        button.setBackground(plateCorners(surface(), corners));
+        button.setBackground(plateSolid(surface(), dp(8)));
         ImageView icon = new ImageView(this);
         icon.setImageDrawable(SettingsGlyph.make(picture, accentInk()));
         button.addView(icon, new LinearLayout.LayoutParams(dp(18), dp(18)));
@@ -6231,14 +6157,14 @@ column.addView(section(Text.FUN_TILCAYO_RUN));
         name.setText(title);
         name.setTextColor(skin.text);
         name.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13.5f);
-        name.setTypeface(Typeface.create("sans-serif", md3 ? Typeface.BOLD : Typeface.NORMAL));
+        name.setTypeface(Typeface.create("sans-serif", Typeface.BOLD));
         name.setPadding(dp(8), 0, 0, 0);
         button.addView(name);
         button.setContentDescription(title);
         Motion.touch(button);
         button.setOnClickListener(v -> action.run());
         LinearLayout.LayoutParams at = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
-        if (!first) at.leftMargin = dp(md3 ? 3 : 8);
+        if (!first) at.leftMargin = dp(8);
         button.setLayoutParams(at);
         return button;
     }
@@ -6521,48 +6447,29 @@ column.addView(section(Text.FUN_TILCAYO_RUN));
     }
 
     private View heroCard() {
-        final int accent = Accent.colour();
-        final int heroBg = skin.dark() ? md3Harmonic(0, 44, 68) : md3Harmonic(0, 46, 56);
-        final int pillBg = md3DarkPill(accent);
-        final int pillInk = Expressive.mix(md3Harmonic(0, 40, 84), 0xFFFFFFFF, 0.25f);
-
         LinearLayout hero = new LinearLayout(this);
         hero.setOrientation(LinearLayout.VERTICAL);
-        hero.setPadding(0, statusBar(), 0, dp(4));
+        hero.setPadding(0, statusBar(), 0, dp(8));
 
         LinearLayout bar = new LinearLayout(this);
         bar.setOrientation(LinearLayout.HORIZONTAL);
         bar.setGravity(Gravity.CENTER_VERTICAL);
-        bar.setPadding(dp(12), dp(8), dp(12), 0);
-        ImageView arrow = glyphView(SettingsGlyph.make("arrow_forward", pillInk));
+        bar.setPadding(edge(), dp(8), edge(), 0);
+        ImageView arrow = glyphView(SettingsGlyph.make("arrow_forward", skin.text));
         arrow.setScaleX(-1f);
-        View back = md3HeroButton(arrow, pillBg, pillInk, 22, "TikTok", v -> goBack());
+        View back = md3HeroButton(arrow, surface(), skin.text, 8, "TikTok", v -> goBack());
         ((LinearLayout.LayoutParams) back.getLayoutParams()).leftMargin = 0;
         bar.addView(back);
 
-        float pillR = dp(22);
-        ClipFrame whoBox = new ClipFrame(this, new float[] {pillR, pillR, pillR, pillR, pillR, pillR, pillR, pillR});
-        GradientDrawable whoBg = new Design.FixedGradient();
-        whoBg.setCornerRadius(pillR);
-        whoBg.setColor(pillBg);
-        whoBox.setBackground(whoBg);
-        ImageView pillNote = new ImageView(this);
-        pillNote.setImageDrawable(SettingsGlyph.gradient("music_note",
-                (heroBg & 0xFFFFFF) | 0x36000000, (heroBg & 0xFFFFFF) | 0x06000000));
-        pillNote.setRotation(10f);
-        pillNote.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-        FrameLayout.LayoutParams noteAt = new FrameLayout.LayoutParams(dp(56), dp(56), Gravity.END | Gravity.CENTER_VERTICAL);
-        noteAt.rightMargin = dp(2);
-        noteAt.topMargin = dp(4);
-        whoBox.addView(pillNote, noteAt);
-
+        FrameLayout whoBox = new FrameLayout(this);
+        whoBox.setBackground(plateSolid(surface(), dp(8)));
         LinearLayout who = new LinearLayout(this);
         who.setOrientation(LinearLayout.HORIZONTAL);
         who.setGravity(Gravity.CENTER_VERTICAL);
-        who.setPadding(dp(6), dp(4), dp(12), dp(4));
-        who.addView(avatar(32, Expressive.mix(heroBg, 0xFFFFFFFF, 0.35f)));
+        who.setPadding(dp(8), 0, dp(10), 0);
+        who.addView(avatar(28, Expressive.mix(surface(), skin.text, 0.16f)));
         final TextView nick = new TextView(this);
-        nick.setTextColor(0xFFFFFFFF);
+        nick.setTextColor(skin.text);
         nick.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f);
         nick.setTypeface(Typeface.create("sans-serif", Typeface.BOLD));
         nick.setIncludeFontPadding(false);
@@ -6573,16 +6480,16 @@ column.addView(section(Text.FUN_TILCAYO_RUN));
         nick.setOnClickListener(v -> { Cats.tapped(nick); developerTap(); });
         who.addView(nick, grow());
         whoBox.addView(who, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
-        LinearLayout.LayoutParams whoAt = new LinearLayout.LayoutParams(0, dp(44), 1f);
+        LinearLayout.LayoutParams whoAt = new LinearLayout.LayoutParams(0, dp(42), 1f);
         whoAt.leftMargin = dp(8);
         whoAt.rightMargin = dp(2);
         bar.addView(whoBox, whoAt);
 
-        if (Goodies.on()) bar.addView(md3HeroButton(CoinsScreen.button(this, pillInk, dp(42)), pillBg, pillInk, 16, null, null));
-        bar.addView(md3HeroButton(Mailbox.button(this, pillInk, dp(42)), pillBg, pillInk, 16, null, null));
+        if (Goodies.on()) bar.addView(md3HeroButton(CoinsScreen.button(this, skin.text, dp(42)), surface(), skin.text, 8, null, null));
+        bar.addView(md3HeroButton(Mailbox.button(this, skin.text, dp(42)), surface(), skin.text, 8, null, null));
         final boolean open = searchOpen || searchQuery.length() > 0;
-        bar.addView(md3HeroButton(glyphView(open ? SettingsGlyph.make("close", pillInk) : new Expressive.Magnifier(pillInk)),
-                pillBg, pillInk, 16, Text.SEARCH, v -> {
+        bar.addView(md3HeroButton(glyphView(SettingsGlyph.make(open ? "close" : "search", skin.text)),
+                surface(), skin.text, 8, Text.SEARCH, v -> {
             if (open) { searchOpen = false; hideKeyboard(); runSearch(""); }
             else { searchOpen = true; rebuild(); }
         }));
@@ -6590,66 +6497,37 @@ column.addView(section(Text.FUN_TILCAYO_RUN));
 
         LinearLayout brand = new LinearLayout(this);
         brand.setOrientation(LinearLayout.VERTICAL);
-        brand.setGravity(Gravity.CENTER_HORIZONTAL);
-        brand.setPadding(dp(20), dp(16), dp(20), dp(18));
+        brand.setPadding(edge(), dp(18), edge(), dp(14));
         TextView word = new TextView(this);
         word.setText(Version.LITE ? "CabbitTok Lite" : "CabbitTok");
-        word.setTextColor(0xFFFFFFFF);
-        word.setTextSize(TypedValue.COMPLEX_UNIT_SP, 37);
-        word.setTypeface(Typeface.create("sans-serif-black", Typeface.NORMAL));
-        word.setLetterSpacing(-0.02f);
+        word.setTextColor(skin.text);
+        word.setTextSize(TypedValue.COMPLEX_UNIT_SP, 28);
+        word.setTypeface(Typeface.create("sans-serif", Typeface.BOLD));
         word.setIncludeFontPadding(false);
-        word.setGravity(Gravity.CENTER_HORIZONTAL);
-        word.setShadowLayer(dp(4), 0, dp(1), 0x22000000);
         word.setOnClickListener(v -> { Cats.tapped(word); developerTap(); });
-        brand.addView(word, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        brand.addView(word);
         TextView ver = new TextView(this);
         ver.setText("v" + Version.MOD);
-        ver.setTextColor(0xECFFFFFF);
-        ver.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15.5f);
-        ver.setTypeface(Typeface.create("sans-serif-black", Typeface.NORMAL));
+        ver.setTextColor(skin.muted());
+        ver.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
+        ver.setTypeface(Typeface.create("sans-serif", Typeface.NORMAL));
         ver.setIncludeFontPadding(false);
-        ver.setShadowLayer(dp(3), 0, dp(1), 0x1E000000);
         LinearLayout.LayoutParams verAt = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        verAt.topMargin = dp(2);
+        verAt.topMargin = dp(3);
         brand.addView(ver, verAt);
         hero.addView(brand);
 
         LinearLayout links = new LinearLayout(this);
         links.setOrientation(LinearLayout.HORIZONTAL);
-        int chBg = md3Harmonic(18, 38, 30);
-        int foBg = md3Harmonic(-24, 34, 48);
-        int srBg = md3Harmonic(44, 42, 84);
-        headerLink(links, Text.CHANNEL, "telegram_plane", CHANNEL, chBg, md3TileInk(chBg), 1.55f, true,
-                new float[] {dp(28), dp(28), dp(16), dp(16), dp(16), dp(16), dp(24), dp(24)});
-        headerLink(links, Text.FORUM, "group", FORUM, foBg, md3TileInk(foBg), 1.0f, false,
-                new float[] {dp(18), dp(18), dp(18), dp(18), dp(18), dp(18), dp(18), dp(18)});
-        headerLink(links, Text.SOURCE, "forgejo_branch", GIT, srBg, md3TileInk(srBg), 1.0f, false,
-                new float[] {dp(16), dp(16), dp(28), dp(28), dp(24), dp(24), dp(16), dp(16)});
-        LinearLayout.LayoutParams laneAt = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(86));
+        headerLink(links, Text.CHANNEL, "telegram_plane", CHANNEL, surface(), skin.text, 1.55f, true, null);
+        headerLink(links, Text.FORUM, "group", FORUM, surface(), skin.text, 1.0f, false, null);
+        headerLink(links, Text.SOURCE, "forgejo_branch", GIT, surface(), skin.text, 1.0f, false, null);
+        LinearLayout.LayoutParams laneAt = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(64));
         laneAt.leftMargin = laneAt.rightMargin = edge();
         hero.addView(links, laneAt);
 
-        GradientDrawable sky = new GradientDrawable();
-        sky.setColor(heroBg);
-        float r = dp(34);
-        sky.setCornerRadii(new float[] {0, 0, 0, 0, r, r, r, r});
-        FrameLayout skyBox = new FrameLayout(this);
-        skyBox.setBackground(sky);
-        skyBox.setOutlineProvider(android.view.ViewOutlineProvider.BACKGROUND);
-        skyBox.setClipToOutline(true);
-        skyBox.addView(heroBlobs(heroBg), new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
-
-        FrameLayout frame = new FrameLayout(this);
-        FrameLayout.LayoutParams skyAt = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT);
-        skyAt.bottomMargin = dp(44);
-        frame.addView(skyBox, skyAt);
-        frame.addView(hero, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-        LinearLayout.LayoutParams place = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        place.bottomMargin = dp(4);
-        frame.setLayoutParams(place);
-        heroView = frame;
-        return frame;
+        heroView = hero;
+        return hero;
     }
 
     private static Bitmap brandMark;
@@ -6670,53 +6548,41 @@ column.addView(section(Text.FUN_TILCAYO_RUN));
 
     private void headerLink(LinearLayout links, String title, String glyph, String url,
                             int colour, int ink, float weight, boolean wide, float[] corners) {
-        ClipFrame button = new ClipFrame(this, corners);
-        GradientDrawable fill = new Design.FixedGradient();
-        fill.setColor(android.content.res.ColorStateList.valueOf(colour));
-        fill.setCornerRadii(corners);
-        button.setBackground(fill);
-        GradientDrawable mask = new GradientDrawable();
-        mask.setColor(android.content.res.ColorStateList.valueOf(Color.WHITE));
-        mask.setCornerRadii(corners);
-        button.setForeground(new android.graphics.drawable.RippleDrawable(
-                android.content.res.ColorStateList.valueOf((ink & 0xFFFFFF) | 0x2E000000), null, mask));
-
-        int hi = (ink == 0xFFFFFFFF || (0.299f * Color.red(colour) + 0.587f * Color.green(colour) + 0.114f * Color.blue(colour)) / 255f <= 0.50f)
-                ? 0xCCFFFFFF : 0xD8FFFFFF;
-        int lo = 0x22FFFFFF;
+        final int tileInk = skin.text;
+        FrameLayout button = new FrameLayout(this);
+        button.setBackground(plateSolid(surface(), dp(8)));
         ImageView mark = new ImageView(this);
-        mark.setImageDrawable(SettingsGlyph.gradient(glyph, hi, lo));
+        mark.setImageDrawable(SettingsGlyph.make(glyph, accentInk()));
         mark.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         if (wide) {
-            mark.setRotation(-6f);
-            FrameLayout.LayoutParams markAt = new FrameLayout.LayoutParams(dp(72), dp(72), Gravity.END | Gravity.CENTER_VERTICAL);
-            markAt.rightMargin = dp(4);
+            FrameLayout.LayoutParams markAt = new FrameLayout.LayoutParams(dp(22), dp(22), Gravity.START | Gravity.CENTER_VERTICAL);
+            markAt.leftMargin = dp(14);
             button.addView(mark, markAt);
             TextView label = new TextView(this);
             label.setText(title);
-            label.setTextColor(ink);
-            label.setTextSize(TypedValue.COMPLEX_UNIT_SP, 17.5f);
-            label.setTypeface(Typeface.create("sans-serif-black", Typeface.NORMAL));
+            label.setTextColor(tileInk);
+            label.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f);
+            label.setTypeface(Typeface.create("sans-serif", Typeface.BOLD));
             label.setSingleLine(true);
             label.setEllipsize(android.text.TextUtils.TruncateAt.END);
             label.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
             FrameLayout.LayoutParams labelAt = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.START | Gravity.CENTER_VERTICAL);
-            labelAt.leftMargin = dp(16);
+            labelAt.leftMargin = dp(44);
             button.addView(label, labelAt);
         } else {
-            FrameLayout.LayoutParams markAt = new FrameLayout.LayoutParams(dp(54), dp(54), Gravity.CENTER_HORIZONTAL | Gravity.TOP);
-            markAt.topMargin = dp(6);
+            FrameLayout.LayoutParams markAt = new FrameLayout.LayoutParams(dp(22), dp(22), Gravity.CENTER_HORIZONTAL | Gravity.TOP);
+            markAt.topMargin = dp(9);
             button.addView(mark, markAt);
             TextView label = new TextView(this);
             label.setText(title);
-            label.setTextColor(ink);
-            label.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12.5f);
+            label.setTextColor(tileInk);
+            label.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f);
             label.setTypeface(Typeface.create("sans-serif", Typeface.BOLD));
             label.setSingleLine(true);
             label.setEllipsize(android.text.TextUtils.TruncateAt.END);
             label.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
             FrameLayout.LayoutParams labelAt = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.CENTER_HORIZONTAL | Gravity.BOTTOM);
-            labelAt.bottomMargin = dp(9);
+            labelAt.bottomMargin = dp(8);
             button.addView(label, labelAt);
         }
         button.setContentDescription(title);
@@ -6737,22 +6603,13 @@ column.addView(section(Text.FUN_TILCAYO_RUN));
         LinearLayout pill = new LinearLayout(this);
         pill.setOrientation(LinearLayout.HORIZONTAL);
         pill.setGravity(Gravity.CENTER_VERTICAL);
-        pill.setPadding(dp(16), 0, dp(22), 0);
-        pill.setBackground(plateSolid(Accent.colour(), dp(Design.fluent() ? 8 : 26)));
-        pill.setElevation(dp(6));
-        Bitmap mark = brandMark();
-        if (mark != null) {
-            ImageView logo = new ImageView(this);
-            logo.setImageBitmap(mark);
-            logo.setColorFilter(ink, android.graphics.PorterDuff.Mode.SRC_IN);
-            LinearLayout.LayoutParams logoAt = new LinearLayout.LayoutParams(dp(26), dp(26));
-            logoAt.rightMargin = dp(10);
-            pill.addView(logo, logoAt);
-        }
+        pill.setPadding(dp(16), 0, dp(18), 0);
+        pill.setBackground(plateSolid(Accent.colour(), dp(8)));
+        pill.setElevation(0f);
         TextView word = new TextView(this);
         word.setText(Version.LITE ? "CabbitTok Lite" : "CabbitTok");
         word.setTextColor(ink);
-        word.setTextSize(TypedValue.COMPLEX_UNIT_SP, 18);
+        word.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16);
         word.setTypeface(Typeface.create("sans-serif", Typeface.BOLD));
         lift(word, ink);
         pill.addView(word);
@@ -6761,7 +6618,7 @@ column.addView(section(Text.FUN_TILCAYO_RUN));
         pill.setOnClickListener(v -> {
             android.animation.ObjectAnimator up = android.animation.ObjectAnimator.ofInt(page, "scrollY", page.getScrollY(), 0);
             up.setDuration(Math.min(700L, 260L + page.getScrollY() / 6L));
-            up.setInterpolator(Motion.EMPHASIZED);
+            up.setInterpolator(Motion.OUT);
             up.start();
         });
         pill.setVisibility(View.INVISIBLE);
@@ -6771,31 +6628,20 @@ column.addView(section(Text.FUN_TILCAYO_RUN));
 
     private void updateDock(boolean animate) {
         if (dock == null) return;
-        if (Design.glass()) {
-            float shown = heroView == null ? 0f : (page.getScrollY() - (heroView.getBottom() - dp(76))) / (float) dp(40);
-            shown = Math.max(0f, Math.min(1f, shown));
-            dock.setAlpha(shown);
-            dock.setVisibility(shown > 0f ? View.VISIBLE : View.INVISIBLE);
-            dock.setClickable(shown > 0.5f);
-            if (heroView != null) heroView.setAlpha(1f - shown * 0.85f);
-            return;
-        }
         boolean want = heroView != null && heroView.isAttachedToWindow() && page.getScrollY() > heroView.getBottom() - dp(64);
         if (want == dockShown) return;
         dockShown = want;
         dock.animate().cancel();
         if (want) {
             dock.setVisibility(View.VISIBLE);
-            if (!animate || !Motion.enabled(this)) { dock.setAlpha(1f); dock.setTranslationY(0f); dock.setScaleX(1f); dock.setScaleY(1f); return; }
+            if (!animate || !Motion.enabled(this)) { dock.setAlpha(1f); dock.setTranslationY(0f); return; }
             dock.setAlpha(0f);
-            dock.setTranslationY(-dp(18));
-            dock.setScaleX(0.85f);
-            dock.setScaleY(0.85f);
-            dock.animate().alpha(1f).translationY(0f).scaleX(1f).scaleY(1f).setDuration(320L)
-                    .setInterpolator(new android.view.animation.OvershootInterpolator(1.4f)).start();
+            dock.setTranslationY(-dp(10));
+            dock.animate().alpha(1f).translationY(0f).setDuration(220L)
+                    .setInterpolator(Motion.OUT).start();
         } else {
             if (!animate || !Motion.enabled(this)) { dock.setAlpha(0f); dock.setVisibility(View.INVISIBLE); return; }
-            dock.animate().alpha(0f).translationY(-dp(14)).scaleX(0.9f).scaleY(0.9f).setDuration(180L)
+            dock.animate().alpha(0f).translationY(-dp(8)).setDuration(160L)
                     .setInterpolator(Motion.IN).withEndAction(() -> { if (!dockShown && dock != null) dock.setVisibility(View.INVISIBLE); }).start();
         }
     }
@@ -6814,7 +6660,7 @@ column.addView(section(Text.FUN_TILCAYO_RUN));
         pill.setBackground(glass);
         pill.setElevation(dp(8));
         ImageView lens = new ImageView(this);
-        lens.setImageDrawable(new Expressive.Magnifier(skin.muted()));
+        lens.setImageDrawable(SettingsGlyph.make("search", skin.muted()));
         pill.addView(lens, new LinearLayout.LayoutParams(dp(20), dp(20)));
         final EditText input = new EditText(this);
         input.setSingleLine(true);
@@ -6889,8 +6735,7 @@ column.addView(section(Text.FUN_TILCAYO_RUN));
         box.setPadding(edge(), dp(8), edge(), 0);
         if (withBanner) {
             try {
-                float br = dp(24);
-                View banner = supportCard(new float[] {br, br, br, br, br, br, br, br});
+                View banner = supportCard(new float[] {dp(8), dp(8), dp(8), dp(8), dp(8), dp(8), dp(8), dp(8)});
                 LinearLayout.LayoutParams bannerAt = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
                 bannerAt.bottomMargin = dp(8);
                 box.addView(banner, bannerAt);
@@ -6904,7 +6749,7 @@ column.addView(section(Text.FUN_TILCAYO_RUN));
             row.setOrientation(LinearLayout.HORIZONTAL);
             for (int c = 0; c < 2 && i + c < chips.size(); c++) {
                 View tile = chips.get(i + c);
-                LinearLayout.LayoutParams at = new LinearLayout.LayoutParams(0, dp(96), 1f);
+                LinearLayout.LayoutParams at = new LinearLayout.LayoutParams(0, dp(84), 1f);
                 if (c > 0) at.leftMargin = gap;
                 row.addView(tile, at);
             }
@@ -6918,11 +6763,10 @@ column.addView(section(Text.FUN_TILCAYO_RUN));
     private static final int JOINED = 0x7e0c0650, LIT = 0x7e0c0651;
 
     private View chip(final String picture, final String title, final boolean initialOn, final Setting setting, final String note, final Runnable settings) {
-        final int activeBg = md3Harmonic(0, 42, 83);
+        final int activeBg = Expressive.mix(surface(), Accent.colour(), skin.dark() ? 0.30f : 0.14f);
         final int idleBg = surface();
-        final int activeInk = md3TileInk(activeBg);
-        final int idleInk = skin.text;
-        final float corner = dp(24);
+        final int ink = skin.text;
+        final float corner = dp(8);
         final float[] corners = {corner, corner, corner, corner, corner, corner, corner, corner};
 
         final GradientDrawable fillShape = new Design.FixedGradient();
@@ -6937,57 +6781,49 @@ column.addView(section(Text.FUN_TILCAYO_RUN));
                 android.content.res.ColorStateList.valueOf(ripple()), fillShape, mask));
         chip.setTag(LIT, initialOn);
 
-        final ImageView bgIcon = new ImageView(this);
-        bgIcon.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-        bgIcon.setImageDrawable(SettingsGlyph.gradient(picture,
-                initialOn ? ((activeInk & 0xFFFFFF) | 0x4A000000) : ((idleInk & 0xFFFFFF) | 0x3A000000),
-                initialOn ? ((activeInk & 0xFFFFFF) | 0x0A000000) : ((idleInk & 0xFFFFFF) | 0x06000000)));
-        FrameLayout.LayoutParams bgAt = new FrameLayout.LayoutParams(dp(84), dp(84), Gravity.END | Gravity.BOTTOM);
-        bgAt.rightMargin = -dp(4);
-        bgAt.bottomMargin = -dp(12);
-        chip.addView(bgIcon, bgAt);
+        final ImageView iconView = new ImageView(this);
+        iconView.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        iconView.setImageDrawable(SettingsGlyph.make(picture, initialOn ? Accent.colour() : skin.muted()));
+        FrameLayout.LayoutParams iconAt = new FrameLayout.LayoutParams(dp(22), dp(22), Gravity.START | Gravity.TOP);
+        iconAt.leftMargin = dp(12);
+        iconAt.topMargin = dp(12);
 
         final ImageView[] gearBtn = new ImageView[1];
-        final GradientDrawable[] gearBg = new GradientDrawable[1];
         if (settings != null) {
             ImageView gear = new ImageView(this);
-            gear.setPadding(dp(6), dp(6), dp(6), dp(6));
-            GradientDrawable gb = new Design.FixedGradient();
-            gb.setCornerRadius(dp(10));
-            gb.setColor(initialOn ? activeInk : ((idleInk & 0xFFFFFF) | 0x16000000));
-            gear.setBackground(gb);
-            gear.setImageDrawable(SettingsGlyph.make("settings", initialOn ? activeBg : idleInk));
+            gear.setImageDrawable(SettingsGlyph.make("settings", initialOn ? Accent.colour() : skin.muted()));
             gear.setContentDescription(Local.of("Настроить"));
+            gear.setPadding(dp(2), dp(2), dp(2), dp(2));
             gear.setOnClickListener(v -> settings.run());
             Motion.touch(gear);
-            FrameLayout.LayoutParams gearAt = new FrameLayout.LayoutParams(dp(30), dp(30), Gravity.START | Gravity.TOP);
-            gearAt.leftMargin = dp(12);
-            gearAt.topMargin = dp(12);
+            FrameLayout.LayoutParams gearAt = new FrameLayout.LayoutParams(dp(26), dp(26), Gravity.START | Gravity.TOP);
+            gearAt.leftMargin = dp(10);
+            gearAt.topMargin = dp(10);
             chip.addView(gear, gearAt);
             gearBtn[0] = gear;
-            gearBg[0] = gb;
+        } else {
+            chip.addView(iconView, iconAt);
         }
 
         final M3Switch toggle = new M3Switch(this);
-        toggle.colours(Accent.colour(), skin.muted(), initialOn ? activeBg : idleBg);
-        if (initialOn) toggle.inverted(activeInk, activeBg);
+        toggle.colours(Accent.colour(), skin.muted(), idleBg);
         toggle.setChecked(initialOn);
         FrameLayout.LayoutParams swAt = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.END | Gravity.TOP);
-        swAt.topMargin = dp(12);
-        swAt.rightMargin = dp(12);
+        swAt.topMargin = dp(10);
+        swAt.rightMargin = dp(10);
         chip.addView(toggle, swAt);
 
         final TextView name = new TextView(this);
         name.setText(title);
-        name.setTextColor(initialOn ? activeInk : idleInk);
+        name.setTextColor(ink);
         name.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13.5f);
         name.setSingleLine(true);
         name.setEllipsize(android.text.TextUtils.TruncateAt.END);
         name.setTypeface(Typeface.create("sans-serif", Typeface.BOLD));
         name.setIncludeFontPadding(false);
         FrameLayout.LayoutParams nameAt = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.START | Gravity.BOTTOM);
-        nameAt.leftMargin = dp(14);
-        nameAt.rightMargin = dp(14);
+        nameAt.leftMargin = dp(12);
+        nameAt.rightMargin = dp(12);
         nameAt.bottomMargin = dp(12);
         chip.addView(name, nameAt);
 
@@ -6998,23 +6834,14 @@ column.addView(section(Text.FUN_TILCAYO_RUN));
             chip.setTag(LIT, checked);
             chip.setContentDescription(title + ", " + (checked ? Local.of("включено") : Local.of("выключено")));
             int targetBg = checked ? activeBg : idleBg;
-            int targetInk = checked ? activeInk : idleInk;
-            bgIcon.setImageDrawable(SettingsGlyph.gradient(picture,
-                    checked ? ((activeInk & 0xFFFFFF) | 0x4A000000) : ((idleInk & 0xFFFFFF) | 0x3A000000),
-                    checked ? ((activeInk & 0xFFFFFF) | 0x0A000000) : ((idleInk & 0xFFFFFF) | 0x06000000)));
-            name.setTextColor(targetInk);
-            if (gearBtn[0] != null && gearBg[0] != null) {
-                gearBg[0].setColor(checked ? activeInk : ((idleInk & 0xFFFFFF) | 0x16000000));
-                gearBtn[0].setImageDrawable(SettingsGlyph.make("settings", checked ? activeBg : idleInk));
-            }
-            toggle.colours(Accent.colour(), skin.muted(), targetBg);
-            toggle.inverted(checked ? activeInk : 0, checked ? activeBg : 0);
+            if (gearBtn[0] != null) gearBtn[0].setImageDrawable(SettingsGlyph.make("settings", checked ? Accent.colour() : skin.muted()));
+            else iconView.setImageDrawable(SettingsGlyph.make(picture, checked ? Accent.colour() : skin.muted()));
             if (anim[0] != null) anim[0].cancel();
             if (Motion.enabled(this)) {
                 final int from = curColor[0];
                 final android.animation.ArgbEvaluator eval = new android.animation.ArgbEvaluator();
                 android.animation.ValueAnimator va = android.animation.ValueAnimator.ofFloat(0f, 1f);
-                va.setDuration(220L);
+                va.setDuration(180L);
                 va.setInterpolator(new android.view.animation.DecelerateInterpolator(1.4f));
                 va.addUpdateListener(a -> {
                     int c = (Integer) eval.evaluate((Float) a.getAnimatedValue(), from, targetBg);
@@ -7323,6 +7150,61 @@ column.addView(section(Text.FUN_TILCAYO_RUN));
         return stack;
     }
 
+    private View bentoTile(String title, String picture, final Runnable tap) {
+        LinearLayout tile = new LinearLayout(this);
+        tile.setOrientation(LinearLayout.VERTICAL);
+        tile.setPadding(dp(14), dp(12), dp(12), dp(12));
+        tile.setBackground(plateSolid(surface(), dp(8)));
+        tile.setContentDescription(title);
+        Motion.touch(tile);
+        tile.setOnClickListener(v -> tap.run());
+        ImageView glyph = new ImageView(this);
+        glyph.setImageDrawable(SettingsGlyph.make(picture, accentInk()));
+        glyph.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        tile.addView(glyph, new LinearLayout.LayoutParams(dp(24), dp(24)));
+        TextView label = new TextView(this);
+        label.setText(title);
+        label.setTextColor(skin.text);
+        label.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
+        label.setTypeface(Typeface.create("sans-serif", Typeface.BOLD));
+        label.setIncludeFontPadding(false);
+        label.setMaxLines(1);
+        label.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        LinearLayout.LayoutParams labelAt = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        labelAt.topMargin = dp(10);
+        tile.addView(label, labelAt);
+        return tile;
+    }
+
+    private View bentoWide(String title, String picture, final Runnable tap) {
+        LinearLayout tile = new LinearLayout(this);
+        tile.setOrientation(LinearLayout.HORIZONTAL);
+        tile.setGravity(Gravity.CENTER_VERTICAL);
+        tile.setPadding(dp(14), dp(12), dp(14), dp(12));
+        tile.setMinimumHeight(dp(56));
+        tile.setBackground(plateSolid(surface(), dp(8)));
+        tile.setContentDescription(title);
+        Motion.touch(tile);
+        tile.setOnClickListener(v -> tap.run());
+        ImageView glyph = new ImageView(this);
+        glyph.setImageDrawable(SettingsGlyph.make(picture, accentInk()));
+        glyph.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        tile.addView(glyph, new LinearLayout.LayoutParams(dp(22), dp(22)));
+        TextView label = new TextView(this);
+        label.setText(title);
+        label.setTextColor(skin.text);
+        label.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
+        label.setTypeface(Typeface.create("sans-serif", Typeface.BOLD));
+        label.setSingleLine(true);
+        label.setPadding(dp(12), 0, 0, 0);
+        tile.addView(label, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        ImageView away = new ImageView(this);
+        away.setImageDrawable(SettingsGlyph.make("chevron_right", skin.muted()));
+        away.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        tile.addView(away, new LinearLayout.LayoutParams(dp(20), dp(20)));
+        return tile;
+    }
+
     private View bento() {
         LinearLayout box = new LinearLayout(this);
         box.setOrientation(LinearLayout.VERTICAL);
@@ -7333,7 +7215,7 @@ column.addView(section(Text.FUN_TILCAYO_RUN));
         TextView heading = new TextView(this);
         heading.setText(Local.of("Разделы"));
         heading.setTextColor(skin.text);
-        heading.setTextSize(TypedValue.COMPLEX_UNIT_SP, 18.5f);
+        heading.setTextSize(TypedValue.COMPLEX_UNIT_SP, 18);
         heading.setTypeface(Typeface.create("sans-serif", Typeface.BOLD));
         heading.setIncludeFontPadding(false);
         LinearLayout.LayoutParams headAt = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
@@ -7342,140 +7224,36 @@ column.addView(section(Text.FUN_TILCAYO_RUN));
         headAt.leftMargin = dp(4);
         box.addView(heading, headAt);
 
+        java.util.List<View> tiles = new java.util.ArrayList<>();
+        tiles.add(bentoTile(groupName(2), "group", () -> openGroup(2)));
+        tiles.add(bentoTile(Text.FEED, "play_circle", () -> openShelf("feed")));
+        tiles.add(bentoTile(ENTRY_PROTECTION, "lock", () -> openShelf("applock")));
+        tiles.add(bentoTile(Local.of("Антивыгорание"), "eye_open", () -> openShelf("burn")));
+        tiles.add(bentoTile(Text.STREAKS, "flare", () -> openShelf("streaks")));
+        tiles.add(bentoTile(Text.NOTIFICATIONS, "notifications", () -> openShelf("notifications")));
+        tiles.add(regionTile());
+        tiles.add(bentoTile(Local.of("Значок"), "image", () -> openShelf("style")));
         int gap = dp(8);
-        float cBig = dp(30), cMed = dp(16), cWide = dp(24);
-
-        LinearLayout topBlock = new LinearLayout(this);
-        topBlock.setOrientation(LinearLayout.HORIZONTAL);
-        int profBg = md3Harmonic(-8, 36, 78);
-        int profInk = md3TileInk(profBg);
-        int[] profWm = md3WatermarkTones(profBg);
-        ImageView noteWm = new ImageView(this);
-        noteWm.setImageDrawable(SettingsGlyph.gradient("music_note", profWm[0], profWm[1]));
-        noteWm.setRotation(8f);
-        noteWm.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-        FrameLayout.LayoutParams noteAt = new FrameLayout.LayoutParams(dp(146), dp(146), Gravity.END | Gravity.TOP);
-        noteAt.topMargin = -dp(12);
-        noteAt.rightMargin = -dp(18);
-        View profileTile = md3BentoTile(groupName(2), noteWm, noteAt, md3ProfileChip(profBg, profInk), profBg,
-                new float[] {cBig, cBig, cMed, cMed, cMed, cMed, cWide, cWide}, false, v -> openGroup(2));
-        LinearLayout.LayoutParams leftAt = new LinearLayout.LayoutParams(0, dp(196), 1f);
-        leftAt.rightMargin = gap / 2;
-        topBlock.addView(profileTile, leftAt);
-
-        LinearLayout rightCol = new LinearLayout(this);
-        rightCol.setOrientation(LinearLayout.VERTICAL);
-        int feedBg = md3Harmonic(26, 38, 84);
-        FrameLayout.LayoutParams feedWmAt = new FrameLayout.LayoutParams(dp(64), dp(82), Gravity.END | Gravity.CENTER_VERTICAL);
-        feedWmAt.rightMargin = -dp(2);
-        feedWmAt.topMargin = dp(6);
-        View feedTile = md3BentoTile(Text.FEED, md3FeedPhoneArt(feedBg), feedWmAt, null, feedBg,
-                new float[] {cMed, cMed, cBig, cBig, cMed, cMed, cMed, cMed}, false, v -> openShelf("feed"));
-        LinearLayout.LayoutParams rt1 = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f);
-        rt1.bottomMargin = gap / 2;
-        rightCol.addView(feedTile, rt1);
-
-        int lockBg = md3Harmonic(-34, 36, 44);
-        int[] lockTones = md3WatermarkTones(lockBg);
-        ImageView lockWm = new ImageView(this);
-        lockWm.setImageDrawable(SettingsGlyph.gradient("lock", lockTones[0], lockTones[1]));
-        lockWm.setRotation(14f);
-        lockWm.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-        FrameLayout.LayoutParams lockAt = new FrameLayout.LayoutParams(dp(86), dp(86), Gravity.END | Gravity.CENTER_VERTICAL);
-        lockAt.rightMargin = -dp(12);
-        lockAt.topMargin = dp(4);
-        View lockTile = md3BentoTile(ENTRY_PROTECTION, lockWm, lockAt, null, lockBg,
-                new float[] {cMed, cMed, cMed, cMed, cMed, cMed, cMed, cMed}, false, v -> openShelf("applock"));
-        LinearLayout.LayoutParams rt2 = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f);
-        rt2.topMargin = gap / 2;
-        rightCol.addView(lockTile, rt2);
-
-        LinearLayout.LayoutParams rightAt = new LinearLayout.LayoutParams(0, dp(196), 1f);
-        rightAt.leftMargin = gap / 2;
-        topBlock.addView(rightCol, rightAt);
-        box.addView(topBlock, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-
-        int burnBg = md3Harmonic(14, 42, 86);
-        int[] burnTones = md3WatermarkTones(burnBg);
-        ImageView eyeWm = new ImageView(this);
-        eyeWm.setImageDrawable(SettingsGlyph.gradient("eye_open", burnTones[0], burnTones[1]));
-        eyeWm.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-        FrameLayout.LayoutParams eyeAt = new FrameLayout.LayoutParams(dp(150), dp(150), Gravity.START | Gravity.CENTER_VERTICAL);
-        eyeAt.leftMargin = dp(8);
-        eyeAt.topMargin = dp(24);
-        View burnTile = md3BentoTile(Local.of("Антивыгорание"), eyeWm, eyeAt, null, burnBg,
-                new float[] {cMed, cMed, cMed, cMed, cBig, cBig, cMed, cMed}, true, v -> openShelf("burn"));
-        LinearLayout.LayoutParams burnAt = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(84));
-        burnAt.topMargin = gap;
-        box.addView(burnTile, burnAt);
-
-        LinearLayout midRow = new LinearLayout(this);
-        midRow.setOrientation(LinearLayout.HORIZONTAL);
-        int strBg = md3Harmonic(-22, 34, 30);
-        int[] strTones = md3WatermarkTones(strBg);
-        ImageView flareWm = new ImageView(this);
-        flareWm.setImageDrawable(SettingsGlyph.gradient("flare", strTones[0], strTones[1]));
-        flareWm.setRotation(14f);
-        flareWm.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-        FrameLayout.LayoutParams flareAt = new FrameLayout.LayoutParams(dp(96), dp(96), Gravity.END | Gravity.CENTER_VERTICAL);
-        flareAt.rightMargin = -dp(10);
-        View streaksTile = md3BentoTile(Text.STREAKS, flareWm, flareAt, null, strBg,
-                new float[] {cMed, cMed, cMed, cMed, cMed, cMed, cBig, cBig}, false, v -> openShelf("streaks"));
-        LinearLayout.LayoutParams m1 = new LinearLayout.LayoutParams(0, dp(94), 1f);
-        m1.rightMargin = gap / 2;
-        midRow.addView(streaksTile, m1);
-
-        int notBg = md3Harmonic(40, 38, 48);
-        int[] notTones = md3WatermarkTones(notBg);
-        ImageView bellWm = new ImageView(this);
-        bellWm.setImageDrawable(SettingsGlyph.gradient("notifications", notTones[0], notTones[1]));
-        bellWm.setRotation(-12f);
-        bellWm.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-        FrameLayout.LayoutParams bellAt = new FrameLayout.LayoutParams(dp(84), dp(84), Gravity.START | Gravity.TOP);
-        bellAt.leftMargin = dp(2);
-        bellAt.topMargin = dp(2);
-        View notifTile = md3BentoTile(Text.NOTIFICATIONS, bellWm, bellAt, null, notBg,
-                new float[] {cMed, cMed, cMed, cMed, cMed, cMed, cMed, cMed}, false, v -> openShelf("notifications"));
-        LinearLayout.LayoutParams m2 = new LinearLayout.LayoutParams(0, dp(94), 1f);
-        m2.leftMargin = gap / 2;
-        midRow.addView(notifTile, m2);
-        LinearLayout.LayoutParams midAt = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        midAt.topMargin = gap;
-        box.addView(midRow, midAt);
-
-        LinearLayout lowRow = new LinearLayout(this);
-        lowRow.setOrientation(LinearLayout.HORIZONTAL);
-        View regTile = regionTile();
-        LinearLayout.LayoutParams l1 = new LinearLayout.LayoutParams(0, dp(98), 1f);
-        l1.rightMargin = gap / 2;
-        lowRow.addView(regTile, l1);
-
-        int iconBg = md3Harmonic(20, 38, 84);
-        FrameLayout.LayoutParams fanAt = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(64), Gravity.END | Gravity.CENTER_VERTICAL);
-        fanAt.topMargin = -dp(4);
-        View iconTile = md3BentoTile(Local.of("Значок"), md3IconFan(iconBg), fanAt, null, iconBg,
-                new float[] {cBig, cBig, cMed, cMed, cMed, cMed, cMed, cMed}, false, v -> openShelf("style"));
-        LinearLayout.LayoutParams l2 = new LinearLayout.LayoutParams(0, dp(98), 1f);
-        l2.leftMargin = gap / 2;
-        lowRow.addView(iconTile, l2);
-        LinearLayout.LayoutParams lowAt = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        lowAt.topMargin = gap;
-        box.addView(lowRow, lowAt);
-
-        int plBg = md3Harmonic(-14, 28, 27);
-        View pluginsTile = md3WideTile(6, "extension", md3PluginStack(plBg), plBg,
-                new float[] {cWide, cWide, cWide, cWide, cWide, cWide, cWide, cWide});
+        for (int i = 0; i < tiles.size(); i += 2) {
+            LinearLayout row = new LinearLayout(this);
+            row.setOrientation(LinearLayout.HORIZONTAL);
+            for (int c = 0; c < 2 && i + c < tiles.size(); c++) {
+                LinearLayout.LayoutParams at = new LinearLayout.LayoutParams(0, dp(92), 1f);
+                if (c > 0) at.leftMargin = gap;
+                row.addView(tiles.get(i + c), at);
+            }
+            LinearLayout.LayoutParams rowAt = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            if (i > 0) rowAt.topMargin = gap;
+            box.addView(row, rowAt);
+        }
+        View pluginsTile = bentoWide(groupName(6), "extension", () -> openGroup(6));
         LinearLayout.LayoutParams pAt = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         pAt.topMargin = gap;
         box.addView(pluginsTile, pAt);
-
-        int catBg = md3Harmonic(32, 38, 82);
-        View catTile = md3WideTile(8, null, tilcayoPreview(), catBg,
-                new float[] {cWide, cWide, cWide, cWide, cBig, cBig, cBig, cBig});
+        View catTile = bentoWide(Local.of("Котозаяц"), "animation", () -> openGroup(8));
         LinearLayout.LayoutParams cAt = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         cAt.topMargin = gap;
         box.addView(catTile, cAt);
-
         return box;
     }
 
@@ -7512,29 +7290,24 @@ column.addView(section(Text.FUN_TILCAYO_RUN));
     }
 
     private View regionTile() {
-        final int bg = md3Harmonic(-42, 36, 46);
-        final int ink = md3TileInk(bg);
-        float cBig = dp(30), cMed = dp(16);
-        float[] corners = {cMed, cMed, cBig, cBig, cMed, cMed, cMed, cMed};
-        ClipFrame tile = new ClipFrame(this, corners);
-        tile.setBackground(plateCorners(bg, corners));
+        final int bg = surface();
+        final int ink = skin.text;
+        FrameLayout tile = new FrameLayout(this);
+        tile.setBackground(plateSolid(bg, dp(8)));
         tile.setContentDescription(Text.REGION);
         Motion.touch(tile);
         tile.setOnClickListener(v -> showCountries());
 
-        int[] tones = md3WatermarkTones(bg);
         ImageView globe = new ImageView(this);
-        globe.setImageDrawable(SettingsGlyph.gradient("public", tones[0], tones[1]));
-        globe.setRotation(-10f);
+        globe.setImageDrawable(SettingsGlyph.make("public", accentInk()));
         globe.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-        FrameLayout.LayoutParams globeAt = new FrameLayout.LayoutParams(dp(86), dp(86), Gravity.END | Gravity.BOTTOM);
-        globeAt.rightMargin = -dp(10);
-        globeAt.bottomMargin = -dp(18);
+        FrameLayout.LayoutParams globeAt = new FrameLayout.LayoutParams(dp(24), dp(24), Gravity.START | Gravity.TOP);
+        globeAt.leftMargin = dp(14);
+        globeAt.topMargin = dp(12);
         tile.addView(globe, globeAt);
 
         final M3Switch toggle = new M3Switch(this);
-        toggle.colours(Accent.colour(), ink, bg);
-        toggle.inverted(md3Harmonic(0, 40, 86), md3DarkPill(bg));
+        toggle.colours(Accent.colour(), skin.muted(), bg);
         toggle.setChecked(Margy.isEnabled());
         toggle.setOnChanged(checked -> {
             Margy.setEnabled(checked);
@@ -7542,36 +7315,37 @@ column.addView(section(Text.FUN_TILCAYO_RUN));
             rebuildAfterSwitchAnimation();
         });
         FrameLayout.LayoutParams swAt = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.END | Gravity.TOP);
-        swAt.topMargin = dp(10);
-        swAt.rightMargin = dp(10);
+        swAt.topMargin = dp(8);
+        swAt.rightMargin = dp(8);
         tile.addView(toggle, swAt);
 
         LinearLayout bottom = new LinearLayout(this);
-        bottom.setOrientation(LinearLayout.VERTICAL);
-        bottom.setGravity(Gravity.START | Gravity.BOTTOM);
+        bottom.setOrientation(LinearLayout.HORIZONTAL);
+        bottom.setGravity(Gravity.CENTER_VERTICAL);
         String flag = "";
         try { String[] now = Margy.current(); flag = flagOf(now[Margy.ISO]); } catch (Throwable ignored) { }
         if (flag.length() > 0) {
             TextView emoji = new TextView(this);
             emoji.setText(flag);
-            emoji.setTextSize(TypedValue.COMPLEX_UNIT_SP, 21);
+            emoji.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16);
             emoji.setIncludeFontPadding(false);
             emoji.setAlpha(Margy.isEnabled() ? 1f : 0.45f);
             LinearLayout.LayoutParams flAt = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-            flAt.bottomMargin = dp(4);
+            flAt.rightMargin = dp(4);
             bottom.addView(emoji, flAt);
         }
         TextView label = new TextView(this);
         label.setText(Text.REGION);
         label.setTextColor(ink);
-        label.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15.5f);
+        label.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
         label.setTypeface(Typeface.create("sans-serif", Typeface.BOLD));
         label.setIncludeFontPadding(false);
         label.setSingleLine(true);
+        label.setEllipsize(android.text.TextUtils.TruncateAt.END);
         bottom.addView(label);
         FrameLayout.LayoutParams botAt = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.START | Gravity.BOTTOM);
         botAt.leftMargin = dp(14);
-        botAt.rightMargin = dp(12);
+        botAt.rightMargin = dp(10);
         botAt.bottomMargin = dp(12);
         tile.addView(bottom, botAt);
         return tile;
@@ -8026,12 +7800,10 @@ column.addView(section(Text.FUN_TILCAYO_RUN));
 
     private View appearanceTile() {
         final int accent = Accent.colour();
-        final int pastel = md3Harmonic(0, 40, 82);
         LinearLayout tile = new LinearLayout(this);
         tile.setOrientation(LinearLayout.VERTICAL);
-        tile.setPadding(dp(16), dp(16), dp(16), dp(16));
-        float cardR = dp(28);
-        tile.setBackground(plateCorners(surface(), new float[] {cardR, cardR, cardR, cardR, cardR, cardR, cardR, cardR}));
+        tile.setPadding(dp(16), dp(14), dp(12), dp(14));
+        tile.setBackground(plateSolid(surface(), dp(8)));
         tile.setContentDescription(groupName(1));
         tile.setOnClickListener(v -> openGroup(1));
 
@@ -8039,9 +7811,9 @@ column.addView(section(Text.FUN_TILCAYO_RUN));
         header.setOrientation(LinearLayout.HORIZONTAL);
         header.setGravity(Gravity.CENTER_VERTICAL);
 
-        View badge = appearanceCookie(skin.dark() ? pastel : md3Harmonic(0, 46, 38));
+        View badge = appearanceCookie(accent);
         badge.setOnClickListener(v -> openGroup(1));
-        header.addView(badge, new LinearLayout.LayoutParams(dp(66), dp(66)));
+        header.addView(badge, new LinearLayout.LayoutParams(dp(48), dp(48)));
 
         LinearLayout mid = new LinearLayout(this);
         mid.setOrientation(LinearLayout.VERTICAL);
@@ -8049,7 +7821,7 @@ column.addView(section(Text.FUN_TILCAYO_RUN));
         TextView heading = new TextView(this);
         heading.setText(groupName(1));
         heading.setTextColor(skin.text);
-        heading.setTextSize(TypedValue.COMPLEX_UNIT_SP, 19);
+        heading.setTextSize(TypedValue.COMPLEX_UNIT_SP, 18);
         heading.setTypeface(Typeface.create("sans-serif", Typeface.BOLD));
         heading.setIncludeFontPadding(false);
         mid.addView(heading);
@@ -8058,55 +7830,38 @@ column.addView(section(Text.FUN_TILCAYO_RUN));
         mid.addView(appearancePaletteStrip(accent), dotsAt);
         header.addView(mid, grow());
 
-        int btnBg = Expressive.mix(surface(), skin.text, 0.09f);
+        int btnBg = Expressive.mix(surface(), skin.text, 0.08f);
         LinearLayout sideBtns = new LinearLayout(this);
         sideBtns.setOrientation(LinearLayout.VERTICAL);
-        ImageView themeBtn = glyphView(SettingsGlyph.make("flare", skin.text));
+        ImageView themeBtn = glyphView(SettingsGlyph.make("palette", skin.text));
         themeBtn.setPadding(dp(8), dp(8), dp(8), dp(8));
         themeBtn.setContentDescription(Text.THEME);
-        themeBtn.setBackground(plateSolid(btnBg, dp(12)));
+        themeBtn.setBackground(plateSolid(btnBg, dp(8)));
         themeBtn.setOnClickListener(v -> openShelf("theme"));
         Motion.touch(themeBtn);
-        sideBtns.addView(themeBtn, new LinearLayout.LayoutParams(dp(34), dp(34)));
+        sideBtns.addView(themeBtn, new LinearLayout.LayoutParams(dp(36), dp(36)));
 
         ImageView settings = glyphView(SettingsGlyph.make("settings", skin.text));
         settings.setPadding(dp(8), dp(8), dp(8), dp(8));
         settings.setContentDescription(groupName(1) + ". " + Local.of("Настроить"));
-        settings.setBackground(plateSolid(btnBg, dp(12)));
+        settings.setBackground(plateSolid(btnBg, dp(8)));
         settings.setOnClickListener(v -> openGroup(1));
         Motion.touch(settings);
-        LinearLayout.LayoutParams stAt = new LinearLayout.LayoutParams(dp(34), dp(34));
+        LinearLayout.LayoutParams stAt = new LinearLayout.LayoutParams(dp(36), dp(36));
         stAt.topMargin = dp(6);
         sideBtns.addView(settings, stAt);
         header.addView(sideBtns, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         tile.addView(header, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-
-        // One design only: TikTok's own. There is no style switch any more.
         return tile;
     }
 
     private View appearanceCookie(final int strokeColor) {
-        final float d = getResources().getDisplayMetrics().density;
         FrameLayout box = new FrameLayout(this);
-        View wave = new View(this) {
-            private final android.graphics.Paint paint = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
-            private final android.graphics.Path path = new android.graphics.Path();
-            @Override protected void onDraw(android.graphics.Canvas canvas) {
-                float w = getWidth(), h = getHeight();
-                if (w <= 0 || h <= 0) return;
-                float sw = d * 2.4f;
-                paint.setStyle(android.graphics.Paint.Style.STROKE);
-                paint.setStrokeWidth(sw);
-                paint.setColor(strokeColor);
-                Expressive.shape(path, Expressive.BURST12, w / 2f, h / 2f, Math.min(w, h) * 0.5f - sw, 1.45f, 0f);
-                canvas.drawPath(path, paint);
-            }
-        };
-        box.addView(wave, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        box.setBackground(plateSolid(Expressive.mix(surface(), strokeColor, 0.16f), dp(8)));
         TextView aa = new TextView(this);
         aa.setText("Aa");
         aa.setTextColor(strokeColor);
-        aa.setTextSize(TypedValue.COMPLEX_UNIT_SP, 23);
+        aa.setTextSize(TypedValue.COMPLEX_UNIT_SP, 19);
         Typeface face = null;
         try { face = Fonts.chosenFace(); } catch (Throwable ignored) { }
         aa.setTypeface(face != null ? Typeface.create(face, Typeface.BOLD) : Typeface.create("sans-serif", Typeface.BOLD));
@@ -8118,109 +7873,50 @@ column.addView(section(Text.FUN_TILCAYO_RUN));
     }
 
     private View appearancePaletteStrip(final int current) {
-        android.widget.HorizontalScrollView scroll = new android.widget.HorizontalScrollView(this) {
-            @Override
-            protected void onScrollChanged(int l, int t, int oldl, int oldt) {
-                super.onScrollChanged(l, t, oldl, oldt);
-                seedScroll = l;
-            }
-        };
-        scroll.setHorizontalScrollBarEnabled(false);
-        scroll.setOverScrollMode(View.OVER_SCROLL_NEVER);
         LinearLayout dots = new LinearLayout(this);
         dots.setOrientation(LinearLayout.HORIZONTAL);
         dots.setGravity(Gravity.CENTER_VERTICAL);
-
-        final boolean dark = Themes.isDark();
-        final boolean materialThemeOn = Themes.isEnabled() && Themes.isMaterial();
-        final int chosen = MaterialSeeds.seed();
-        for (final int seed : MaterialSeeds.SEEDS) {
-            final int[] colours = MaterialSeeds.swatch(seed, dark);
-            final boolean selected = materialThemeOn && chosen == seed;
-            View circle = new View(this) {
-                final android.graphics.Paint paint = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
-                final android.graphics.RectF box = new android.graphics.RectF();
-                @Override
-                protected void onDraw(android.graphics.Canvas canvas) {
+        int[] swatches = Accent.palette();
+        for (final int colour : swatches) {
+            View dot = new View(this) {
+                @Override protected void onDraw(android.graphics.Canvas canvas) {
+                    android.graphics.Paint paint = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
+                    paint.setColor(colour);
                     float cx = getWidth() / 2f, cy = getHeight() / 2f;
-                    float outer = Math.min(cx, cy);
-                    float r = selected ? outer - dp(4) : outer - dp(1);
-                    box.set(cx - r, cy - r, cx + r, cy + r);
-                    paint.setStyle(android.graphics.Paint.Style.FILL);
-                    paint.setColor(colours[0]);
-                    canvas.drawArc(box, 180, 180, true, paint);
-                    paint.setColor(colours[1]);
-                    canvas.drawArc(box, 90, 90, true, paint);
-                    paint.setColor(colours[2]);
-                    canvas.drawArc(box, 0, 90, true, paint);
-                    if (selected) {
+                    canvas.drawCircle(cx, cy, Math.min(cx, cy) - dp(2), paint);
+                    if (colour == current) {
                         paint.setStyle(android.graphics.Paint.Style.STROKE);
                         paint.setStrokeWidth(dp(2));
                         paint.setColor(skin.text);
-                        canvas.drawCircle(cx, cy, outer - dp(1), paint);
-                    }
-                    if (seed == 0) {
-                        paint.setStyle(android.graphics.Paint.Style.FILL);
-                        paint.setColor(surface());
-                        canvas.drawCircle(cx, cy, dp(3), paint);
+                        canvas.drawCircle(cx, cy, Math.min(cx, cy) - dp(1), paint);
                     }
                 }
             };
-            circle.setContentDescription(seed == 0 ? Text.ACCENT_WALLPAPER : String.format("#%06X", seed & 0xFFFFFF));
-            circle.setOnClickListener(v -> {
-                if (!Themes.isEnabled()) Themes.setEnabled(true);
-                if (!Themes.isMaterial()) Themes.setMaterial(true);
-                MaterialSeeds.choose(seed);
-                markChanged();
-                rebuild();
-            });
-            Motion.touch(circle);
-            LinearLayout.LayoutParams at = new LinearLayout.LayoutParams(dp(34), dp(34));
-            if (dots.getChildCount() > 0) at.setMarginStart(dp(6));
-            dots.addView(circle, at);
+            dot.setContentDescription(String.format("#%06X", colour & 0xFFFFFF));
+            dot.setOnClickListener(v -> { Accent.set(colour); markChanged(); rebuild(); });
+            Motion.touch(dot);
+            LinearLayout.LayoutParams at = new LinearLayout.LayoutParams(dp(24), dp(24));
+            if (dots.getChildCount() > 0) at.setMarginStart(dp(5));
+            dots.addView(dot, at);
         }
-
-        scroll.addView(dots);
-        scroll.post(() -> scroll.scrollTo(seedScroll, 0));
-        return scroll;
+        return dots;
     }
 
     private View shelfGrid(java.util.List<Shelf> pages) {
-        if (Design.glass()) {
-            LinearLayout list = card();
-            for (int n = 0; n < pages.size(); n++) {
-                final Shelf one = pages.get(n);
-                if (n > 0) list.addView(line());
-                list.addView(actionRow(one.icon, one.title, null, () -> {
-                    if ("thanks".equals(one.id)) { showThanks(); return; }
-                    if (navigating) return;
-                    navigating = true;
-                    Motion.navigate(column, 1f, () -> { settingsPage = one.id; page.scrollTo(0, 0); navigate(); navigating = false; });
-                }));
-            }
-            return wrap(list);
-        }
         LinearLayout box = new LinearLayout(this);
         box.setOrientation(LinearLayout.VERTICAL);
         box.setPadding(edge(), 0, edge(), dp(6));
         box.setLayoutParams(new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-        boolean joined = !Design.frosted();
+        int gap = dp(8);
         int rows = (pages.size() + 1) / 2;
-        float big = joined ? dp(22) : tileRadius(), small = joined ? dp(5) : tileRadius();
-        int gap = joined ? dp(2) : dp(8);
         for (int r = 0; r < rows; r++) {
             LinearLayout row = new LinearLayout(this);
             row.setOrientation(LinearLayout.HORIZONTAL);
             for (int c = 0; c < 2; c++) {
                 int index = r * 2 + c;
                 if (index >= pages.size()) break;
-                boolean single = index == pages.size() - 1 && c == 0;
-                boolean top = r == 0, bottom = r == rows - 1;
-                boolean left = c == 0, right = c == 1 || single;
-                float tl = top && left ? big : small, tr = top && right ? big : small;
-                float bl = bottom && left ? big : small, br = bottom && right ? big : small;
-                View pill = shelfPill(pages.get(index), new float[] {tl, tl, tr, tr, br, br, bl, bl});
-                LinearLayout.LayoutParams at = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f);
+                View pill = shelfPill(pages.get(index), null);
+                LinearLayout.LayoutParams at = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
                 if (c == 1) at.leftMargin = gap;
                 row.addView(pill, at);
             }
@@ -8235,15 +7931,8 @@ column.addView(section(Text.FUN_TILCAYO_RUN));
         LinearLayout tile = new LinearLayout(this);
         tile.setOrientation(LinearLayout.HORIZONTAL);
         tile.setGravity(Gravity.CENTER_VERTICAL);
-        tile.setPaddingRelative(dp(16), dp(10), dp(12), dp(10));
-        GradientDrawable shape = new Design.FixedGradient();
-        shape.setColor(surface());
-        shape.setCornerRadii(corners);
-        if (Design.fluent()) shape.setStroke(Math.max(1, dp(1)), Expressive.mix(surface(), skin.text, 0.12f));
-        GradientDrawable mask = new GradientDrawable();
-        mask.setCornerRadii(corners);
-        mask.setColor(0xFFFFFFFF);
-        tile.setBackground(new android.graphics.drawable.RippleDrawable(android.content.res.ColorStateList.valueOf(ripple()), shape, mask));
+        tile.setPaddingRelative(dp(12), dp(10), dp(10), dp(10));
+        tile.setBackground(plateSolid(surface(), dp(8)));
         tile.setMinimumHeight(dp(64));
         tile.setContentDescription(one.title);
         Motion.touch(tile);
@@ -8253,19 +7942,15 @@ column.addView(section(Text.FUN_TILCAYO_RUN));
             navigating = true;
             Motion.navigate(column, 1f, () -> { settingsPage = one.id; page.scrollTo(0, 0); navigate(); navigating = false; });
         });
-        if (Design.glass()) tile.addView(iosIcon(one.icon));
-        else {
-            ImageView glyph = new ImageView(this);
-            glyph.setImageDrawable(SettingsGlyph.make(one.icon, accentInk()));
-            glyph.setScaleType(ImageView.ScaleType.CENTER_INSIDE);
-            glyph.setPadding(dp(8), dp(8), dp(8), dp(8));
-            LinearLayout.LayoutParams glyphAt = new LinearLayout.LayoutParams(dp(40), dp(40));
-            glyphAt.leftMargin = dp(4);
-            glyphAt.rightMargin = dp(10);
-            tile.addView(glyph, glyphAt);
-        }
+        ImageView glyph = new ImageView(this);
+        glyph.setImageDrawable(SettingsGlyph.make(one.icon, accentInk()));
+        glyph.setScaleType(ImageView.ScaleType.CENTER_INSIDE);
+        glyph.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        LinearLayout.LayoutParams glyphAt = new LinearLayout.LayoutParams(dp(30), dp(30));
+        glyphAt.rightMargin = dp(8);
+        tile.addView(glyph, glyphAt);
         TextView title = tileTitle(one.title);
-        title.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
+        title.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
         title.setEllipsize(android.text.TextUtils.TruncateAt.END);
         tile.addView(title, grow());
         return tile;
@@ -8492,7 +8177,7 @@ column.addView(section(Text.FUN_TILCAYO_RUN));
             REPOSTS = Local.of("Мои репосты"),
             REPOSTS_NOTE = Local.of("Удалить все репосты разом"),
             MESSAGES = Local.of("Личные сообщения"),
-            CHAT_MD3 = Local.of("MD3 чат"),
+            CHAT_MD3 = Local.of("Чат в стиле TikTok"),
             AMBIENT = Local.of("Ambient"),
             PLAY_QUALITY = Local.of("Качество видео"),
             BEAT = Local.of("Вибрация в ритм музыки"),
@@ -8500,7 +8185,7 @@ column.addView(section(Text.FUN_TILCAYO_RUN));
             NO_FEED_NOTE = Local.of("Ни ленты «Для вас», ни кнопки «Главная»"),
             UI_MOTION = Local.of("Анимации интерфейса"),
             UI_MOTION_NOTE = Local.of("Кнопки пружинят, списки плавно появляются"),
-            CHAT_MD3_NOTE = Local.of("Переписка в формах Material 3"),
+            CHAT_MD3_NOTE = Local.of("Переписка в стиле TikTok"),
             MESSAGES_NOTE = Local.of("Папки чатов и полоса историй"),
             INBOX_CLEAN = Local.of("Что скрыть во «Входящих»"),
             COMMENT_OPTIONS = Local.of("Настройки комментариев"),
@@ -8678,7 +8363,7 @@ column.addView(section(Text.FUN_TILCAYO_RUN));
         return box;
     }
 
-    /** The side margin of the page: 16 in Material 3, as a compact window has it. */
+    /** The side margin of the page. */
     private int edge() {
         return dp(Design.fluent() ? 12 : 16);
     }
@@ -8729,7 +8414,7 @@ column.addView(section(Text.FUN_TILCAYO_RUN));
     }
 
     private View iosIcon(String name) {
-        android.graphics.drawable.Drawable glyph = name.equals("search") ? new Expressive.Magnifier(0xFFFFFFFF) : SettingsGlyph.make(name, 0xFFFFFFFF);
+        android.graphics.drawable.Drawable glyph = SettingsGlyph.make(name, 0xFFFFFFFF);
         ImageView view = new ImageView(this);
         if (glyph == null) {
             Bitmap picture = pictureFor(name);

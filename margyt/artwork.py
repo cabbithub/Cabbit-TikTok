@@ -7,7 +7,7 @@ it sits inside the middle 72 units -- the safe zone, the part no launcher mask
 can cut off.
 """
 
-MINT = 0xFF8DD1B0
+MINT = 0xFF000000
 INK = 0xFF1C2C24
 WHITE = 0xFFFFFFFF
 
@@ -116,7 +116,7 @@ GLYPH = [(WHITE, _NOTE)]
 COMBINED = BACKGROUND + GLYPH
 
 # the bitmap the legacy densities are scaled down from
-MASTER_PNG = "icon_out/play/ic_launcher-512.png"
+MASTER_PNG = "icons/launcher/classic.png"
 
 # The icon a fresh install wears, when it is a picture rather than the vectors above: the Vice City one for the
 # GTA VI release (assets/make_vicecity_icon.py). Empty to go back to the mint note. The mint note stays a choice

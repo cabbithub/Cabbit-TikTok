@@ -23,7 +23,7 @@ import java.util.List;
 import java.util.Random;
 
 /**
- * Fat tilcayos running and jumping along a rolling wavy line at the bottom of
+ * Cabbits running and jumping along a rolling wavy line at the bottom of
  * TikTok's screens. Mostly they jump; now and then a scene plays: a hug, a
  * kiss, a triple salute with fireworks, or one enormous leap.
  *

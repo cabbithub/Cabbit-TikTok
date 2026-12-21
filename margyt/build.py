@@ -661,7 +661,7 @@ class Build:
         # the anti-burn eye: two small transparent PNGs, drawn as they are
         for eye in ("burn_eye_open.png", "burn_eye_closed.png"):
             entries.append(("assets/margyt/" + eye, os.path.join(asset_root, eye)))
-        # the fat tilcayo cut out of its background, for the running cats (TilcayoRun);
+        # the cabbit cut out of its background, for the running cats (TilcayoRun);
         # only the base tilcayo_run.png is kept, no extra skins
         entries.append(("assets/margyt/tilcayo_run.png", os.path.join(asset_root, "tilcayo_run.png")))
         # the default font (Nunito, rounded, with Cyrillic) and the chalk hand of the thanks page (Caveat),
@@ -728,35 +728,8 @@ class Build:
 
     #: what ships, in the order the settings show them
     ICONS = [
-        ("grafiti", "Графити"),
-        ("shine", "Блестящий"),
-        ("tiktok", "Косплей на ТикТок"),
-        ("materialyou", "Margyrial You"),
-        ("material3", "Margyrial 3"),
-        ("doodle", "Doodle"),
-        ("glitch", "Глитч"),
-        ("google", "Google"),
-        ("dotted", "Точечная"),
-        ("terminal", "Терминал"),
-        ("yaai", "You are an idiot!"),
-        ("deltamargyt", "Deltamargyt"),
-        ("mteam", "Mteam"),
-        ("deled", "сиводня йа нарисават картино"),
-        ("margytcraft", "MargyTcraft"),
-        ("tigr", "айй тигрр"),
-        ("govno", "че за говно"),
-        ("glamour", "Гламурная"),
-        ("tilcayo", "Толстый тилкайо"),
-        # redrawn in 2.1.0. New ones go at the end: a launcher entry is named
-        # by its place here, and a place that changed would change the icon of
-        # whoever had picked it. The old two stay as they were, under Legacy
-        ("margyrialyou", "Margyrial You"),
-        ("margyrial3", "Margyrial 3"),
-        # 2.3.0: the default is the Vice City picture now, so the mint note is a choice like the others
-        ("classic", "Обычный MargyT"),
-        # 2.3.1: the party hat is the default now, so Vice City is a choice like the others
-        ("vicecity", "Вайс-Сити"),
-        ("party", "Праздничная"),
+        ("classic", "Обычный CabbitTok"),
+        ("tilcayo", "Котозаяц"),
     ]
 
     ICON_PACKAGE = 0x30
@@ -771,21 +744,20 @@ class Build:
         return os.path.join(self.root, artwork.MASTER_PNG)
 
     def _default_icon_layers(self):
-        """The picture default's adaptive layers, 432 px (108 dp at xxxhdpi), or None for the vector note."""
-        if not artwork.DEFAULT_RASTER:
-            return None
-        folder = os.path.join(self.root, artwork.DEFAULT_RASTER)
-        if not all(os.path.exists(os.path.join(folder, n + ".png")) for n in ("background", "foreground", "full")):
-            return None
+        """The default icon's adaptive layers, 432 px (108 dp at xxxhdpi)."""
         from PIL import Image
         import io as _io
+        folder = os.path.join(self.root, "icons", "launcher")
         layers = {}
-        for key, name in (("background", "background"), ("foreground", "foreground"), (None, "full")):
-            with Image.open(os.path.join(folder, name + ".png")) as picture:
-                out = _io.BytesIO()
-                picture.convert("RGBA").resize((432, 432), Image.LANCZOS).save(out, "PNG", optimize=True)
-                layers[key] = out.getvalue()
-        # themed icons (Android 13): the default's own one-colour layer, added with the choices (add_icon_choices)
+        for key, name in (("background", "classic"), ("foreground", None), (None, "classic")):
+            out = _io.BytesIO()
+            if name is None:
+                clear = Image.new("RGBA", (432, 432), (0, 0, 0, 0))
+                clear.save(out, "PNG", optimize=True)
+            else:
+                with Image.open(os.path.join(folder, name + ".png")) as picture:
+                    picture.convert("RGBA").resize((432, 432), Image.LANCZOS).save(out, "PNG", optimize=True)
+            layers[key] = out.getvalue()
         if os.path.exists(os.path.join(folder, "monochrome.png")):
             layers["monochrome_id"] = self._icon_id(self._mono_index(default=True))
         return layers
@@ -852,9 +824,8 @@ class Build:
         """A choice's two adaptive layers at 432 px (108 dp at xxxhdpi), as PNG bytes.
 
         Its own layers when it has a folder of them (icons/<key>/background.png and foreground.png). Otherwise the
-        square picture itself, scaled to fill the middle 72 dp a launcher shows, over a blur of itself reaching to the
-        edges, and an empty foreground: a launcher then masks it to its shape like any other icon. As a plain picture
-        it was put inside a square with margins on most launchers.
+        square picture itself as the background, and an empty foreground: a launcher then masks it to its shape like
+        any other icon.
         """
         from PIL import Image, ImageFilter
         import io as _io
@@ -869,26 +840,20 @@ class Build:
             with Image.open(os.path.join(folder, "background.png")) as bg, Image.open(os.path.join(folder, "foreground.png")) as fg:
                 return (encoded(bg.convert("RGBA").resize((432, 432), Image.LANCZOS)),
                         encoded(fg.convert("RGBA").resize((432, 432), Image.LANCZOS)))
-        if key == "classic":
-            mint = Image.new("RGBA", (432, 432), (0x8D, 0xD1, 0xB0, 255))
-            with Image.open(os.path.join(self.root, "icon_out", "margyt-1024-glyph.png")) as glyph:
-                return encoded(mint), encoded(glyph.convert("RGBA").resize((432, 432), Image.LANCZOS))
         with Image.open(_io.BytesIO(raw)) as picture:
-            picture = picture.convert("RGBA")
-            average = picture.resize((1, 1), Image.LANCZOS).getpixel((0, 0))
-            back = Image.new("RGBA", (432, 432), average[:3] + (255,))
-            back.alpha_composite(picture.resize((432, 432), Image.LANCZOS).filter(ImageFilter.GaussianBlur(18)))
-            middle = picture.resize((300, 300), Image.LANCZOS)
-            back.alpha_composite(middle, (66, 66))
+            full = picture.convert("RGBA").resize((432, 432), Image.LANCZOS)
         clear = Image.new("RGBA", (432, 432), (0, 0, 0, 0))
-        return encoded(back), encoded(clear)
+        return encoded(full), encoded(clear)
 
     def _note_monochrome(self) -> bytes:
-        """The note alone, white: what the choices show when the phone tints icons to its own colours."""
+        """The cabbit alone, white: what the choices show when the phone tints icons to its own colours."""
         from PIL import Image
         import io as _io
-        with Image.open(os.path.join(self.root, "icon_out", "margyt-1024-glyph.png")) as glyph:
-            alpha = glyph.convert("RGBA").resize((432, 432), Image.LANCZOS).split()[3]
+        with Image.open(os.path.join(self.root, "icons", "launcher", "monochrome.png")) as picture:
+            picture = picture.convert("RGBA").resize((432, 432), Image.LANCZOS)
+            alpha = picture.convert("L")
+            if picture.getchannel("A").getextrema()[0] < 255:
+                alpha = Image.eval(Image.composite(alpha, Image.new("L", alpha.size, 0), picture.getchannel("A")), lambda v: v)
         mono = Image.new("RGBA", (432, 432), (255, 255, 255, 0))
         mono.putalpha(alpha)
         out = _io.BytesIO()
@@ -947,15 +912,9 @@ class Build:
         mono_path = "res/margyt/note_mono.png"
         apk.add(mono_path, self._note_monochrome())
         layers = [("note_mono", mono_path, mono_path)]
-        party_mono = os.path.join(self.root, artwork.DEFAULT_RASTER or "", "monochrome.png")
-        if artwork.DEFAULT_RASTER and os.path.exists(party_mono):
-            from PIL import Image
-            import io as _io
-            out = _io.BytesIO()
-            with Image.open(party_mono) as picture:
-                picture.convert("RGBA").resize((432, 432), Image.LANCZOS).save(out, "PNG", optimize=True)
-            apk.add("res/margyt/default_mono.png", out.getvalue())
-            layers.append(("default_mono", "res/margyt/default_mono.png", "res/margyt/default_mono.png"))
+        default_mono_path = "res/margyt/default_mono.png"
+        apk.add(default_mono_path, self._note_monochrome())
+        layers.append(("default_mono", default_mono_path, default_mono_path))
 
         extended = resadd.add_adaptive_icons(arsc.build(), self.ICON_PACKAGE, rows + backs + fronts + layers)
         self.detail("%d icons added to the resource table as package 0x%02X, adaptive with a themed layer from Android 8"

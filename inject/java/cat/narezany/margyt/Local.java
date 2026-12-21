@@ -113,7 +113,7 @@ final class Local {
         add("Его агент пишет и ставит плагины. Нажми, чтобы отключить", "Його агент пише й ставить плагіни. Натисни, щоб вимкнути", "Its agent writes and installs plugins. Tap to disconnect");
         add("Писать плагины через ИИ", "Писати плагіни через ШІ", "Write plugins with AI");
         add("Установи MargyCode и подключи CabbitTok в его настройках. Агент сам напишет плагин и проверит его прямо на телефоне", "Встанови MargyCode і підключи CabbitTok у його налаштуваннях. Агент сам напише плагін і перевірить його прямо на телефоні", "Install MargyCode and connect CabbitTok in its settings. The agent writes the plugin and tests it right on the phone");
-        add("MargyCode не установлен, он есть в Margy Store", "MargyCode не встановлено, він є в Margy Store", "MargyCode isn't installed. It's in Margy Store");
+        add("MargyCode не установлен", "MargyCode не встановлено", "MargyCode isn't installed");
         add("Рамки аватарки", "Рамки аватарки", "Avatar frames");
         add("Рамка вокруг аватарки, её видят все с модом", "Рамка навколо аватарки, її бачать усі з модом", "A frame round your avatar, for everyone with the mod");
         add("Точки на экране, чтобы не тошнило в дороге", "Крапки на екрані, щоб не нудило в дорозі", "Dots on the screen so you don't get sick on the road");
@@ -1608,9 +1608,6 @@ final class Local {
         add("Призрак, замок и чистые ссылки",
                 "Привид, замок і чисті посилання",
                 "Ghost, lock and clean links");
-        add("MD3 чат",
-                "MD3 чат",
-                "MD3 chat");
         add("Ambient",
                 "Ambient",
                 "Ambient");
@@ -1626,9 +1623,12 @@ final class Local {
         add("Кнопки пружинят, списки плавно появляются",
                 "Кнопки пружинять, списки плавно з'являються",
                 "Buttons spring, lists ease in");
-        add("Переписка в формах Material 3",
-                "Листування у формах Material 3",
-                "Chats in Material 3 shapes");
+        add("Чат в стиле TikTok",
+                "Чат у стилі TikTok",
+                "Chat in TikTok style");
+        add("Переписка в стиле TikTok",
+                "Листування у стилі TikTok",
+                "Chats in TikTok style");
         add("Файл обновления пуст.",
                 "Файл оновлення порожній.",
                 "The update file is empty.");
@@ -1782,9 +1782,9 @@ final class Local {
         add("Настроить", "Налаштувати", "Set up");
         add("Не получилось открыть картинку", "Не вдалося відкрити картинку", "Couldn't open the picture");
         add("О версии", "Про версію", "About this version");
-        add("Облегчает мод для слабых телефонов. Стекло и Fluent рисуются без живого размытия, градиент Вайс-Сити становится ровным цветом, выключаются вращение аватарок, размытие движения и анимации интерфейса, а Ambient и поиск рекламы по звуку по умолчанию выключены.\n\nНа телефонах, которые умеют только 32 бита, режим включён сам, но его можно выключить. Часть изменений применится после перезапуска.",
-                "Полегшує мод для слабких телефонів. Скло й Fluent малюються без живого розмиття, градієнт Вайс-Сіті стає рівним кольором, вимикаються обертання аватарок, розмиття руху й анімації інтерфейсу, а Ambient і пошук реклами за звуком типово вимкнені.\n\nНа телефонах, які вміють лише 32 біти, режим увімкнений сам, але його можна вимкнути. Частина змін застосується після перезапуску.",
-                "Makes the mod lighter for weak phones. Glass and Fluent are drawn without live blur, the Vice City gradient becomes a flat colour, avatar spinning, motion blur and interface animations are turned off, and Ambient and listening for ads are off by default.\n\nOn phones that can only run 32-bit, this mode is on by itself, but it can be turned off. Some changes apply after a restart.");
+        add("Облегчает мод для слабых телефонов. Живое размытие и тяжёлая анимация выключаются, вращение аватарок и размытие движения тоже, а Ambient и поиск рекламы по звуку по умолчанию выключены.\n\nНа телефонах, которые умеют только 32 бита, режим включён сам, но его можно выключить. Часть изменений применится после перезапуска.",
+                "Полегшує мод для слабких телефонів. Живе розмиття й важка анімація вимикаються, обертання аватарок і розмиття руху також, а Ambient і пошук реклами за звуком типово вимкнені.\n\nНа телефонах, які вміють лише 32 біти, режим увімкнений сам, але його можна вимкнути. Частина змін застосується після перезапуску.",
+                "Makes the mod lighter for weak phones. Live blur and heavy animation are turned off, along with avatar spinning and motion blur, and Ambient and listening for ads are off by default.\n\nOn phones that can only run 32-bit, this mode is on by itself, but it can be turned off. Some changes apply after a restart.");
         add("Общение", "Спілкування", "Messaging");
         add("Подтверждаю аккаунт, это займёт до минуты", "Підтверджую акаунт, це займе до хвилини", "Verifying the account, this takes up to a minute");
         add("Поиск", "Пошук", "Search");

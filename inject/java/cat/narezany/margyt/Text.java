@@ -164,14 +164,12 @@ final class Text {
     static final String THEME_PRESET_BLUE = pick("Синий пресет",
             "Синій пресет", "Blue preset");
     static final String NEW = pick("НОВОЕ", "НОВЕ", "NEW");
-    static final String THEME_PRESET_VICE = pick("Вайс-Сити (GTA VI)",
-            "Вайс-Сіті (GTA VI)", "Vice City (GTA VI)");
     static final String THEME_RESET = pick("Сбросить к теме TikTok",
             "Скинути до теми TikTok", "Reset to TikTok theme");
     static final String THEME_PRESETS = pick("Готовые темы", "Готові теми", "Theme presets");
-    static final String THEME_PRESETS_NOTE = pick("Классическая, синяя, Вайс-Сити или исходная тема TikTok",
-            "Класична, синя, Вайс-Сіті або початкова тема TikTok",
-            "Classic, blue, Vice City or original TikTok theme");
+    static final String THEME_PRESETS_NOTE = pick("Классическая, синяя или исходная тема TikTok",
+            "Класична, синя або початкова тема TikTok",
+            "Classic, blue or original TikTok theme");
     static final String OPEN_TTCUZ_SITE = pick("Инструкции на сайте CabbitTok",
             "Інструкції на сайті CabbitTok", "Instructions on the CabbitTok site");
     static final String THEME_COLOURS = pick("Цвета интерфейса",
@@ -266,20 +264,10 @@ final class Text {
     static final String LOADING_INDICATOR = pick("Индикатор загрузки", "Індикатор завантаження", "Loading indicator");
     static final String LOADING_STYLE_NOTE = pick("Значок загрузки в стиле интерфейса.", "Значок завантаження в стилі інтерфейсу.", "The loading sign in the interface’s style.");
 
-    static final String LOADING_NOTE = pick("Фигуры Material 3 вместо двух кружков TikTok.", "Фігури Material 3 замість двох кружечків TikTok.", "Material 3 shapes instead of TikTok's two dots.");
-
     static final String ROUND_CARDS = pick(
             "Скруглённые карточки видео", "Заокруглені картки відео", "Rounded video cards");
 
-    static final String THEME_MATERIAL = pick(
-            "Цвета своего телефона", "Кольори свого телефона", "Your phone's own colours");
-
-    static final String THEME_OLD = pick(
-            "Нужен Android 12 или новее: раньше у телефона нет своей палитры.",
-            "Потрібен Android 12 або новіший: раніше телефон не має своєї палітри.",
-            "Needs Android 12 or newer: before that a phone has no palette of its own.");
-
-    static final String THEME_NOTE = pick("Перекрашивает то же, что TikTok меняет при смене темы.", "Перефарбовує те саме, що TikTok міняє при зміні теми.", "Recolours what TikTok itself changes between themes.");
+    static final String THEME_NOTE = pick("Цвета оформления поверх темы TikTok.", "Кольори оформлення поверх теми TikTok.", "Colours for the look on top of TikTok's theme.");
 
     static final String BACKGROUND = pick(
             "Играть в фоне", "Грати у фоні", "Play in the background");
@@ -615,14 +603,6 @@ final class Text {
     static final String NEW_PROFILE = pick("Новый вид профиля TikTok", "Новий вигляд профілю TikTok",
             "TikTok's new profile look");
 
-    static final String NAV_CAPSULE = pick("Material 3: нижняя панель", "Material 3: нижня панель", "Material 3: tab bar");
-
-    static final String MD3_FEED = pick("Material 3: лента", "Material 3: стрічка", "Material 3: feed");
-    static final String MD3_PROFILE = pick("Material 3: профиль", "Material 3: профіль", "Material 3: profile");
-    static final String MD3_ICONS = pick("Округлые иконки", "Округлі іконки", "Rounded icons");
-    static final String MD3_INBOX = pick("Material 3: входящие", "Material 3: вхідні", "Material 3: inbox");
-    static final String DESIGN_COMMENTS = pick("Material 3: комментарии", "Material 3: коментарі", "Material 3: comments");
-
     static final String TAB_READ_ALL = pick("Прочитать все?", "Прочитати все?", "Mark all as read?");
     static final String TAB_READ_ALL_NOTE = pick(
             "Число на кнопке пропадёт и вернётся, когда придёт что-то новое.",
@@ -658,7 +638,6 @@ final class Text {
 
     static final String FUN = pick("Смешнявки", "Смішнявки", "Silly things");
     static final String FUN_LAG = pick("Лаги", "Лаги", "Lag");
-    static final String FUN_SLOP = pick("Материал слоп", "Матеріал слоп", "Material Slop");
     static final String LAG_NOTE = pick("ну лаги че еще", "ну лаги шо ще", "well, lag, what else");
     static final String LAG_TITLE = pick("Приложение CabbitTok не отвечает", "Додаток CabbitTok не відповідає", "CabbitTok isn't responding");
     static final String LAG_QUESTION = pick("Закрыть приложение?", "Закрити додаток?", "Close app?");
@@ -911,7 +890,7 @@ final class Text {
     static final String SEARCH_NONE = pick("Ничего не найдено", "Нічого не знайдено", "Nothing found");
     static final String SEARCH_REGION = pick("Страна и регион", "Країна та регіон", "Country and region");
     static final String SEARCH_ACCENT = pick("Цвет, палитра, сердечко", "Колір, палітра, сердечко", "Colour, palette, heart");
-    static final String SEARCH_THEME = pick("Светлая, тёмная и Material-тема", "Світла, темна та Material-тема", "Light, dark and Material theme");
+    static final String SEARCH_THEME = pick("Светлая, тёмная тема и свои цвета", "Світла, темна тема та свої кольори", "Light, dark and custom colours");
     static final String SEARCH_FEED = pick("Реклама, трансляции и фото-посты", "Реклама, трансляції та фото-пости", "Ads, live rooms and slideshows");
     static final String SEARCH_VIDEO = pick("Звук, перемотка, дата и anti-burn", "Звук, перемотування, дата та anti-burn", "Sound, seek, date and anti-burn");
     static final String SEARCH_DOWNLOADS = pick("Видео, аватар и стикеры", "Відео, аватар і стікери", "Video, avatar and stickers");
@@ -1057,11 +1036,11 @@ final class Text {
             "Вышла версия", "Вийшла версія", "There is a version");
 
     static final String UPDATE_GET = pick("Скачать", "Завантажити", "Get it");
-    static final String UPDATE_IN_STORE = pick("Обновления выходят в Margy Store, данные остаются.", "Оновлення виходять у Margy Store, дані лишаються.", "Updates come out in Margy Store, and your data stays.");
+    static final String UPDATE_IN_STORE = pick("Обновления выходят на GitHub, данные остаются.", "Оновлення виходять на GitHub, дані лишаються.", "Updates come out on GitHub, and your data stays.");
     static final String UPDATE_GET_STORE = pick(
-            "Margy Store у тебя ещё нет, его можно скачать отсюда.", "Margy Store у тебе ще немає, його можна завантажити звідси.", "You don't have Margy Store yet; get it here.");
-    static final String UPDATE_OPEN_STORE = pick("Открыть Margy Store", "Відкрити Margy Store", "Open Margy Store");
-    static final String UPDATE_DOWNLOAD_STORE = pick("Скачать Margy Store", "Завантажити Margy Store", "Get Margy Store");
+            "Обновление для CabbitTok можно скачать отсюда.", "Оновлення для CabbitTok можна завантажити звідси.", "You can download the CabbitTok update here.");
+    static final String UPDATE_OPEN_STORE = pick("Открыть GitHub", "Відкрити GitHub", "Open GitHub");
+    static final String UPDATE_DOWNLOAD_STORE = pick("Скачать с GitHub", "Завантажити з GitHub", "Get it from GitHub");
 
     static final String UPDATE_LATER = pick("Назад", "Назад", "Back");
 
@@ -1379,11 +1358,9 @@ final class Text {
     }
     // The pages of the settings, and what each is for.
     static final String PAGE_STYLE = pick("Стиль и значок", "Стиль і значок", "Style and icon");
-    static final String PAGE_STYLE_NOTE = pick("Material 3, Liquid Glass или Fluent и значок на рабочем столе", "Material 3, Liquid Glass або Fluent і значок на робочому столі", "Material 3, Liquid Glass or Fluent, and the home screen icon");
+    static final String PAGE_STYLE_NOTE = pick("Значок на рабочем столе и оформление", "Значок на робочому столі та оформлення", "The home screen icon and look");
     static final String PAGE_ACCENT_NOTE = pick("Цвет кнопок, вкладок и переключателей", "Колір кнопок, вкладок і перемикачів", "The colour of buttons, tabs and switches");
-    static final String MD3_TIKTOK = pick("TikTok в стиле Material 3", "TikTok у стилі Material 3", "TikTok in Material 3 style");
-    static final String PAGE_MD3_NOTE = pick("Панель, лента, профиль, входящие и комментарии", "Панель, стрічка, профіль, вхідні й коментарі", "Tab bar, feed, profile, inbox and comments");
-    static final String PAGE_THEME_NOTE = pick("Цвета фона и текста, цвета телефона и AMOLED", "Кольори фону й тексту, кольори телефона та AMOLED", "Background and text colours, the phone's palette and AMOLED");
+    static final String PAGE_THEME_NOTE = pick("Цвета фона и текста и AMOLED", "Кольори фону й тексту та AMOLED", "Background and text colours and AMOLED");
     static final String PAGE_FONT_NOTE = pick("Шрифт для всего TikTok", "Шрифт для всього TikTok", "A typeface for all of TikTok");
     static final String PAGE_BADGES_NOTE = pick("Твои значки, их порядок и подтверждение аккаунта", "Твої значки, їх порядок і підтвердження акаунта", "Your badges, their order and proving the account");
     static final String PAGE_GRADIENT_NOTE = pick("Цветной ник, который видят все с CabbitTok", "Кольоровий нік, який бачать усі з CabbitTok", "A coloured name everyone with CabbitTok sees");
@@ -1477,9 +1454,9 @@ final class Text {
             pick("Все функции мода собраны в одном месте: профиль → меню → настройки TikTok → CabbitTok. Разделы открываются с главной страницы, а поиск сверху находит любую настройку.",
                     "Усі функції мода зібрано в одному місці: профіль → меню → налаштування TikTok → CabbitTok. Розділи відкриваються з головної сторінки, а пошук угорі знаходить будь-яке налаштування.",
                     "Every feature of the mod lives in one place: profile → menu → TikTok settings → CabbitTok. Sections open from the main page, and the search at the top finds any setting."),
-            pick("В «Оформлении» выбирается стиль: Material 3, Liquid Glass или Fluent, а ещё акцент, тема и шрифт. Экраны TikTok переделываются под выбранный стиль там же.",
-                    "В «Оформленні» обирається стиль: Material 3, Liquid Glass або Fluent, а ще акцент, тема й шрифт. Екрани TikTok переробляються під обраний стиль там само.",
-                    "Appearance is where you pick the style: Material 3, Liquid Glass or Fluent, plus the accent, theme and font. TikTok's own screens follow the style there too."),
+            pick("В «Оформлении» выбираются акцент, тема, шрифт и значок приложения. Экраны TikTok остаются в своём родном стиле.",
+                    "В «Оформленні» обираються акцент, тема, шрифт і значок застосунку. Екрани TikTok лишаються у своєму рідному стилі.",
+                    "Appearance is where you pick the accent, theme, font and app icon. TikTok's own screens keep their native look."),
             pick("Долгое нажатие на «Поделиться» под видео открывает доп. опции: скачать видео без водяного знака, звук или кадр, скорость и скрыть автора. Скачать можно любое видео, даже если автор запретил.",
                     "Довге натискання на «Поділитися» під відео відкриває дод. опції: завантажити відео без водяного знака, звук або кадр, швидкість і приховати автора. Завантажити можна будь-яке відео, навіть якщо автор заборонив.",
                     "A long press on Share under a video opens more options: download the video without a watermark, the sound or a frame, the speed and hiding the author. Any video can be saved, even when its author turned that off."),

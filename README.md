@@ -3,16 +3,13 @@
 <img src="assets/banner.png" alt="CabbitTok" width="640">
 
 **A TikTok mod for Android.**
-CabbitTok by cabbitstiktok (Козявка), built on MargyT by @narezany.
+CabbitTok by cabbitstiktok (Козявка).
 Built from the official apk with the patches in this repository.
 
-[![release](https://img.shields.io/badge/release-2.5.1-8DD1B0?style=flat-square)](https://git.narez.xyz/narezany/MargyT/releases)
-[![tiktok](https://img.shields.io/badge/TikTok-47.9.3-8DD1B0?style=flat-square)](#building-it-yourself)
-[![store](https://img.shields.io/badge/install-Margy%20Store-8DD1B0?style=flat-square)](https://margy.narez.xyz)
-[![channel](https://img.shields.io/badge/channel-margytiktok-8DD1B0?style=flat-square)](https://t.me/margytiktok)
-[![forum](https://img.shields.io/badge/forum-margeletforum-8DD1B0?style=flat-square)](https://t.me/margeletforum)
-[![plugins](https://img.shields.io/badge/plugins-docs-8DD1B0?style=flat-square)](docs/plugins.md)
-[![licence](https://img.shields.io/badge/licence-GPL--3.0%20%2B%20terms-8DD1B0?style=flat-square)](#licence)
+[![release](https://img.shields.io/badge/release-0.2.1-FE2C55?style=flat-square)](https://github.com/cabbithub/Cabbit-TikTok/releases)
+[![tiktok](https://img.shields.io/badge/TikTok-47.9.3-FE2C55?style=flat-square)](#building-it-yourself)
+[![plugins](https://img.shields.io/badge/plugins-docs-FE2C55?style=flat-square)](docs/plugins.md)
+[![licence](https://img.shields.io/badge/licence-GPL--3.0%20%2B%20terms-FE2C55?style=flat-square)](#licence)
 
 </div>
 
@@ -22,10 +19,9 @@ Keeps TikTok's own package, `com.zhiliaoapp.musically`, so it goes in **instead
 of** the official app rather than beside it: uninstall TikTok first, then
 install this. arm64 only. No root.
 
-The easy way in is **[Margy Store](https://margy.narez.xyz)**: it fetches the
-official TikTok, applies the patch on the phone and keeps the mod up to date.
-The finished apk and the `.mpatch` are also on the
-[releases page](https://git.narez.xyz/narezany/MargyT/releases).
+The finished apk is on the
+[releases page](https://github.com/cabbithub/Cabbit-TikTok/releases). It can
+also be built from the official TikTok apk with the steps below.
 
 Everything the mod adds is under **Settings and privacy → CabbitTok**, the first
 row, and a long press on **Home** opens its quick settings. There is no second
@@ -84,12 +80,12 @@ phone shows is only ever what the server agreed to.
 <details>
 <summary><b>Looks</b></summary>
 
-The mod's own settings keep TikTok's native design: plain rows, TikTok's
-colours and its own switch. There is no Material 3, Liquid Glass or Fluent
-style to pick any more; the feed, profile, inbox, comments and chat stay in
-TikTok's own look as well. What remains is the colour themes (including Vice
-City), interface animations, motion blur, a rounded Nunito font, TikTok in
-full screen without the status bar, and an anti burn-in mode.
+The mod's own settings keep TikTok's native design: plain rows, flat 8dp
+tiles, TikTok's colours and its own switch. There is no Material 3, Liquid
+Glass or Fluent style to pick any more; the feed, profile, inbox, comments and
+chat stay in TikTok's own look as well. What remains is the colour themes,
+interface animations, motion blur, a rounded Nunito font, TikTok in full
+screen without the status bar, and an anti burn-in mode.
 </details>
 
 <details>
@@ -117,8 +113,8 @@ mailbox of the mod's own carries news and invitations.
 <details>
 <summary><b>Silly things</b></summary>
 
-Tilcayos running over the screen that can be petted and fed, in eleven skins;
-a fake Android "app not responding" prank; "Material Slop"; the mini game
+Cabbits running over the screen that can be petted and fed;
+a fake Android "app not responding" prank; the mini game
 **Narezany vs Selfcoding**. All of it off by default.
 </details>
 
@@ -127,7 +123,7 @@ a fake Android "app not responding" prank; "Material Slop"; the mini game
 
 Small fixes arrive without a new version: a signed `.mtp` patch from the
 server, checked against a key built into the mod, for one exact release. A new
-version still goes through the store or the updater.
+version still goes through the updater.
 </details>
 
 <details>
@@ -321,8 +317,7 @@ the mark. `getNickname()` comes back with one invisible character on the end,
 the text is caught on its way into a `TextView`, and the character becomes a
 picture.
 
-The badges themselves come from the MargyT server (`server/badges.py`, served
-at `margy.narez.xyz/api`), read at startup and again every few minutes, and
+The badges themselves come from the badge server (`server/badges.py`), read at startup and again every few minutes, and
 kept on disk so they are there before the network answers. Adding one is a row
 on the server: no new build, no update for anybody. Badges are earned, given
 by codes, bought with Margy coins, or handed out for proving an account is
@@ -341,7 +336,7 @@ offer comes back the next time TikTok starts, not five minutes later.
 
 An update does not have to be the whole apk. `margyt/delta.py` makes an
 `.mpatch` from the base TikTok to the finished mod, about a fifth of the size,
-and Margy Store applies it on the phone and checks the result against the
+and the patcher applies it on the phone and checks the result against the
 release's hash.
 
 Handing an apk to the installer needs a content uri rather than a path, which
@@ -360,7 +355,7 @@ files, and the switch loads it with `DexClassLoader` and starts calling its
 hooks. There is no storage permission involved: the document picker is the only
 way in.
 
-Margy's plugins are Python, and these are not, for a reason that is about
+The earlier plugins are Python, and these are not, for a reason that is about
 repacking rather than taste — a Python runtime goes into a fork at build time,
 and this is somebody else's apk. The format is the same shape with a dex where
 the `main.py` would be.
@@ -383,19 +378,17 @@ the manifest, every hook, and what is deliberately not there.
 <details>
 <summary><b>Its own name and icon</b></summary>
 
-`CabbitTok`, in the mint the whole line uses — `#8DD1B0`, straight off the Margy
-banner — with a white note where Margy has a white paper plane.
+`CabbitTok`, with the cabbit from `icons/launcher` — `classic.png`,
+`tilcayo.png` and the one-colour `monochrome.png` for themed icons.
 
-The icon is not added as a new resource; the files behind TikTok's own icon are
-rewritten where they lie. The adaptive icon's two layers become vector
-drawables compiled by this repository, and each legacy density gets a bitmap
-scaled to exactly the size the one it replaces was. The resource id, the table
-entry and the density each file was chosen for never move.
+The launcher entry is not added as a new resource; the mod adds icon aliases
+whose adaptive layers are built from those pictures, and each legacy density
+gets a rounded bitmap. The package name, resource ids TikTok already uses and
+the rest of its resource table never move.
 
-The same rule covers everything the mod draws. The badge and the Material icons
-on the settings screen are compiled into the mod's own dex as base64 PNGs
-rather than added to `res/`, because adding one resource means rewriting a
-25 MB resource table.
+The same rule covers everything the mod draws. The settings glyphs are
+compiled into the mod's own dex as base64 PNGs rather than added to `res/`,
+because adding one resource means rewriting a 25 MB resource table.
 </details>
 
 <details>
@@ -590,12 +583,11 @@ and the signer are downloaded into `tools/` on the first run, each pinned to a
 version. And a **universal** apk of TikTok **47.9.3**, the version the current
 patches are written against — on APKMirror the variant of type **APK**, not
 **BUNDLE**, `arm64-v8a`, `nodpi`. A split has no resource table of its own to
-read. The exact apk the releases are built from is also at
-`https://margy.narez.xyz/original/tiktok-47-9-3.apk`.
+read.
 
 ```bash
-git clone https://git.narez.xyz/narezany/MargyT
-cd MargyT
+git clone https://github.com/cabbithub/Cabbit-TikTok
+cd Cabbit-TikTok
 MARGYT_ART=1 ./build.sh path/to/tiktok-47-9-3.apk
 ```
 
@@ -632,7 +624,7 @@ To move the brand colour everywhere, including the pictures the palette cannot
 reach while the app runs:
 
 ```bash
-./build.sh path/to/tiktok.apk --accent 8DD1B0
+./build.sh path/to/tiktok.apk --accent FE2C55
 ```
 
 Everything the build produces is made for the apk's own minSdk, and it checks:
@@ -691,13 +683,13 @@ only thing here that wants aapt2.
 | `margyt/delta.py` | makes and applies `.mpatch` updates |
 | `native/margyhook/` | the runtime hook library, built on LSPlant |
 | `third_party/lsplant/` | the built library and the licences of what it links |
-| `server/` | the MargyT server: badges, frames, gifts, coins, codes, hotfixes, the Telegram bot |
-| `patcher/` | the old Margy Patcher, and `catalog.json`, the list of releases Margy Store reads |
+| `server/` | the optional badge server: badges, frames, gifts, coins, codes, hotfixes, the Telegram bot |
+| `patcher/` | the old Margy Patcher, and `catalog.json` |
 | `inject/java/` | the mod itself: its screen, and the methods the rewrites land in |
 | `version.json` | what the latest release is, read from here by every install |
 | `docs/plugins.md` | the plugin format, the hooks, and the honest part about safety |
 | `examples/hello/` | a plugin small enough to read in a minute |
-| `icons/` | the Material icons the settings screen draws, Apache 2.0 |
+| `icons/` | the Material glyphs the settings screen draws, Apache 2.0; launcher art in `icons/launcher/` |
 | `icon_out/` | the app icon: the 512px master the build scales from, and the density set |
 | `tests/` | the fixture apk and what is asserted about it |
 

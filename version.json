@@ -1,9 +1,9 @@
 {
   "_comment": "What the app checks to know whether it is out of date. It reads this from the project's own git server at startup and every five minutes; the badges come from the same box.",
-  "version": "0.2",
+  "version": "0.2.1",
   "title": "CabbitTok",
-  "url": "https://github.com/cabbithub/Cabbit-TikTok/releases/download/v0.2/CabbitTok-v0.2.apk",
-  "notes": "CabbitTok 0.2",
-  "notes_ru": "CabbitTok 0.2",
-  "notes_uk": "CabbitTok 0.2"
+  "url": "https://github.com/cabbithub/Cabbit-TikTok/releases/download/v0.2.1/CabbitTok-v0.2.1.apk",
+  "notes": "CabbitTok 0.2.1 — native TikTok look, all sections open, CabbitTok icons and котозаяц wording",
+  "notes_ru": "CabbitTok 0.2.1 — родной стиль TikTok, все разделы открываются, значки CabbitTok и котозаяц",
+  "notes_uk": "CabbitTok 0.2.1 — рідний стиль TikTok, усі розділи відкриваються, значки CabbitTok і котозаєць"
 }
