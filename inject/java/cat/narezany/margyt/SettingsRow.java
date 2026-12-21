@@ -182,6 +182,7 @@ public final class SettingsRow implements Application.ActivityLifecycleCallbacks
         Plugins.onActivityPaused(activity);
         MotionCues.paused(activity);
         Tutorial.paused(activity);
+        MascotTour.paused(activity);
         Screen.gone(activity);
     }
 

@@ -1,9 +1,9 @@
 {
   "_comment": "What the app checks to know whether it is out of date. It reads this from GitHub at startup and every five minutes; the badges come from the CabbitTok badge server.",
-  "version": "0.2.2",
+  "version": "0.2.3",
   "title": "CabbitTok",
-  "url": "https://github.com/cabbithub/Cabbit-TikTok/releases/download/v0.2.2/CabbitTok-v0.2.2.apk",
-  "notes": "CabbitTok 0.2.2 — new badge server, Telegram channel, vertical settings, blue accent",
-  "notes_ru": "CabbitTok 0.2.2 — новый сервер значков, телеграм-канал, вертикальные настройки, синий акцент",
-  "notes_uk": "CabbitTok 0.2.2 — новий сервер значків, телеграм-канал, вертикальні налаштування, синій акцент"
+  "url": "https://github.com/cabbithub/Cabbit-TikTok/releases/download/v0.2.3/CabbitTok-v0.2.3.apk",
+  "notes": "CabbitTok 0.2.3 — first-run 3D mascot tour with Котокролик",
+  "notes_ru": "CabbitTok 0.2.3 — обучение при первом запуске с 3D-Котокроликом",
+  "notes_uk": "CabbitTok 0.2.3 — навчання під час першого запуску з 3D-Котокроликом"
 }

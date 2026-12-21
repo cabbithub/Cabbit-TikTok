@@ -17,8 +17,8 @@ import shutil
 import time
 from typing import Dict, List, Optional
 
-from . import accent as accent_module, artwork, prerecolour, dexcache, dexpatch, icon as icon_module, manifest as manifest_module, nightly, resadd, widget
-from .apkzip import Apk, STORED
+from . import accent as accent_module, artwork, mascot as mascot_module, prerecolour, dexcache, dexpatch, icon as icon_module, manifest as manifest_module, nightly, resadd, widget
+from .apkzip import Apk, DEFLATED, STORED
 from .arsc import Arsc
 from . import axml as axml_module
 from .axml import Axml
@@ -688,6 +688,16 @@ class Build:
             # stored rather than deflated: a font and a sound are both read
             # straight out of the apk, and neither can be read compressed
             apk.add(destination, raw, STORED)
+            self.detail("%s: %d kB" % (destination, len(raw) // 1024))
+        # the onboarding mascot: a flat mesh and two small JPEGs built from
+        # assets/cat/cat.glb. Read through AssetManager.open(), so compressed
+        # entries are fine and keep the apk a good deal smaller.
+        mascot_files = mascot_module.prepare(self.root, os.path.join(self.workspace, "mascot"))
+        for name, key in (("cat.mesh", "mesh"), ("cat_base.jpg", "base"), ("cat_mr.jpg", "roughness")):
+            with open(mascot_files[key], "rb") as handle:
+                raw = handle.read()
+            destination = "assets/margyt/cat/" + name
+            apk.add(destination, raw, DEFLATED)
             self.detail("%s: %d kB" % (destination, len(raw) // 1024))
 
     def add_prerecoloured(self, apk: Apk) -> None:

@@ -1811,5 +1811,8 @@ final class Local {
         add("Привязать аккаунт TikTok к Margy ID. Единый аккаунт для сервисов Margy, значок выдаётся сразу после привязки.",
                 "Прив’язати акаунт TikTok до Margy ID. Єдиний акаунт для сервісів Margy, значок видається одразу після прив’язки.",
                 "Link your TikTok account to Margy ID. A single account for Margy services, with the badge granted right away.");
+        add("О моде", "Про мод", "About the mod");
+        add("Показать обучение снова", "Показати навчання знову", "Show the tour again");
+        add("Котокролик — потяни, чтобы повернуть", "Котокролик — потягни, щоб повернути", "Kotokrolyk — drag to rotate");
     }
 }

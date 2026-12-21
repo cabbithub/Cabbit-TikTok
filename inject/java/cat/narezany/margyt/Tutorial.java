@@ -22,15 +22,30 @@ final class Tutorial {
         if (!"com.ss.android.ugc.aweme.main.MainActivity".equals(name)
                 && !SettingsRow.SETTINGS_ACTIVITY.equals(name)
                 && !(activity instanceof SettingsActivity)) return;
+        // The mascot onboarding owns the first run on the settings screen.
+        if (MascotTour.pending(activity) && activity instanceof SettingsActivity) return;
         if (finished(activity) && CrashConsent.asked(activity)) return;
         WeakReference<Activity> target = new WeakReference<Activity>(activity);
         activity.getWindow().getDecorView().postDelayed(() -> {
             Activity current=target.get();
             if (current == null || current != Screen.now() || current.isFinishing() || current.isDestroyed()
                     || !current.getWindow().getDecorView().hasWindowFocus()) return;
+            if (MascotTour.pending(current)) {
+                // Crash reporting is still asked on the host screen first; the
+                // mascot waits until the settings screen is actually opened.
+                if (!(current instanceof SettingsActivity) && !CrashConsent.asked(current)) {
+                    CrashConsent.show(current, null);
+                }
+                return;
+            }
             if (!CrashConsent.asked(current)) { CrashConsent.show(current,() -> afterConsent(current)); return; }
             if (!finished(current)) show(current);
         },900L);
+    }
+
+    static boolean isShowing() {
+        Dialog dialog = open.get();
+        return dialog != null && dialog.isShowing();
     }
 
     private static boolean finished(Activity activity) {
@@ -99,7 +114,11 @@ final class Tutorial {
     }
 
     private static void finish(Activity activity) {
-        activity.getSharedPreferences(Margy.PREFS,Context.MODE_PRIVATE).edit().putBoolean(DONE,true).apply();
+        markDone(activity);
+    }
+
+    static void markDone(Context context) {
+        context.getSharedPreferences(Margy.PREFS,Context.MODE_PRIVATE).edit().putBoolean(DONE,true).apply();
     }
 
     static void paused(Activity activity) {

@@ -63,6 +63,7 @@ STUBS = {
     'cat/narezany/margyt/Screen.java': '''package cat.narezany.margyt; class Screen {
         static android.app.Activity current;static android.app.Activity now(){return current;} }''',
     'cat/narezany/margyt/Motion.java': 'package cat.narezany.margyt; class Motion {static void enter(android.view.View v,float d) {}}',
+    'cat/narezany/margyt/MascotTour.java': 'package cat.narezany.margyt; class MascotTour {static boolean pending(android.content.Context c){return false;}}',
     'cat/narezany/margyt/CrashConsent.java': '''package cat.narezany.margyt; class CrashConsent {
         static boolean asked=true; static int shown; static Runnable pending;
         static boolean asked(android.content.Context c){return asked;}

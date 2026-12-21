@@ -709,10 +709,12 @@ public class SettingsActivity extends Activity {
             Badges.refresh();
         }
         if(root!=null && column!=null)rebuild();
+        MascotTour.maybeShow(this);
     }
 
     @Override protected void onPause(){
         navigating=false;
+        MascotTour.paused(this);
         if(column!=null){column.animate().withEndAction(null).cancel();column.setAlpha(1f);column.setTranslationX(0f);}
         super.onPause();
     }
@@ -835,6 +837,7 @@ public class SettingsActivity extends Activity {
             if (Badges.freeStillOpen() && !Mine.hasFree()) column.addView(freeBanner());
             column.addView(groupNavigation());
             column.addView(wrap(actionRow("info",Local.of("Обучение"),null,() -> Tutorial.show(this))));
+            column.addView(wrap(actionRow("info",Text.MASCOT_TOUR_AGAIN,null,() -> MascotTour.show(this))));
             LinearLayout performance = card();
             View row = liveToggleRow("speed", Local.of("Режим производительности"), DevicePerformance.light(),
                     on -> { DevicePerformance.setLight(on); rebuild(); });
@@ -7342,9 +7345,10 @@ column.addView(section(Text.FUN_TILCAYO_RUN));
     }
 
     private void aboutPanel() {
-        Panel.with(this, skin, "CabbitTok " + Version.MOD)
+        Panel.with(this, skin, Local.of("О моде") + " · CabbitTok " + Version.MOD)
                 .text((Version.NAME.length() > 0 ? Version.NAME + "\n" : "") + "TikTok " + Version.TIKTOK + "\n\n" + Text.MADE_BY)
                 .primary(Local.of("Проверить обновления"), () -> Updater.check(this, true))
+                .quiet(Local.of("Показать обучение снова"), () -> MascotTour.show(this))
                 .quiet(Text.BACKUP_EXPORT, this::createBackup)
                 .quiet(Text.BACKUP_IMPORT, this::pickBackup)
                 .quiet(Text.CLOSE, null).show();

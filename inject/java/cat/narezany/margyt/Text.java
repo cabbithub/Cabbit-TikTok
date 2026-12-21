@@ -1474,6 +1474,36 @@ final class Text {
                     "Hold Home at the bottom for quick settings: motion sickness, performance, ghost and sponsor block. If the phone stutters, turn on performance mode. When a setting needs a restart, a button appears at the bottom. The tour reopens from the CabbitTok main page.")};
     static final String[] TUTORIAL_PAGES = {null, "#1", null, "#9", "streaks", "#2", null};
 
+    // First-run onboarding with the 3D mascot. Five short steps, in the same
+    // three languages as the rest of the mod; the mascot's name stays the same
+    // in Russian and Ukrainian and is transliterated in English.
+    static final String MASCOT_TOUR_NAME = pick("Котокролик", "Котокролик", "Kotokrolyk");
+    static final String MASCOT_TOUR_KICKER = pick("Знакомство с CabbitTok", "Знайомство з CabbitTok", "Getting to know CabbitTok");
+    static final String MASCOT_TOUR_DRAG_HINT = pick("Потяни, чтобы повернуть", "Потягни, щоб повернути", "Drag to rotate");
+    static final String MASCOT_TOUR_AGAIN = pick("Показать обучение снова", "Показати навчання знову", "Show the tour again");
+    static final String[] MASCOT_TOUR_TITLES = {
+            pick("Привет! Я Котокролик", "Привіт! Я Котокролик", "Hi! I'm Kotokrolyk"),
+            pick("Разделы и поиск", "Розділи й пошук", "Sections and search"),
+            pick("Оформление", "Оформлення", "Appearance"),
+            pick("Приватность и защита", "Приватність і захист", "Privacy and security"),
+            pick("Значки, канал и обновления", "Значки, канал і оновлення", "Badges, channel and updates")};
+    static final String[] MASCOT_TOUR_WORDS = {
+            pick("Я котокролик — котозаяц CabbitTok. Помогу быстро разобраться, где что лежит: листай шаги или пропусти обучение, если уже всё знаешь.",
+                    "Я котокролик — котозаєць CabbitTok. Допоможу швидко розібратися, де що лежить: гортай кроки або пропусти навчання, якщо вже все знаєш.",
+                    "I'm a cabbit — the CabbitTok mascot. I'll show you around quickly: flip through the steps or skip the tour if you already know your way."),
+            pick("Все разделы CabbitTok собраны на одной странице и идут сверху вниз. Строка поиска вверху находит нужную настройку по названию или описанию.",
+                    "Усі розділи CabbitTok зібрано на одній сторінці, і вони йдуть згори вниз. Рядок пошуку вгорі знаходить потрібне налаштування за назвою чи описом.",
+                    "All CabbitTok sections live on one page, stacked top to bottom. The search bar at the top finds a setting by its name or description."),
+            pick("В разделе «Оформление» меняются акцент, тема, шрифт и значок приложения. Экраны TikTok при этом сохраняют свой родной вид.",
+                    "У розділі «Оформлення» змінюються акцент, тема, шрифт і значок застосунку. Екрани TikTok при цьому зберігають свій рідний вигляд.",
+                    "Appearance is where you change the accent, theme, font and app icon. TikTok's own screens keep their native look."),
+            pick("Режим призрака скрывает, что ты в сети, читаешь или печатаешь. Замок закрывает вход в TikTok и переписки, а очистка ссылок убирает метки слежки.",
+                    "Режим привида ховає, що ти в мережі, читаєш або друкуєш. Замок закриває вхід у TikTok і листування, а очищення посилань прибирає мітки стеження.",
+                    "Ghost mode hides whether you're online, reading or typing. The lock protects TikTok and chats, and clean links strip tracking tags."),
+            pick("В «Профиле» выбираются значки и оформление ника, в «О проекте» — Telegram-канал и обновления на GitHub. Обучение всегда можно запустить снова в «О моде».",
+                    "У «Профілі» обираються значки й оформлення ніка, у «Про проєкт» — Telegram-канал і оновлення на GitHub. Навчання завжди можна запустити знову в «Про мод».",
+                    "Profile holds badges and name styling; About has the Telegram channel and GitHub updates. You can replay this tour any time from About the mod.")};
+
     /** 0 for Russian, 1 for Ukrainian, 2 for everything else: for {@link Local}. */
     static int language3() {
         return RU ? 0 : UK ? 1 : 2;
