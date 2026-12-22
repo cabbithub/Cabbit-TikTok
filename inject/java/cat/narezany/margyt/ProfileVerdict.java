@@ -90,7 +90,6 @@ final class ProfileVerdict {
             ground = Md3.behind(block);
             Frames.profile(block, uid, ink());
             ProfileJoined.show(block, uid, ink());
-            ProfileTrack.show(block, uid, ink());
             PresentsTab.attach(block, uid, ink());
             View plate = find(block);
             if (plate != null) recolour(plate);

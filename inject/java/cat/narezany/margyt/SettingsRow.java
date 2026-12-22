@@ -59,9 +59,7 @@ public final class SettingsRow implements Application.ActivityLifecycleCallbacks
         // 2.4, from ttcuz: touches seen for the video opening out of its profile card; the feed's scroll effect
         TouchHook.hook(activity);
         Ambient.resumed(activity);
-        if (activity.getClass().getName().endsWith(".MainActivity")) { FeedScroll.attach(activity); NoFeed.attach(activity); MusicTab.attach(activity); }
-        MusicDetail.resumed(activity);
-        TunePlayer.screen(activity);
+        if (activity.getClass().getName().endsWith(".MainActivity")) { FeedScroll.attach(activity); NoFeed.attach(activity); }
         Plugins.onActivityResumed(activity);
         Plugins.screen(activity);
         FlagGuard.shown();

@@ -6,7 +6,7 @@
 CabbitTok by cabbitstiktok (Козявка).
 Built from the official apk with the patches in this repository.
 
-[![release](https://img.shields.io/badge/release-0.2.3-0B57D0?style=flat-square)](https://github.com/cabbithub/Cabbit-TikTok/releases)
+[![release](https://img.shields.io/badge/release-0.3-0B57D0?style=flat-square)](https://github.com/cabbithub/Cabbit-TikTok/releases)
 [![tiktok](https://img.shields.io/badge/TikTok-47.9.3-FE2C55?style=flat-square)](#building-it-yourself)
 [![plugins](https://img.shields.io/badge/plugins-docs-FE2C55?style=flat-square)](docs/plugins.md)
 [![licence](https://img.shields.io/badge/licence-GPL--3.0%20%2B%20terms-FE2C55?style=flat-square)](#licence)
@@ -33,16 +33,6 @@ copied out in one tap, and the parts that cannot work are written down rather
 than quietly left broken.
 
 ## What it adds
-
-<details>
-<summary><b>A Music tab</b></summary>
-
-Search across TikTok, SoundCloud and YouTube Music from one field, play in a
-player of the mod's own with lyrics and background playback, and pin a track
-to the header of your profile for everyone with the mod to hear. Lyrics are
-not offered for TikTok's own sounds shorter than a minute, because those are
-clips rather than songs.
-</details>
 
 <details>
 <summary><b>Gifts, Margy coins and quests</b></summary>

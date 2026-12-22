@@ -36,10 +36,9 @@ final class TouchHook {
                         if (args != null && args.length == 1 && args[0] instanceof MotionEvent
                                 && method.getName().equals("dispatchTouchEvent")) {
                             try {
-                                if (MusicTab.touch(activity, (MotionEvent) args[0])) return true;
                                 if (PresentsTab.touch(activity, (MotionEvent) args[0])) return true;
                             } catch (Throwable error) {
-                                Diary.note("music tab touch: " + error);
+                                Diary.note("presents tab touch: " + error);
                             }
                             try {
                                 UiMotion.touch(activity, (MotionEvent) args[0]);
@@ -51,11 +50,6 @@ final class TouchHook {
                             } catch (Throwable error) {
                                 VideoOpenTransition.clear(activity);
                             }
-                        }
-                        if (args != null && args.length == 1 && args[0] instanceof android.view.KeyEvent
-                                && method.getName().equals("dispatchKeyEvent")) {
-                            android.view.KeyEvent key = (android.view.KeyEvent) args[0];
-                            if (key.getKeyCode() == android.view.KeyEvent.KEYCODE_BACK && MusicTab.back(activity, key)) return true;
                         }
                         try {
                             return method.invoke(base, args);

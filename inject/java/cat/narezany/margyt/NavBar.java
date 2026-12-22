@@ -67,10 +67,7 @@ final class NavBar {
         if (prefs != null) prefs.edit().putBoolean(KEY_KEEP, kept).apply();
     }
 
-    private static final int HOME = 0, FRIENDS = 1, CREATE = 2, INBOX = 3, PROFILE = 4, OTHER = 5, MUSIC = 6;
-    private static final String[] MUSIC_WORDS = {"музыка", "music", "музика"};
-    private static final String MUSIC_OFF = "M486-333q41 0 70-28.42T585-431v-252h86q12.75 0 21.38-8.68 8.62-8.67 8.62-21.5 0-12.82-8.62-21.32-8.63-8.5-21.38-8.5h-96q-12.75 0-21.37 8.62Q545-725.75 545-713v207q-11-9-26.32-14T486-525q-39.06 0-66.03 27.37-26.97 27.36-26.97 67Q393-391 419.97-362q26.97 29 66.03 29ZM260-200q-24 0-42-18t-18-42v-560q0-24 18-42t42-18h560q24 0 42 18t18 42v560q0 24-18 42t-42 18H260Zm0-60h560v-560H260v560ZM140-80q-24 0-42-18t-18-42v-590q0-12.75 8.68-21.38 8.67-8.62 21.5-8.62 12.82 0 21.32 8.62 8.5 8.63 8.5 21.38v590h590q12.75 0 21.38 8.68 8.62 8.67 8.62 21.5 0 12.82-8.62 21.32Q742.75-80 730-80H140Zm120-740v560-560Z";
-    private static final String MUSIC_ON = "M486-333q41 0 70-28.42T585-431v-252h86q12.75 0 21.38-8.68 8.62-8.67 8.62-21.5 0-12.82-8.62-21.32-8.63-8.5-21.38-8.5h-96q-12.75 0-21.37 8.62Q545-725.75 545-713v207q-11-9-26.32-14T486-525q-39.06 0-66.03 27.37-26.97 27.36-26.97 67Q393-391 419.97-362q26.97 29 66.03 29ZM260-200q-24 0-42-18t-18-42v-560q0-24 18-42t42-18h560q24 0 42 18t18 42v560q0 24-18 42t-42 18H260ZM140-80q-24 0-42-18t-18-42v-590q0-12.75 8.68-21.38 8.67-8.62 21.5-8.62 12.82 0 21.32 8.62 8.5 8.63 8.5 21.38v590h590q12.75 0 21.38 8.68 8.62 8.67 8.62 21.5 0 12.82-8.62 21.32Q742.75-80 730-80H140Z";
+    private static final int HOME = 0, FRIENDS = 1, CREATE = 2, INBOX = 3, PROFILE = 4, OTHER = 5;
     private static final String[] FRIEND_WORDS = {"друзья", "friends", "друзі"};
 
     // Google's Material Symbols, the rounded set, as they are published: a square of 960 with its top at -960.
@@ -111,7 +108,7 @@ final class NavBar {
             + "80-720q-33 0-56.5 23.5T400-640q0 33 23.5 56.5T480-560Zm0-80Zm0 400Z";
     /** The icon of each kind of tab, open and not. */
     private static final String[][] OUTLINES = {
-            {HOME_OFF, HOME_ON}, {FRIENDS_OFF, FRIENDS_ON}, null, {INBOX_OFF, INBOX_ON}, {PROFILE_OFF, PROFILE_ON}, null, {MUSIC_OFF, MUSIC_ON}};
+            {HOME_OFF, HOME_ON}, {FRIENDS_OFF, FRIENDS_ON}, null, {INBOX_OFF, INBOX_ON}, {PROFILE_OFF, PROFILE_ON}, null};
     private static final Path[][] DRAWN = new Path[OUTLINES.length][2];
 
     /** How long a tab takes to open, in milliseconds. */
@@ -323,10 +320,8 @@ final class NavBar {
         if (index == 0) return HOME;
         if (index == count - 1) return PROFILE;
         if (index == count - 2 && count >= 4) return INBOX;
-        if (MusicTab.isTab(tab)) return MUSIC;
         if (name != null) {
             String said = name.trim().toLowerCase(Locale.ROOT);
-            for (String word : MUSIC_WORDS) if (word.equals(said)) return MUSIC;
             for (String word : FRIEND_WORDS) if (word.equals(said)) return FRIENDS;
         }
         return OTHER;
@@ -477,7 +472,7 @@ final class NavBar {
             }
             boolean animated = animates;
             for (Tab tab : tabs) {
-                float target = MusicTab.chosen(tab.view) ? 1f : 0f;
+                float target = tab.view.isSelected() ? 1f : 0f;
                 if (target != tab.to) {
                     tab.from = tab.open;
                     tab.to = target;
@@ -668,8 +663,8 @@ final class NavBar {
                         if (!dragging) return false;
                         dragging = false;
                         Tab over = tabAt(dragX);
-                        if (!dragMoved || over == null || over == dragFrom) MusicTab.click(dragFrom.view);
-                        else if (over.kind != CREATE) MusicTab.click(over.view);
+                        if (!dragMoved || over == null || over == dragFrom) dragFrom.view.performClick();
+                        else if (over.kind != CREATE) over.view.performClick();
                         bar.invalidate();
                         return true;
                     case android.view.MotionEvent.ACTION_CANCEL:
@@ -688,7 +683,7 @@ final class NavBar {
             // a drag whose finger went away without telling us (no up, no cancel) does not stay held
             if (dragging && SystemClock.uptimeMillis() - dragTouched > 4000L) dragging = false;
             Tab chosen = null;
-            for (Tab one : tabs) if (MusicTab.chosen(one.view) && one.kind != CREATE) chosen = one;
+            for (Tab one : tabs) if (one.view.isSelected() && one.kind != CREATE) chosen = one;
             float goal = dragging ? dragX : chosen != null ? (chosen.left + chosen.right) / 2f : dropX;
             long now = SystemClock.uptimeMillis();
             float dt = dropAt == 0 ? 16f : Math.min(64f, now - dropAt);
@@ -740,7 +735,7 @@ final class NavBar {
                 tab.view = (ViewGroup) child;
                 // by its place in the whole bar: a tab TikTok or the mod hides (NoFeed) must not shift the others' icons
                 tab.kind = kind(tab.view, i, bar.getChildCount());
-                tab.open = tab.from = tab.to = MusicTab.chosen(child) ? 1f : 0f;
+                tab.open = tab.from = tab.to = child.isSelected() ? 1f : 0f;
                 hold(tab, bar);
                 next[at++] = tab;
             }

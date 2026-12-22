@@ -247,7 +247,6 @@ public class SettingsActivity extends Activity {
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
 
         setContentView(root);
-        Design.page(this, root, skin.page);
         if(getIntent().getBooleanExtra("margyt_quick",false))settingsGroup=QUICK_PAGE;
         rebuild();
         maybeAskForSupport();
@@ -281,25 +280,20 @@ public class SettingsActivity extends Activity {
     }
     private static final int QUICK_PAGE = 95;
 
-    private void quickCard(View toggle, String note) {
+    private void quickCard(View toggle) {
         LinearLayout card = card();
         card.addView(toggle);
-        card.addView(quiet(note));
         column.addView(wrap(card));
     }
 
     private void quickPage() {
-        if (MotionCues.available(this)) quickCard(liveToggleRow("animation", Local.of("Защита от укачивания"), MotionCues.enabled(),
-                on -> MotionCues.setEnabled(this, on)),
-                Local.of("Точки по краям экрана двигаются вместе с машиной, как на iPhone. Глазам становится понятно, что ты едешь, и меньше укачивает. Когда телефон не двигается, точки исчезают."));
-        quickCard(liveToggleRow("speed", Local.of("Режим производительности"), DevicePerformance.light(), DevicePerformance::setLight),
-                Local.of("Убирает живое размытие, вращение аватарок, градиенты и тяжёлую анимацию. Помогает, когда телефон греется или TikTok тормозит."));
-        quickCard(liveToggleRow("visibility_off", Local.of("Режим призрака"), Ghost.on(Ghost.KEY), on -> Ghost.set(Ghost.KEY, on)),
-                Local.of("Никто не увидит, что ты в сети, читаешь или печатаешь, смотрел историю или профиль. «В сети» спрячется после перезапуска TikTok."));
-        quickCard(liveToggleRow("fast_forward", Local.of("Спонсор-блок"), SponsorBlock.enabled(), on -> SponsorBlock.set(SponsorBlock.KEY_ON, on)),
-                Local.of("Куски, где автор что-то рекламирует, пропускаются сами, а вернуться можно кнопкой «Вернуть»."));
+        if (MotionCues.available(this)) quickCard(liveToggleRow("animation", Local.of("Защита от укачивания"), Local.of("Точки по краям экрана против укачивания"), MotionCues.enabled(),
+                on -> MotionCues.setEnabled(this, on)));
+        quickCard(liveToggleRow("speed", Local.of("Режим производительности"), Local.of("Меньше анимации для слабых телефонов"), DevicePerformance.light(), DevicePerformance::setLight));
+        quickCard(liveToggleRow("visibility_off", Local.of("Режим призрака"), Local.of("Скрыть «в сети», прочтения и набор"), Ghost.on(Ghost.KEY), on -> Ghost.set(Ghost.KEY, on)));
+        quickCard(liveToggleRow("fast_forward", Local.of("Спонсор-блок"), Local.of("Пропускать рекламные куски"), SponsorBlock.enabled(), on -> SponsorBlock.set(SponsorBlock.KEY_ON, on)));
         LinearLayout all = card();
-        all.addView(actionRow("tune", Local.of("Все настройки CabbitTok"), null, () -> {
+        all.addView(actionRow("tune", Local.of("Все настройки CabbitTok"), Local.of("Все разделы"), () -> {
             if (navigating) return;
             navigating = true;
             Motion.navigate(column, 1f, () -> { settingsGroup = 0; settingsPage = null; navigate(); navigating = false; });
@@ -450,7 +444,7 @@ public class SettingsActivity extends Activity {
         TextView number = new TextView(this);
         number.setText(compact(value));
         number.setTextColor(skin.text);
-        M3Type.titleLarge(number);
+        number.setTextSize(TypedValue.COMPLEX_UNIT_SP, 22); number.setLetterSpacing(0f);
         number.setPadding(0, dp(4), 0, 0);
         tile.addView(number);
         if (under != null && under.length() > 0) tile.addView(detail(under));
@@ -585,21 +579,31 @@ public class SettingsActivity extends Activity {
         }
         column.addView(wrap(head));
 
-        // the numbers, two by two
-        LinearLayout grid = card();
-        grid.addView(pair(tile("play_circle", Local.of("Просмотры"), views,
-                hours > 0 ? compact(Math.round(views / hours)) + " " + Local.of("в час") : null),
-                tile("bolt", Local.of("Вовлечённость"), 0, null)));
-        // the engagement tile shows a share, not a count
-        LinearLayout first = (LinearLayout) ((LinearLayout) grid.getChildAt(0)).getChildAt(1);
-        ((TextView) first.getChildAt(1)).setText(share(likes + comments + shares + saves, views));
-        grid.addView(pair(tile("favorite_border", Local.of("Лайки"), likes, share(likes, views)),
-                tile("chat", Local.of("Комментарии"), comments, share(comments, views))));
-        grid.addView(pair(tile("share", Local.of("Поделились"), shares, share(shares, views)),
-                tile("bookmark", Local.of("Сохранили"), saves, share(saves, views))));
-        if (reposts > 0 || downloads > 0) grid.addView(pair(tile("repeat", Local.of("Репосты"), reposts, null),
-                downloads > 0 ? tile("download", Local.of("Скачали"), downloads, null) : null));
-        column.addView(wrap(grid));
+        // the numbers, one per row
+        LinearLayout numbers = card();
+        String perHour = hours > 0 ? compact(Math.round(views / hours)) + " " + Local.of("в час") : null;
+        numbers.addView(noteRow("play_circle", Local.of("Просмотры"),
+                compact(views) + (perHour != null ? " · " + perHour : "")));
+        numbers.addView(line());
+        numbers.addView(noteRow("bolt", Local.of("Вовлечённость"),
+                share(likes + comments + shares + saves, views)));
+        numbers.addView(line());
+        numbers.addView(noteRow("favorite_border", Local.of("Лайки"), compact(likes) + " · " + share(likes, views)));
+        numbers.addView(line());
+        numbers.addView(noteRow("chat", Local.of("Комментарии"), compact(comments) + " · " + share(comments, views)));
+        numbers.addView(line());
+        numbers.addView(noteRow("share", Local.of("Поделились"), compact(shares) + " · " + share(shares, views)));
+        numbers.addView(line());
+        numbers.addView(noteRow("bookmark", Local.of("Сохранили"), compact(saves) + " · " + share(saves, views)));
+        if (reposts > 0) {
+            numbers.addView(line());
+            numbers.addView(noteRow("repeat", Local.of("Репосты"), compact(reposts)));
+        }
+        if (downloads > 0) {
+            numbers.addView(line());
+            numbers.addView(noteRow("download", Local.of("Скачали"), compact(downloads)));
+        }
+        column.addView(wrap(numbers));
 
         // how it grew
         column.addView(section(Local.of("Динамика")));
@@ -763,22 +767,16 @@ public class SettingsActivity extends Activity {
         if (floatingSearch != null) { root.removeView(floatingSearch); floatingSearch = null; }
         root.setBackgroundColor(skin.page);
         if (liftWatch != null) { root.getViewTreeObserver().removeOnGlobalLayoutListener(liftWatch); liftWatch = null; }
-        homeHero = settingsGroup == 0 && !Version.LITE && !Design.frosted();
-        if (settingsGroup == 0 && !Version.LITE && Design.frosted() && searchQuery.length() == 0) {
-            glassHome();
-            showRestartBar();
-            if (built == null) android.os.Looper.myQueue().addIdleHandler(() -> { prebuild(); return false; });
-            return;
-        }
+        homeHero = settingsGroup == 0;
         if (homeHero && searchQuery.length() == 0) {
-            homePage();
+            nativeHome();
             showRestartBar();
             if (built == null) android.os.Looper.myQueue().addIdleHandler(() -> { prebuild(); return false; });
             return;
         }
         if (homeHero) {
-            column.addView(heroCard());
-            column.addView(heroSearch());
+            column.addView(nativeTopBar());
+            if (searchOpen || searchQuery.length() > 0) column.addView(heroSearch());
         } else column.addView(backArrow());
         if (settingsGroup == DONATE_PAGE) {
             column.addView(title(Text.DONATE_BANNER));
@@ -829,28 +827,10 @@ public class SettingsActivity extends Activity {
             View letter = Party.letter(this, null);
             if (letter != null) column.addView(letter);
         }
-        if(!homeHero && (settingsGroup==0 || searchQuery.length()>0) && !(Design.glass() && settingsGroup==0))column.addView(searchBox());
+        if(!homeHero && (settingsGroup==0 || searchQuery.length()>0))column.addView(searchBox());
         if (open != null && open.note.length() > 0) { View lead = lead(open.note); lead.setTag(LEAD, Boolean.TRUE); column.addView(lead); }
         // a search builds every page as if to show it, reads them, and shows what it found instead
         final boolean searching = searchQuery.length() > 0;
-        if (settingsGroup == 0 && !searching) {
-            if (Badges.freeStillOpen() && !Mine.hasFree()) column.addView(freeBanner());
-            column.addView(groupNavigation());
-            column.addView(wrap(actionRow("info",Local.of("Обучение"),null,() -> Tutorial.show(this))));
-            column.addView(wrap(actionRow("info",Text.MASCOT_TOUR_AGAIN,null,() -> MascotTour.show(this))));
-            LinearLayout performance = card();
-            View row = liveToggleRow("speed", Local.of("Режим производительности"), DevicePerformance.light(),
-                    on -> { DevicePerformance.setLight(on); rebuild(); });
-            performance.addView(row);
-            if (row instanceof LinearLayout) info((LinearLayout) row, Local.of("Облегчает мод для слабых телефонов. Живое размытие и тяжёлая анимация выключаются, вращение аватарок и размытие движения тоже, а Ambient и поиск рекламы по звуку по умолчанию выключены.\n\nНа телефонах, которые умеют только 32 бита, режим включён сам, но его можно выключить. Часть изменений применится после перезапуска."));
-            column.addView(wrap(performance));
-            column.addView(versions());
-            showRestartBar();
-            // the pages are built while this one is looked at, so the first one opened comes at once
-            if (built == null) android.os.Looper.myQueue().addIdleHandler(() -> { prebuild(); return false; });
-            return;
-        }
-
         final int contentStart = column.getChildCount();
         if (built != null) {
             for (View page : built) {
@@ -869,10 +849,6 @@ public class SettingsActivity extends Activity {
             java.util.List<Found> index = harvest(contentStart);
             while (column.getChildCount() > contentStart) column.removeViewAt(contentStart);
             searchResults(index);
-            if (Design.glass() && settingsGroup == 0) {
-                column.addView(new View(this), new LinearLayout.LayoutParams(1, dp(90)));
-                glassSearch();
-            }
             return;
         }
         if (settingsGroup != 0 && open == null) showShelfOverview(contentStart);
@@ -923,10 +899,7 @@ public class SettingsActivity extends Activity {
 
         column.addView(section(Text.THEME));
         LinearLayout theme = card();
-        final SettingsPictures.Black black = new SettingsPictures.Black(this, skin, Themes.amoledChosen() && Themes.isDark());
-        theme.addView(black);
-        theme.addView(liveToggleRow("contrast", Text.AMOLED, Themes.amoledChosen() && Themes.isDark(), on -> {
-            black.set(on && Themes.isDark());
+        theme.addView(liveToggleRow("contrast", Text.AMOLED, Themes.isDark() ? Text.AMOLED_NOTE : Text.AMOLED_LIGHT, Themes.amoledChosen() && Themes.isDark(), on -> {
             if (on && !Themes.isDark()) {
                 Panel.with(this, skin, Text.AMOLED).text(Text.AMOLED_LIGHT).primary(Local.of("Понятно"), null).show();
                 rebuildAfterSwitchAnimation();
@@ -936,9 +909,6 @@ public class SettingsActivity extends Activity {
             markChanged();
             rebuildAfterSwitchAnimation();
         }));
-        theme.addView(quiet(Themes.isDark() ? Text.AMOLED_NOTE : Text.AMOLED_LIGHT));
-        theme.addView(line());
-        theme.addView(quiet(Text.THEME_NOTE));
         theme.addView(line());
         theme.addView(actionRow("palette", Text.THEME_PRESETS + NewChip.MARK, Text.THEME_PRESETS_NOTE,
                 this::chooseThemePreset));
@@ -965,7 +935,7 @@ public class SettingsActivity extends Activity {
         column.addView(wrap(gradientCard()));
 
         column.addView(section(NICK_FONT));
-        column.addView(fontsCard());
+        column.addView(wrap(fontsCard()));
 
         column.addView(section(Text.BADGES));
         column.addView(badgeTabs());
@@ -973,11 +943,8 @@ public class SettingsActivity extends Activity {
             badgesToGet();
         } else {
             LinearLayout badges = card();
-            final SettingsPictures.Badged badged = new SettingsPictures.Badged(this, skin, Badges.isEnabled());
-            badges.addView(badged);
             badges.addView(toggleRow("favorite_border", Text.BADGES_ON, Badges.isEnabled(), on -> {
                 Badges.setEnabled(on);
-                badged.set(on);
             }));
             badges.addView(line());
             badges.addView(mineHead());
@@ -999,13 +966,9 @@ public class SettingsActivity extends Activity {
 
         column.addView(section(Text.PROFILE_VIEW));
         LinearLayout look = card();
-        final SettingsPictures.Layout layout = new SettingsPictures.Layout(this, skin, Flags.isOn(Flags.KEY_NEW_PROFILE));
-        look.addView(layout);
-        look.addView(toggleRow("view_compact", Text.NEW_PROFILE, Flags.isOn(Flags.KEY_NEW_PROFILE), on -> {
+        look.addView(toggleRow("view_compact", Text.NEW_PROFILE, Text.NEW_PROFILE_NOTE, Flags.isOn(Flags.KEY_NEW_PROFILE), on -> {
             Flags.set(Flags.KEY_NEW_PROFILE, on);
-            layout.set(on);
         }));
-        look.addView(quiet(Text.NEW_PROFILE_NOTE));
         column.addView(wrap(look));
 
         column.addView(section(Text.REGION));
@@ -1020,15 +983,8 @@ public class SettingsActivity extends Activity {
 
         column.addView(section(Text.FEED));
         LinearLayout feed = card();
-        feed.addView(liveToggleRow("fullscreen", Local.of("Без шторки сверху"), Fullscreen.on(), Fullscreen::set));
+        feed.addView(liveToggleRow("fullscreen", Local.of("Без шторки сверху"), Local.of("Лента на весь экран"), Fullscreen.on(), Fullscreen::set));
         feed.addView(line());
-        // the feed as a strip of cards: what is hidden folds out of it
-        final SettingsPictures.Feed strip = new SettingsPictures.Feed(this, skin)
-                .hide(SettingsPictures.Feed.AD, Feed.isEnabled())
-                .hide(SettingsPictures.Feed.LIVE, Feed.hides(Feed.KEY_LIVE))
-                .hide(SettingsPictures.Feed.PHOTO, Feed.hides(Feed.KEY_PHOTOS))
-                .hide(SettingsPictures.Feed.STORY, Feed.hides(Feed.KEY_STORIES));
-        feed.addView(strip);
         // 2.4, from ttcuz: advertising TikTok does not call an ad (casinos, case drops, betting) is hidden or skipped
         feed.addView(actionRow("edit", Local.of("Слова рекламы"), Local.of("Свои слова и встроенный список"), this::editAdWords));
         feed.addView(line());
@@ -1037,31 +993,26 @@ public class SettingsActivity extends Activity {
                 new ModDialog.Builder(this).setSingleChoiceItems(localised(FeedScroll.NAMES), FeedScroll.effect(), (d, i) -> { FeedScroll.set(i); d.dismiss(); rebuild(); }).show()));
         if (FeedScroll.effect() != FeedScroll.NONE || FeedScroll.blur())
             feed.addView(slider("tune", Local.of("Сила эффекта"), FeedScroll.strength(), 100, 0, "%", FeedScroll::setStrength));
-        feed.addView(liveToggleRow("animation", Local.of("Глубина при прокрутке"), FeedScroll.depth(), on -> { FeedScroll.setDepth(on); rebuild(); }));
+        feed.addView(liveToggleRow("animation", Local.of("Глубина при прокрутке"), Local.of("Объёмное движение ленты"), FeedScroll.depth(), on -> { FeedScroll.setDepth(on); rebuild(); }));
         feed.addView(line());
-        feed.addView(toggleRow("visibility_off", Text.HIDE_LIVE, Feed.hides(Feed.KEY_LIVE), on -> {
+        feed.addView(toggleRow("visibility_off", Text.HIDE_LIVE, Local.of("Не показывать эфиры"), Feed.hides(Feed.KEY_LIVE), on -> {
             Feed.setHides(Feed.KEY_LIVE, on);
-            strip.hide(SettingsPictures.Feed.LIVE, on).settle();
         }));
         feed.addView(line());
-        feed.addView(toggleRow("image", Text.HIDE_PHOTOS, Feed.hides(Feed.KEY_PHOTOS), on -> {
+        feed.addView(toggleRow("image", Text.HIDE_PHOTOS, Local.of("Не показывать фото"), Feed.hides(Feed.KEY_PHOTOS), on -> {
             Feed.setHides(Feed.KEY_PHOTOS, on);
-            strip.hide(SettingsPictures.Feed.PHOTO, on).settle();
         }));
         feed.addView(line());
-        feed.addView(liveToggleRow("visibility_off",Text.HIDE_STORIES,Feed.hides(Feed.KEY_STORIES),on->{
-            Feed.setHides(Feed.KEY_STORIES,on);
-            strip.hide(SettingsPictures.Feed.STORY, on).settle();
+        feed.addView(liveToggleRow("visibility_off", Text.HIDE_STORIES, Local.of("Не показывать истории"), Feed.hides(Feed.KEY_STORIES), on -> {
+            Feed.setHides(Feed.KEY_STORIES, on);
         }));
         feed.addView(line());
         feed.addView(actionRow("tag", Local.of("Формат чисел"), NumberStyle.names()[NumberStyle.style()],
                 this::chooseNumberStyle));
         feed.addView(line());
-        feed.addView(liveToggleRow("favorite_border", Local.of("Кнопка «Не интересно»"), Dislike.on(), Dislike::set));
+        feed.addView(liveToggleRow("favorite_border", Local.of("Кнопка «Не интересно»"), Local.of("В меню видео"), Dislike.on(), Dislike::set));
         feed.addView(line());
-        feed.addView(liveToggleRow("history", Local.of("Продолжать с места остановки"), VideoResume.on(), VideoResume::set));
-        feed.addView(line());
-        feed.addView(toggleRow("library_music", Local.of("Вкладка «Музыка»"), MusicTab.on(), MusicTab::set));
+        feed.addView(liveToggleRow("history", Local.of("Продолжать с места остановки"), Local.of("Возвращаться к тому же моменту"), VideoResume.on(), VideoResume::set));
 
         column.addView(wrap(feed));
 
@@ -1070,60 +1021,46 @@ public class SettingsActivity extends Activity {
         quality.addView(actionRow("hd", PLAY_QUALITY, Local.of(Playback.QUALITIES[Playback.quality()]), () ->
                 new ModDialog.Builder(this).setSingleChoiceItems(localised(Playback.QUALITIES), Playback.quality(), (dialog, index) -> { Playback.setQuality(index); dialog.dismiss(); rebuild(); }).show()));
         quality.addView(line());
-        quality.addView(liveToggleRow("sd", Local.of("H.264 для слабых телефонов"), Playback.h264(), Playback::setH264));
+        quality.addView(liveToggleRow("sd", Local.of("H.264 для слабых телефонов"), Local.of("Мягче для процессора"), Playback.h264(), Playback::setH264));
         column.addView(wrap(quality));
 
 
         column.addView(section(Text.SIMPLE_FEED));
         LinearLayout simpler = card();
-        final SettingsArt.Phone simpleArt = phone("simple").simple(SimpleFeed.isOn());
-        simpler.addView(simpleArt);
-        simpler.addView(liveToggleRow("view_compact", Text.SIMPLE_FEED, SimpleFeed.isOn(), on -> {
+        simpler.addView(liveToggleRow("view_compact", Text.SIMPLE_FEED, Text.SIMPLE_FEED_NOTE, SimpleFeed.isOn(), on -> {
             SimpleFeed.set(this, on);
-            simpleArt.simple(on).settle();
         }));
-        simpler.addView(quiet(Text.SIMPLE_FEED_NOTE));
         column.addView(wrap(simpler));
 
         column.addView(section(Text.DATE_FILTER));
         LinearLayout dates = card();
-        final SettingsPictures.Ages ages = new SettingsPictures.Ages(this, skin, FeedDates.hours());
-        dates.addView(ages);
-        LinearLayout datesHead = row();
-        datesHead.addView(icon("schedule"));
-        datesHead.addView(label(Text.DATE_FILTER), grow());
-        final TextView datesNow = detail(FeedDates.describe(FeedDates.hours()));
-        datesNow.setTextColor(skin.text);
-        datesHead.addView(datesNow);
-        dates.addView(sized(datesHead, 52));
-        String[] limits = new String[FeedDates.HOURS.length];
+        final String[] limits = new String[FeedDates.HOURS.length];
         int limitAt = 0;
         for (int i = 0; i < limits.length; i++) {
             limits[i] = FeedDates.describe(FeedDates.HOURS[i]);
             if (FeedDates.HOURS[i] == FeedDates.hours()) limitAt = i;
         }
-        dates.addView(chips(limits, limitAt, index -> {
-            FeedDates.setHours(FeedDates.HOURS[index]);
-            datesNow.setText(FeedDates.describe(FeedDates.HOURS[index]));
-            ages.set(FeedDates.HOURS[index]);
-        }));
-        dates.addView(caption(Text.DATE_FILTER_NOTE));
+        final int dateAt = limitAt;
+        dates.addView(actionRow("schedule", Text.DATE_FILTER, FeedDates.describe(FeedDates.hours()), () ->
+                new ModDialog.Builder(this, skin).setTitle(Text.DATE_FILTER)
+                        .setSingleChoiceItems(limits, dateAt, (dialog, index) -> {
+                            FeedDates.setHours(FeedDates.HOURS[index]);
+                            dialog.dismiss();
+                            rebuild();
+                        }).setNegativeButton(Text.CANCEL, null).show()));
         column.addView(wrap(dates));
 
 
         column.addView(section(Text.VIDEO));
         LinearLayout video = card();
         // a finger on the edge of a video: the speed while held, and swiped down to keep it
-        final SettingsPictures.Speed speedArt = new SettingsPictures.Speed(this, skin, PlayerTools.speed(),
-                Flags.isOn(Flags.KEY_SPEED_LOCK));
-        video.addView(speedArt);
         LinearLayout speedHead = row();
         speedHead.addView(icon("speed"));
         speedHead.addView(label(Text.PLAYER_SPEED), grow());
         final TextView speedNow = detail(PlayerTools.speed() + "\u00D7");
         speedNow.setTextColor(skin.text);
         speedHead.addView(speedNow);
-        video.addView(sized(speedHead, 52));
+        video.addView(sized(speedHead, 56));
         final float[] speeds = {1f, 1.5f, 2f, 3f};
         int speedAt = 4;
         for (int i = 0; i < speeds.length; i++) if (Math.abs(PlayerTools.speed() - speeds[i]) < 0.01f) speedAt = i;
@@ -1131,11 +1068,9 @@ public class SettingsActivity extends Activity {
             if (index == 4) { PlayerTools.choose(this, this::rebuild); return; }
             PlayerTools.setSpeed(speeds[index]);
             speedNow.setText(speeds[index] + "\u00D7");
-            speedArt.set(speeds[index], Flags.isOn(Flags.KEY_SPEED_LOCK));
         }));
-        video.addView(toggleRow("lock", Text.SPEED_LOCK, Flags.isOn(Flags.KEY_SPEED_LOCK), on -> {
+        video.addView(toggleRow("lock", Text.SPEED_LOCK, Local.of("Не сбрасывать скорость"), Flags.isOn(Flags.KEY_SPEED_LOCK), on -> {
             Flags.set(Flags.KEY_SPEED_LOCK, on);
-            speedArt.set(PlayerTools.speed(), on);
         }));
 
         column.addView(wrap(video));
@@ -1143,13 +1078,12 @@ public class SettingsActivity extends Activity {
         // 2.4: the bars round a video glow in its colours, as on YouTube
         column.addView(section(AMBIENT));
         LinearLayout ambient = card();
-        ambient.addView(liveToggleRow("gradient", Local.of("Режим Ambient"), Ambient.on(), Ambient::set));
-        ambient.addView(caption(Local.of("Полосы вокруг видео светятся его же цветами, как в YouTube.")));
+        ambient.addView(liveToggleRow("gradient", Local.of("Режим Ambient"), Local.of("Полосы вокруг видео светятся его цветами"), Ambient.on(), Ambient::set));
         column.addView(wrap(ambient));
 
         column.addView(section(BEAT));
         LinearLayout beat = card();
-        beat.addView(liveToggleRow("vibration", BEAT, BeatHaptics.on(), this::setBeat));
+        beat.addView(liveToggleRow("vibration", BEAT, Local.of("Вибрация в ритм звука"), BeatHaptics.on(), this::setBeat));
         if (BeatHaptics.on()) {
             beat.addView(actionRow("music_note", Local.of("Вибрировать на"), Local.of(BeatHaptics.MODES[BeatHaptics.mode()]), () ->
                     new ModDialog.Builder(this).setSingleChoiceItems(localised(BeatHaptics.MODES), BeatHaptics.mode(), (dialog, index) -> { BeatHaptics.setMode(index); dialog.dismiss(); rebuild(); }).show()));
@@ -1160,9 +1094,6 @@ public class SettingsActivity extends Activity {
 
         column.addView(section(Text.FPS));
         LinearLayout fps = card();
-        // a ball drawn as often as the chosen rate, beside TikTok's sixty, and the rates in one row
-        final SettingsPictures.Fps fpsArt = new SettingsPictures.Fps(this, skin, Rate.name());
-        fps.addView(fpsArt);
         String rate = Rate.name();
         String[] rates = new String[Rate.CHOICES.length];
         int rateAt = 0;
@@ -1170,72 +1101,67 @@ public class SettingsActivity extends Activity {
             rates[i] = Rate.CHOICES[i].length() == 0 ? Text.FPS_AUTO : Rate.CHOICES[i];
             if (Rate.CHOICES[i].equals(rate)) rateAt = i;
         }
-        fps.addView(segmented(rates, rateAt, index -> {
-            Rate.choose(Rate.CHOICES[index]);
-            fpsArt.set(Rate.CHOICES[index]);
-            markChanged();
-        }));
-        fps.addView(quiet(Text.FPS_ABOUT));
-        if (!Rate.reachable(this)) fps.addView(quiet(Text.FPS_UNSUPPORTED));
+        final int chosenRate = rateAt;
+        fps.addView(actionRow("speed", Local.of("Частота кадров"), rate.length() == 0 ? Text.FPS_AUTO : rate, () ->
+                new ModDialog.Builder(this, skin).setTitle(Text.FPS)
+                        .setSingleChoiceItems(rates, chosenRate, (dialog, index) -> {
+                            Rate.choose(Rate.CHOICES[index]);
+                            dialog.dismiss();
+                            markChanged();
+                            rebuild();
+                        }).setNegativeButton(Text.CANCEL, null).show()));
+        if (!Rate.reachable(this)) {
+            fps.addView(line());
+            fps.addView(noteRow("speed", Text.FPS_UNSUPPORTED, null));
+        }
         column.addView(wrap(fps));
 
         // copying part of a comment and links in comments are simply on: whoever doesn't want them doesn't use them
         column.addView(section(MOTION));
         LinearLayout cues = card();
-        cues.addView(liveToggleRow("animation", MOTION, MotionCues.enabled(), on -> MotionCues.setEnabled(this, on)));
-        cues.addView(quiet(Local.of("Точки по краям экрана двигаются вместе с машиной, как на iPhone. Глазам становится понятно, что ты едешь, и меньше укачивает. Когда телефон не двигается, точки исчезают.")));
+        cues.addView(liveToggleRow("animation", MOTION, Local.of("Точки по краям экрана против укачивания"), MotionCues.enabled(), on -> MotionCues.setEnabled(this, on)));
         column.addView(wrap(cues));
 
         column.addView(section(BURN));
         LinearLayout burn = card();
-        // the phone shows what the switch and the slider do, as they are moved
-        final SettingsArt.Phone burnArt = phone("burn").burn(Dim.isConfigured(), Dim.strength(), NavBar.isKept());
-        burn.addView(burnArt);
-        burn.addView(liveToggleRow("eye_open", Text.DIM, Dim.isConfigured(), on -> {
+        burn.addView(liveToggleRow("eye_open", Text.DIM, Local.of("Глаз в ленте включает приглушение"), Dim.isConfigured(), on -> {
             Dim.setEnabled(on);
-            burnArt.burn(on, Dim.strength(), NavBar.isKept()).settle();
             rebuildAfterSwitchAnimation();
         }));
         if (Dim.isConfigured()) {
             burn.addView(line());
-            burn.addView(slider("contrast", Text.DIM_HOW, Dim.strength(), 100, 0, "%", value -> Dim.setStrength(value), false,
-                    value -> burnArt.burn(true, value, NavBar.isKept()).settle()));
+            burn.addView(slider("contrast", Text.DIM_HOW, Dim.strength(), 100, 0, "%", value -> Dim.setStrength(value)));
             burn.addView(line());
             burn.addView(toggleRow("visibility_off", Text.KEEP_BAR, NavBar.isKept(), on -> {
                 NavBar.setKept(on);
-                burnArt.burn(true, Dim.strength(), on).settle();
             }));
         }
-        burn.addView(quiet(Local.of("Глаз в ленте включает и выключает приглушение. При каждом запуске TikTok оно выключено, пока не нажмёшь на глаз.")));
         column.addView(wrap(burn));
 
         column.addView(section(Text.DOWNLOADS));
         LinearLayout downloads = card();
-        downloads.addView(liveToggleRow("download", Text.DOWNLOAD_WINDOW, VideoActions.windowOn(), VideoActions::setWindow));
-        downloads.addView(quiet(Text.DOWNLOAD_WINDOW_NOTE));
+        downloads.addView(liveToggleRow("download", Text.DOWNLOAD_WINDOW, Text.DOWNLOAD_WINDOW_NOTE, VideoActions.windowOn(), VideoActions::setWindow));
         downloads.addView(line());
         LinearLayout qualityHead = row();
         qualityHead.addView(icon("image"));
         qualityHead.addView(label(Text.FRAME_QUALITY), grow());
-        downloads.addView(sized(qualityHead, 52));
+        downloads.addView(sized(qualityHead, 56));
         final int[] qualities = {480, 720, 1080};
         int qualityAt = FrameCapture.quality() == 480 ? 0 : FrameCapture.quality() == 1080 ? 2 : 1;
         downloads.addView(segmented(new String[] {"480p", "720p", "1080p"}, qualityAt, index ->
                 AccountAppearance.prefs(this).edit().putInt(FrameCapture.KEY, qualities[index]).apply()));
-        final SettingsPictures.Watermark mark = new SettingsPictures.Watermark(this, skin, Download.isEnabled());
-        downloads.addView(mark, 0);
-        downloads.addView(toggleRow("image", Text.NO_WATERMARK, Download.isEnabled(), on -> {
+        downloads.addView(line());
+        downloads.addView(toggleRow("image", Text.NO_WATERMARK, Local.of("Скачивать без логотипа TikTok"), Download.isEnabled(), on -> {
             Download.setEnabled(on);
-            mark.set(on);
         }));
         downloads.addView(line());
-        downloads.addView(toggleRow("download", Text.DOWNLOAD_ALWAYS, Download.isAlways(),
+        downloads.addView(toggleRow("download", Text.DOWNLOAD_ALWAYS, Local.of("Всегда предлагать скачивание"), Download.isAlways(),
                 Download::setAlways));
         downloads.addView(line());
-        downloads.addView(toggleRow("place", Text.SAVE_AVATARS_ON, Avatars.isEnabled(),
+        downloads.addView(toggleRow("place", Text.SAVE_AVATARS_ON, Local.of("Сохранять аватарки в галерею"), Avatars.isEnabled(),
                 Avatars::setEnabled));
         downloads.addView(line());
-        downloads.addView(toggleRow("star", Text.SAVE_STICKERS_ON, Stickers.isEnabled(),
+        downloads.addView(toggleRow("star", Text.SAVE_STICKERS_ON, Local.of("Сохранять стикеры в галерею"), Stickers.isEnabled(),
                 Stickers::setEnabled));
         column.addView(wrap(downloads));
 
@@ -1253,9 +1179,7 @@ public class SettingsActivity extends Activity {
 
         column.addView(section(Text.PLUGINS));
         LinearLayout plugins = card();
-        View patchRow = liveToggleRow("update", Local.of("Заплатки"), Patches.on(), on -> Patches.set(this, on));
-        if (patchRow instanceof LinearLayout) info((LinearLayout) patchRow, Local.of("Если в моде что-то сломалось, CabbitTok сам скачивает маленькое исправление и ставит его, без новой версии. Каждое исправление подписано ключом автора: подделанное мод не примет.\n\nЕсли выключить, исправления не скачиваются, а уже поставленные удаляются."));
-        plugins.addView(patchRow);
+        plugins.addView(liveToggleRow("update", Local.of("Заплатки"), Local.of("Исправления без новой версии"), Patches.on(), on -> Patches.set(this, on)));
         plugins.addView(line());
         plugins.addView(actionRow("add", Local.of("Добавить плагин"), null, this::showPluginAdd));
         plugins.addView(line());
@@ -1272,26 +1196,28 @@ public class SettingsActivity extends Activity {
         }
         List<Plugins.Info> installed = Plugins.list();
         List<ScriptPlugins.Program> commands=ScriptPlugins.list(this);
-        if(installed.isEmpty()&&commands.isEmpty())plugins.addView(quiet(Local.of("Пока нет установленных плагинов")));
+        if(installed.isEmpty()&&commands.isEmpty()){
+            plugins.addView(line());
+            plugins.addView(noteRow("extension", Local.of("Пока нет установленных плагинов"), null));
+        }
+        boolean anyPlugin = commands.size() > 0;
         for(ScriptPlugins.Program program:commands){
             boolean enabled=getSharedPreferences(ScriptPlugins.STORE,0).getBoolean("on:"+program.id,false);
+            if (anyPlugin) plugins.addView(line());
+            anyPlugin = true;
             plugins.addView(actionRow("extension",program.name,enabled?Local.of("Включён"):Local.of("Выключен"),()->ScriptPlugins.details(this,program,this::rebuild)));
         }
-        for(Plugins.Info info:installed)plugins.addView(pluginRow(info));
+        for(Plugins.Info info:installed){
+            if (anyPlugin) plugins.addView(line());
+            anyPlugin = true;
+            plugins.addView(pluginRow(info));
+        }
         column.addView(wrap(plugins));
 
         column.addView(section(Text.STREAKS));
         LinearLayout streaks = card();
-        final SettingsArt.Chat chat = new SettingsArt.Chat(this, skin);
-        final String sent = Streaks.chosen();
-        chat.state(Streaks.isEnabled(), sent.length() == 0 ? null : Streaks.thumbnail(this, sent, () -> {
-            if (!chat.isAttachedToWindow()) return;
-            chat.state(Streaks.isEnabled(), Streaks.thumbnail(this, sent));
-        }));
-        streaks.addView(chat);
-        streaks.addView(betaRow("repeat", Text.STREAK_AUTO, Streaks.isEnabled(), on -> {
+        streaks.addView(betaRow("repeat", Text.STREAK_AUTO, Local.of("Автоматически отправлять серию"), Streaks.isEnabled(), on -> {
             Streaks.setEnabled(on);
-            chat.state(on, sent.length() == 0 ? null : Streaks.thumbnail(this, sent)).settle();
         }));
         streaks.addView(line());
         // What the schedule is standing on, said plainly: an inexact alarm, a
@@ -1317,17 +1243,17 @@ public class SettingsActivity extends Activity {
 
         column.addView(section(Text.NOTIFICATIONS));
         LinearLayout notifications=card();
-        // three notifications as the phone shows them: the kinds turned off are struck out
-        final SettingsPictures.Notices notices = new SettingsPictures.Notices(this, skin)
-                .set(0, ModNotifications.option(0)).set(1, ModNotifications.option(1)).set(2, ModNotifications.option(2));
-        notifications.addView(notices);
-        notifications.addView(liveToggleRow("chat",Text.NOTIFY_MESSAGES,ModNotifications.option(0),on->{ModNotifications.set(ModNotifications.MESSAGES,on);notices.set(0,on).settle();if(!on)rebuildAfterSwitchAnimation();}));
-        notifications.addView(liveToggleRow("notifications",Text.NOTIFY_PROMOS,ModNotifications.option(1),on->{ModNotifications.set(ModNotifications.PROMOS,on);notices.set(1,on).settle();if(!on)rebuildAfterSwitchAnimation();}));
-        notifications.addView(liveToggleRow("notifications",Text.NOTIFY_OTHER,ModNotifications.option(2),on->{ModNotifications.set(ModNotifications.OTHER,on);notices.set(2,on).settle();if(!on)rebuildAfterSwitchAnimation();}));
-        notifications.addView(liveToggleRow("notifications_off",Text.NOTIFY_NO_PROMPTS,ModNotifications.noPrompts(),on->{AccountAppearance.prefs(this).edit().putBoolean(ModNotifications.NO_PROMPTS,on).apply();ModNotifications.reload();}));
-        notifications.addView(actionRow("settings",Text.NOTIFY_SETTINGS,null,()->ModNotifications.settings(this)));
+        notifications.addView(liveToggleRow("chat",Text.NOTIFY_MESSAGES, Local.of("Сообщения в TikTok"), ModNotifications.option(0),on->{ModNotifications.set(ModNotifications.MESSAGES,on);if(!on)rebuildAfterSwitchAnimation();}));
         notifications.addView(line());
-        notifications.addView(liveToggleRow("chat", Local.of("Пункт «Прочитать всё» во входящих"),
+        notifications.addView(liveToggleRow("notifications",Text.NOTIFY_PROMOS, Local.of("Акции и предложения"), ModNotifications.option(1),on->{ModNotifications.set(ModNotifications.PROMOS,on);if(!on)rebuildAfterSwitchAnimation();}));
+        notifications.addView(line());
+        notifications.addView(liveToggleRow("notifications",Text.NOTIFY_OTHER, Local.of("Остальные уведомления"), ModNotifications.option(2),on->{ModNotifications.set(ModNotifications.OTHER,on);if(!on)rebuildAfterSwitchAnimation();}));
+        notifications.addView(line());
+        notifications.addView(liveToggleRow("notifications_off",Text.NOTIFY_NO_PROMPTS, Local.of("Не спрашивать о включении"), ModNotifications.noPrompts(),on->{AccountAppearance.prefs(this).edit().putBoolean(ModNotifications.NO_PROMPTS,on).apply();ModNotifications.reload();}));
+        notifications.addView(line());
+        notifications.addView(actionRow("settings",Text.NOTIFY_SETTINGS, Local.of("Системные настройки"), ()->ModNotifications.settings(this)));
+        notifications.addView(line());
+        notifications.addView(liveToggleRow("chat", Local.of("Пункт «Прочитать всё» во входящих"), Local.of("Отметить всё прочитанным"),
                 InboxReadAll.enabled(), InboxReadAll::set));
         column.addView(wrap(notifications));
 
@@ -1350,8 +1276,8 @@ public class SettingsActivity extends Activity {
         }
         column.addView(wrap(protection));
 
-        column.addView(section(Text.CHANNEL));
-        column.addView(channelBanner());
+            column.addView(section(Text.CHANNEL));
+            column.addView(wrap(actionRow("chat", Text.CHANNEL_TITLE, Local.of("Новости и обновления"), () -> open(ChannelBanner.URL))));
 
         column.addView(section(Text.UPDATE));
         LinearLayout updates = card();
@@ -1372,14 +1298,11 @@ public class SettingsActivity extends Activity {
 
         column.addView(section(Text.DIAGNOSTICS));
         LinearLayout diagnostics = card();
-        diagnostics.addView(liveToggleRow("bug_report", Local.of("Отчёты о сбоях"),CrashReports.enabled(this),on->CrashReports.set(this,on)));
-        diagnostics.addView(quiet(Local.of("Технический стек сбоя, без сообщений и аккаунта.")));
-        diagnostics.addView(quiet(Diagnostics.report()));
+        diagnostics.addView(liveToggleRow("bug_report", Local.of("Отчёты о сбоях"), Local.of("Технический стек без сообщений и аккаунта"), CrashReports.enabled(this),on->CrashReports.set(this,on)));
         diagnostics.addView(line());
-        diagnostics.addView(liveToggleRow("timeline", Local.of("Записывать подвисания"), Lag.wanted(), on -> Lag.setWanted(on)));
-        diagnostics.addView(quiet(Local.of("Нужно, только если присылаешь отчёт о лагах. Пока включено, немного тратит батарею.")));
+        diagnostics.addView(liveToggleRow("timeline", Local.of("Записывать подвисания"), Local.of("Только для отчёта о лагах"), Lag.wanted(), on -> Lag.setWanted(on)));
         diagnostics.addView(line());
-        diagnostics.addView(actionRow("article", Text.COPY_DIAGNOSTICS, null,
+        diagnostics.addView(actionRow("article", Text.COPY_DIAGNOSTICS, Diagnostics.report(),
                 () -> copy("CabbitTok diagnostics", DevMode.isOn()
                         ? Diagnostics.fullReport() : Diagnostics.report())));
         column.addView(wrap(diagnostics));
@@ -1398,21 +1321,31 @@ public class SettingsActivity extends Activity {
         donateAnchor = wrap(actionRow("favorite_border", Text.THANKS, Text.PAGE_THANKS_NOTE, this::showThanks));
         column.addView(donateAnchor);
 
-column.addView(section(Text.FUN_TILCAYO_RUN));
+        column.addView(section(Text.FUN_TILCAYO_RUN));
         LinearLayout runway = card();
-        runway.addView(new TilcayoRun.Runway(this, false),
-                new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(130)));
-        runway.addView(liveToggleRow("animation", Text.FUN_TILCAYO_RUN, TilcayoRun.isOn(this), on -> TilcayoRun.set(this, on)));
-        runway.addView(quiet(Text.TILCAYO_RUN_NOTE));
+        runway.addView(liveToggleRow("animation", Text.FUN_TILCAYO_RUN, Text.TILCAYO_RUN_NOTE, TilcayoRun.isOn(this), on -> TilcayoRun.set(this, on)));
         runway.addView(line());
-        runway.addView(labeled(Text.TILCAYO_SKINS, tilcayoSkins()));
+        final String[] skins = TilcayoRun.SKINS;
+        String[] skinNames = new String[skins.length];
+        int worn = 0;
+        for (int i = 0; i < skins.length; i++) {
+            skinNames[i] = Text.TILCAYO_SKIN_NAMES[i];
+            if (skins[i].equals(TilcayoRun.skin(this))) worn = i;
+        }
+        final int wornAt = worn;
+        runway.addView(actionRow("palette", Text.TILCAYO_SKINS, skinNames[wornAt], () ->
+                new ModDialog.Builder(this, skin).setTitle(Text.TILCAYO_SKINS)
+                        .setSingleChoiceItems(skinNames, wornAt, (dialog, index) -> {
+                            TilcayoRun.setSkin(this, skins[index]);
+                            dialog.dismiss();
+                            rebuild();
+                        }).setNegativeButton(Text.CANCEL, null).show()));
         column.addView(wrap(runway));
 
                 // from LotusTok (@saintcursed), with the ghost and long comments from the TT Extras plugin
         // the interface editor is held back until it is reliable: built, not shown
         if (EDITOR_READY) column.addView(section(EDITOR));
         LinearLayout editor = card();
-        editor.addView(new NewPictures.Editor(this, skin));
         editor.addView(actionRow("tune", Local.of("Открыть редактор"), Local.of("Нажми на что угодно в TikTok, чтобы спрятать, сдвинуть или перекрасить"), () -> {
             ViewEditor.begin();
             Toast.makeText(this, Local.of("Откройте нужный экран TikTok"), Toast.LENGTH_LONG).show();
@@ -1427,31 +1360,28 @@ column.addView(section(Text.FUN_TILCAYO_RUN));
 
         column.addView(section(TYPING));
         LinearLayout typing = card();
-        typing.addView(liveToggleRow("edit", Local.of("Анимация набора текста"), TypingAnim.on(TypingAnim.ON),
+        typing.addView(liveToggleRow("edit", Local.of("Анимация набора текста"), Local.of("Появление букв, курсор и искры"), TypingAnim.on(TypingAnim.ON),
                 on -> {
                     TextAnim.set(on);
                     rebuildAfterSwitchAnimation();
                 }));
-        typing.addView(quiet(Local.of("Буквы появляются с размытием, курсор плывёт, стёртое рассыпается. Анимация от @mihailkotovski и @mishabotov.")));
         column.addView(wrap(typing));
         if (TypingAnim.on(TypingAnim.ON)) textAnimationCards();
 
         column.addView(section(CLEAN_LINKS));
         LinearLayout clean = card();
-        clean.addView(toggleRow("link", Local.of("Ссылки без слежки"), ShareLinks.enabled(), on -> ShareLinks.setEnabled(on)));
-        clean.addView(quiet(Local.of("«Копировать ссылку» даёт голый адрес видео: без метки, кто поделился, и без «ответь другу» у того, кто откроет.")));
+        clean.addView(toggleRow("link", Local.of("Ссылки без слежки"), Local.of("Без метки и «ответь другу»"), ShareLinks.enabled(), on -> ShareLinks.setEnabled(on)));
         column.addView(wrap(clean));
 
         column.addView(section(MOTION_BLUR));
         LinearLayout blur = card();
-        blur.addView(liveToggleRow("animation", MOTION_BLUR, MotionBlur.on(), on -> {
+        blur.addView(liveToggleRow("animation", MOTION_BLUR, android.os.Build.VERSION.SDK_INT >= 31
+                ? Local.of("Размытие ленты, профиля и чатов")
+                : Local.of("Нужен Android 12 или новее"), MotionBlur.on(), on -> {
             MotionBlur.set(on);
             markChanged();
             rebuildAfterSwitchAnimation();
         }));
-        blur.addView(quiet(android.os.Build.VERSION.SDK_INT >= 31
-                ? Local.of("Всё, что листается, размывается по направлению движения: лента, профиль, чаты, комментарии. Видео после включения размывается со следующего запуска TikTok.")
-                : Local.of("Нужен Android 12 или новее.")));
         if (MotionBlur.on()) blur.addView(slider("tune", Local.of("Сила"), MotionBlur.strength(), 100, 0, "%",
                 value -> MotionBlur.setStrength(value)));
         column.addView(wrap(blur));
@@ -1460,65 +1390,54 @@ column.addView(section(Text.FUN_TILCAYO_RUN));
 
         column.addView(section(SPONSOR));
         LinearLayout sponsor = card();
-        sponsor.addView(new NewPictures.Sponsor(this, skin));
-        sponsor.addView(liveToggleRow("fast_forward", Local.of("Спонсор-блок"), SponsorBlock.enabled(), on -> {
+        sponsor.addView(liveToggleRow("fast_forward", Local.of("Спонсор-блок"), Local.of("Пропускать рекламные куски"), SponsorBlock.enabled(), on -> {
             SponsorBlock.set(SponsorBlock.KEY_ON, on);
             rebuildAfterSwitchAnimation();
         }));
-        sponsor.addView(quiet(Local.of("Куски, где автор что-то рекламирует, пропускаются сами, а вернуться можно кнопкой «Вернуть». Рекламу в роликах отмечает Нарезанный.")));
         if (SponsorBlock.enabled()) {
             sponsor.addView(line());
-            sponsor.addView(liveToggleRow("fast_forward", Local.of("Пропускать рекламу"), SponsorBlock.skipOn(),
+            sponsor.addView(liveToggleRow("fast_forward", Local.of("Пропускать рекламу"), Local.of("Или только отмечать на шкале"), SponsorBlock.skipOn(),
                     on -> SponsorBlock.set(SponsorBlock.KEY_SKIP, on)));
-            sponsor.addView(quiet(Local.of("Выключи, если хочешь только видеть рекламу на шкале.")));
             sponsor.addView(line());
-            sponsor.addView(liveToggleRow("volume_up", Local.of("Искать рекламу по звуку"), SponsorBlock.soundOn(), on -> {
+            sponsor.addView(liveToggleRow("volume_up", Local.of("Искать рекламу по звуку"), Local.of("Находить по звуку даже без метки"), SponsorBlock.soundOn(), on -> {
                 SponsorBlock.set(SponsorBlock.KEY_SOUND, on);
                 rebuildAfterSwitchAnimation();
             }));
-            sponsor.addView(quiet(Local.of("Одну и ту же рекламу вставляют во много роликов. Мод узнаёт её по звуку, даже если в этом ролике её никто не отмечал. Для этого он ещё раз скачивает лёгкую версию ролика.")));
             if (SponsorBlock.soundOn()) {
                 sponsor.addView(line());
-                sponsor.addView(liveToggleRow("public", Local.of("По звуку и на мобильном интернете"), SponsorBlock.mobileOn(),
+                sponsor.addView(liveToggleRow("public", Local.of("По звуку и на мобильном интернете"), Local.of("Тратит мобильный трафик"), SponsorBlock.mobileOn(),
                         on -> SponsorBlock.set(SponsorBlock.KEY_MOBILE, on)));
-                sponsor.addView(quiet(Local.of("Без этого по звуку ищется только на Wi-Fi. Лёгкая версия ролика весит обычно от 1 до 3 МБ.")));
             }
             sponsor.addView(line());
-            sponsor.addView(liveToggleRow("timeline", Local.of("Показывать рекламу красным на шкале"), SponsorBlock.marksOn(),
+            sponsor.addView(liveToggleRow("timeline", Local.of("Показывать рекламу красным на шкале"), Local.of("Метки на полосе перемотки"), SponsorBlock.marksOn(),
                     on -> SponsorBlock.set(SponsorBlock.KEY_MARKS, on)));
         }
         column.addView(wrap(sponsor));
 
         column.addView(section(REPOSTS));
         LinearLayout reposts = card();
-        reposts.addView(new NewPictures.Reposts(this, skin));
         reposts.addView(actionRow("repeat", Local.of("Удалить все мои репосты"), Local.of("Все репосты пропадут из профиля"), () -> RepostPurge.begin(this)));
         column.addView(wrap(reposts));
 
         // 2.4, after SkyTok: TikTok's buttons spring, follow pops, rows ease in
         column.addView(section(UI_MOTION));
         LinearLayout motion = card();
-        motion.addView(liveToggleRow("touch_app", Local.of("Пружинящие кнопки"), UiMotion.on(UiMotion.KEY_PRESS), on -> UiMotion.set(UiMotion.KEY_PRESS, on)));
+        motion.addView(liveToggleRow("touch_app", Local.of("Пружинящие кнопки"), Local.of("Отклик на нажатие"), UiMotion.on(UiMotion.KEY_PRESS), on -> UiMotion.set(UiMotion.KEY_PRESS, on)));
         motion.addView(line());
-        motion.addView(liveToggleRow("person_add", Local.of("«Подписаться» подпрыгивает"), UiMotion.on(UiMotion.KEY_FOLLOW), on -> UiMotion.set(UiMotion.KEY_FOLLOW, on)));
+        motion.addView(liveToggleRow("person_add", Local.of("«Подписаться» подпрыгивает"), Local.of("Анимация подписки"), UiMotion.on(UiMotion.KEY_FOLLOW), on -> UiMotion.set(UiMotion.KEY_FOLLOW, on)));
         motion.addView(line());
-        motion.addView(liveToggleRow("view_compact", Local.of("Плавное появление комментариев и чатов"), UiMotion.on(UiMotion.KEY_LISTS), on -> UiMotion.set(UiMotion.KEY_LISTS, on)));
+        motion.addView(liveToggleRow("view_compact", Local.of("Плавное появление комментариев и чатов"), Local.of("Мягкое появление списков"), UiMotion.on(UiMotion.KEY_LISTS), on -> UiMotion.set(UiMotion.KEY_LISTS, on)));
         motion.addView(line());
         motion.addView(actionRow("tune", Local.of("Сила"), Local.of(UiMotion.STRENGTHS[UiMotion.strength()]), () ->
                 new ModDialog.Builder(this).setSingleChoiceItems(localised(UiMotion.STRENGTHS), UiMotion.strength(), (d, i) -> { UiMotion.setStrength(i); d.dismiss(); rebuild(); }).show()));
-        motion.addView(caption(Local.of("Идея из SkyTok.")));
         column.addView(wrap(motion));
 
         column.addView(section(GHOST));
         LinearLayout ghost = card();
-        final NewPictures.Ghosting ghostArt = new NewPictures.Ghosting(this, skin, Ghost.on(Ghost.KEY));
-        ghost.addView(ghostArt);
-        ghost.addView(liveToggleRow("visibility_off", Local.of("Режим призрака"), Ghost.on(Ghost.KEY), on -> {
+        ghost.addView(liveToggleRow("visibility_off", Local.of("Режим призрака"), Local.of("Скрыть «в сети», прочтения и набор"), Ghost.on(Ghost.KEY), on -> {
             Ghost.set(Ghost.KEY, on);
-            ghostArt.set(on);
             rebuildAfterSwitchAnimation();
         }));
-        ghost.addView(quiet(Local.of("Никто не увидит, что ты в сети, читаешь или печатаешь, смотрел историю или профиль. «В сети» спрячется после перезапуска TikTok.")));
         if (Ghost.on(Ghost.KEY)) {
             String[][] parts = {
                     {Ghost.ONLINE, Local.of("Не показывать «в сети»")},
@@ -1673,7 +1592,7 @@ column.addView(section(Text.FUN_TILCAYO_RUN));
     private void styleRestartBar(LinearLayout bar) {
         GradientDrawable shape = new GradientDrawable();
         shape.setColor(Expressive.mix(skin.card, Accent.colour(), 0.22f));
-        shape.setCornerRadius(dp(28));
+        shape.setCornerRadius(skin.radius > 0 ? skin.radius : dp(12));
         bar.setBackground(shape);
         bar.setElevation(dp(6));
     }
@@ -1752,14 +1671,14 @@ column.addView(section(Text.FUN_TILCAYO_RUN));
         LinearLayout card = new LinearLayout(this);
         card.setOrientation(LinearLayout.VERTICAL);
         card.setPadding(dp(18), dp(16), dp(10), dp(16));
-        card.setBackground(plateSolid(surface(), dp(8)));
+        card.setBackground(plateSolid(surface(), skin.radius > 0 ? skin.radius : dp(12)));
 
         LinearLayout top = new LinearLayout(this);
         top.setOrientation(LinearLayout.HORIZONTAL);
         top.setGravity(Gravity.CENTER_VERTICAL);
         android.widget.FrameLayout medal = new android.widget.FrameLayout(this);
         GradientDrawable ring = new GradientDrawable();
-        ring.setCornerRadius(dp(8));
+        ring.setCornerRadius(skin.radius > 0 ? skin.radius : dp(12));
         ring.setColor(Expressive.mix(surface(), accent, 0.16f));
         medal.setBackground(ring);
         android.graphics.drawable.Drawable badge = null;
@@ -1810,7 +1729,7 @@ column.addView(section(Text.FUN_TILCAYO_RUN));
         go.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14.5f);
         go.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
         go.setGravity(Gravity.CENTER);
-        go.setBackground(plateSolid(accent, dp(Design.fluent() ? 6 : 22)));
+        go.setBackground(plateSolid(accent, skin.radius));
         Motion.touch(go);
         go.setOnClickListener(v -> showDonations());
         LinearLayout.LayoutParams below = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(44));
@@ -1860,29 +1779,16 @@ column.addView(section(Text.FUN_TILCAYO_RUN));
      * these settings, and only with the account proved, like the badges.
      */
     private View fontsCard() {
-        LinearLayout box = new LinearLayout(this);
-        box.setOrientation(LinearLayout.VERTICAL);
-        box.setPadding(dp(16), 0, dp(16), 0);
+        LinearLayout box = card();
         if (!NickFonts.loaded()) {
-            LinearLayout wait = new LinearLayout(this);
-            wait.setOrientation(LinearLayout.VERTICAL);
-            wait.setGravity(Gravity.CENTER_HORIZONTAL);
-            wait.setPadding(0, dp(36), 0, dp(36));
-            GradientDrawable waitBack = new GradientDrawable();
-            waitBack.setColor(skin.card);
-            waitBack.setCornerRadius(dp(28));
-            wait.setBackground(waitBack);
+            LinearLayout wait = row();
             TuneParts.Spinner spinner = new TuneParts.Spinner(this);
             spinner.colour(Accent.colour());
-            wait.addView(spinner, new LinearLayout.LayoutParams(dp(44), dp(44)));
-            TextView words = new TextView(this);
-            words.setText(Local.of("Загружаю шрифты"));
-            words.setTextColor(skin.muted());
-            words.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 14);
-            LinearLayout.LayoutParams wordsAt = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-            wordsAt.topMargin = dp(12);
-            wait.addView(words, wordsAt);
-            box.addView(wait);
+            LinearLayout.LayoutParams spinnerAt = new LinearLayout.LayoutParams(dp(32), dp(32));
+            spinnerAt.rightMargin = dp(12);
+            wait.addView(spinner, spinnerAt);
+            wait.addView(label(Local.of("Загружаю шрифты")), grow());
+            box.addView(sized(wait, 56));
             Badges.refresh();
             Mine.ask(() -> {
                 if (NickFonts.loaded()) rebuild();
@@ -1892,106 +1798,35 @@ column.addView(section(Text.FUN_TILCAYO_RUN));
         }
         final java.util.List<String> held = NickFonts.mine();
         final String worn = NickFonts.mineWorn();
-        String own = Account.profileName();
-        final String name = own == null || own.trim().isEmpty() ? "CabbitTok" : own.trim();
-        int tile = skin.card;
-        int tonal = Design.m3TonalContainer(skin), onTonal = Design.m3OnTonalContainer(skin);
-        LinearLayout hero = new LinearLayout(this);
-        hero.setOrientation(LinearLayout.VERTICAL);
-        hero.setGravity(Gravity.CENTER_HORIZONTAL);
-        hero.setPadding(dp(18), dp(22), dp(18), dp(20));
-        GradientDrawable heroBack = new GradientDrawable();
-        heroBack.setColor(tile);
-        heroBack.setCornerRadius(dp(28));
-        hero.setBackground(heroBack);
-        ImageView face = TuneViews.cover(this, 72, 36, (skin.muted() & 0xFFFFFF) | 0x33000000);
-        String avatar = Account.profileAvatar();
-        if (avatar != null && !avatar.isEmpty()) Covers.into(face, avatar);
-        hero.addView(face, new LinearLayout.LayoutParams(dp(72), dp(72)));
-        TextView nick = new TextView(this);
-        nick.setText(name);
-        nick.setTextColor(skin.text);
-        nick.setSingleLine(true);
-        nick.setEllipsize(android.text.TextUtils.TruncateAt.END);
-        android.graphics.Typeface face0 = NickFonts.typeface(worn);
-        nick.setTypeface(face0 != null ? face0 : android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.BOLD));
-        nick.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 26 * (worn.isEmpty() ? 1f : NickFonts.scale(worn)));
-        Fonts.keep(nick);
-        LinearLayout.LayoutParams nickAt = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        nickAt.topMargin = dp(10);
-        hero.addView(nick, nickAt);
-        box.addView(hero);
         box.addView(proveRow());
         java.util.List<String[]> choices = new java.util.ArrayList<>();
         choices.add(new String[]{"", Local.of("Обычный")});
         for (NickFonts.Font font : NickFonts.all()) choices.add(new String[]{font.id, font.title});
-        LinearLayout row = null;
         for (int i = 0; i < choices.size(); i++) {
             final String id = choices.get(i)[0];
-            String title = choices.get(i)[1];
-            boolean have = id.isEmpty() || held.contains(id);
-            boolean on = id.equals(worn);
-            if (i % 2 == 0) {
-                row = new LinearLayout(this);
-                LinearLayout.LayoutParams rowAt = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-                rowAt.topMargin = dp(i == 0 ? 12 : 8);
-                box.addView(row, rowAt);
-            }
-            android.widget.FrameLayout cell = new android.widget.FrameLayout(this);
-            cell.setMinimumHeight(dp(92));
-            GradientDrawable back = new GradientDrawable();
-            back.setColor(on ? tonal : tile);
-            back.setCornerRadius(dp(20));
-            cell.setBackground(back);
-            LinearLayout words = new LinearLayout(this);
-            words.setOrientation(LinearLayout.VERTICAL);
-            words.setPadding(dp(14), dp(14), dp(14), dp(12));
-            TextView sample = new TextView(this);
-            sample.setText(name);
-            sample.setSingleLine(true);
-            sample.setEllipsize(android.text.TextUtils.TruncateAt.END);
-            sample.setTextColor(on ? onTonal : skin.text);
-            android.graphics.Typeface type = id.isEmpty() ? null : NickFonts.typeface(id);
-            sample.setTypeface(type != null ? type : android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.BOLD));
-            sample.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 21 * (id.isEmpty() ? 1f : NickFonts.scale(id)));
-            Fonts.keep(sample);
-            words.addView(sample);
-            LinearLayout label = new LinearLayout(this);
-            label.setGravity(Gravity.CENTER_VERTICAL);
+            final String title = choices.get(i)[1];
+            final boolean have = id.isEmpty() || held.contains(id);
+            final boolean on = id.equals(worn);
+            box.addView(line());
+            LinearLayout row = row();
+            row.addView(icon("text_fields"));
+            String sub = !have
+                    ? (id.equals(NickFonts.questFont())
+                        ? Math.min(NickFonts.quests(), NickFonts.questsGoal()) + "/" + NickFonts.questsGoal() + " " + Local.of("заданий")
+                        : "poster".equals(id) ? Local.of("Для поддержавших") : Local.of("По промокоду или в розыгрыше"))
+                    : on ? Local.of("Выбран") : null;
+            row.addView(textStack(title, sub), grow());
             if (!have) {
                 ImageView lock = new ImageView(this);
                 lock.setImageDrawable(SettingsGlyph.make("lock", skin.muted()));
-                LinearLayout.LayoutParams lockAt = new LinearLayout.LayoutParams(dp(14), dp(14));
-                lockAt.rightMargin = dp(4);
-                label.addView(lock, lockAt);
+                row.addView(lock, new LinearLayout.LayoutParams(dp(20), dp(20)));
+            } else if (on) {
+                row.addView(new Check(this, Accent.colour()));
+            } else {
+                row.addView(away());
             }
-            TextView named = new TextView(this);
-            named.setText(!have && id.equals(NickFonts.questFont())
-                    ? title + " · " + Math.min(NickFonts.quests(), NickFonts.questsGoal()) + "/" + NickFonts.questsGoal() + " " + Local.of("заданий") : title);
-            named.setTextColor(on ? onTonal : skin.muted());
-            named.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 12);
-            named.setTypeface(android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL));
-            label.addView(named);
-            LinearLayout.LayoutParams labelAt = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-            labelAt.topMargin = dp(6);
-            words.addView(label, labelAt);
-            cell.addView(words, new android.widget.FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-            if (on) {
-                android.widget.FrameLayout mark = new android.widget.FrameLayout(this);
-                GradientDrawable round = new GradientDrawable();
-                round.setShape(GradientDrawable.OVAL);
-                round.setColor(Accent.colour());
-                mark.setBackground(round);
-                ImageView check = new ImageView(this);
-                check.setImageDrawable(SettingsGlyph.make("check", onAccent()));
-                mark.addView(check, new android.widget.FrameLayout.LayoutParams(dp(16), dp(16), Gravity.CENTER));
-                android.widget.FrameLayout.LayoutParams markAt = new android.widget.FrameLayout.LayoutParams(dp(22), dp(22), Gravity.TOP | Gravity.END);
-                markAt.topMargin = dp(10);
-                markAt.rightMargin = dp(10);
-                cell.addView(mark, markAt);
-            }
-            if (!have) cell.setAlpha(0.45f);
-            cell.setOnClickListener(v -> {
+            if (!have) row.setAlpha(0.5f);
+            row.setOnClickListener(v -> {
                 if (!have) {
                     Screen.say(id.equals(NickFonts.questFont())
                             ? Local.of("Выполни заданий марги-коинов:") + " " + NickFonts.questsGoal() + ", " + Local.of("ещё") + " " + Math.max(0, NickFonts.questsGoal() - NickFonts.quests())
@@ -2006,28 +1841,21 @@ column.addView(section(Text.FUN_TILCAYO_RUN));
                 });
                 rebuild();
             });
-            Motion.touch(cell);
-            LinearLayout.LayoutParams cellAt = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
-            if (i % 2 == 1) cellAt.leftMargin = dp(8);
-            row.addView(cell, cellAt);
+            box.addView(sized(row, 56));
         }
-        if (row != null && choices.size() % 2 == 1) row.addView(new View(this), new LinearLayout.LayoutParams(0, 1, 1f));
         return box;
     }
 
     private View framesCard() {
         LinearLayout card = card();
         final java.util.List<String> held = Frames.mine();
-        final int ground = (skin.muted() & 0xFFFFFF) | 0x33000000;
-        final Frames.Preview large = new Frames.Preview(this, ground);
-        large.set(Frames.byId(Frames.mineWorn()));
-        LinearLayout.LayoutParams tall = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(190));
-        tall.topMargin = dp(12);
-        tall.bottomMargin = dp(8);
-        card.addView(large, tall);
         card.addView(proveRow());
         if (held.isEmpty()) {
-            card.addView(quiet(Local.of("Пока рамок нет. Рамка приходит вместе со значком: золотая за значок поддержавшего.")));
+            card.addView(line());
+            LinearLayout none = row();
+            none.addView(icon("info"));
+            none.addView(textStack(Local.of("Пока рамок нет"), Local.of("Золотая рамка за значок поддержавшего")), grow());
+            card.addView(sized(none, 56));
             return card;
         }
         final java.util.List<M3Switch> toggles = new java.util.ArrayList<>();
@@ -2036,24 +1864,14 @@ column.addView(section(Text.FUN_TILCAYO_RUN));
             if (frame == null) continue;
             card.addView(line());
             LinearLayout row = row();
-            row.setPadding(edge(), dp(8), edge(), dp(8));
-            Frames.Preview small = new Frames.Preview(this, ground);
-            small.set(frame);
-            LinearLayout.LayoutParams picture = new LinearLayout.LayoutParams(dp(60), dp(60));
-            picture.rightMargin = dp(12);
-            row.addView(small, picture);
-            LinearLayout words = new LinearLayout(this);
-            words.setOrientation(LinearLayout.VERTICAL);
-            words.addView(label(frame.title));
-            if (frame.text.length() > 0) words.addView(detail(frame.text));
-            row.addView(words, grow());
+            row.addView(icon("account_circle"));
+            row.addView(textStack(frame.title, frame.text.length() > 0 ? frame.text : null), grow());
             final M3Switch toggle = new M3Switch(this);
             toggle.colours(Accent.colour(), skin.muted(), skin.card);
             toggle.setChecked(id.equals(Frames.mineWorn()), false);
             toggle.setOnChanged(checked -> {
                 if (checked) for (M3Switch other : toggles) if (other != toggle) other.setChecked(false, true);
                 String now = checked ? id : "";
-                large.set(Frames.byId(now));
                 Frames.wear(now, (ok, trouble) -> {
                     if (needsProof(ok, trouble)) return;
                     if (!ok) { Screen.say(Text.MINE_TOO_OFTEN); Mine.ask(this::rebuild); }
@@ -2064,9 +1882,13 @@ column.addView(section(Text.FUN_TILCAYO_RUN));
             size.leftMargin = dp(10);
             row.addView(toggle, size);
             row.setOnClickListener(v -> toggle.performClick());
-            card.addView(row);
+            card.addView(sized(row, 56));
         }
-        card.addView(quiet(Local.of("Рамка одна: включишь другую, эта снимется. Её видят все, у кого CabbitTok 2.2.1 или новее.")));
+        card.addView(line());
+        LinearLayout note = row();
+        note.addView(icon("info"));
+        note.addView(textStack(Local.of("Рамка одна"), Local.of("Включишь другую — эта снимется")), grow());
+        card.addView(sized(note, 56));
         return card;
     }
 
@@ -2319,8 +2141,8 @@ column.addView(section(Text.FUN_TILCAYO_RUN));
         if (gradientColours == null) gradientColours = Gradient.starting();
         if (gradientSlot >= gradientColours.size()) gradientSlot = 0;
 
-        card.addView(gradientPreview());
         card.addView(gradientDots());
+        card.addView(line());
 
         int[] hsv = Gradient.hsv(gradientColours.get(gradientSlot));
         card.addView(slider(Text.GRADIENT_HUE, hsv[0], 359, value -> setSlot(value, -1, -1)));
@@ -2343,19 +2165,19 @@ column.addView(section(Text.FUN_TILCAYO_RUN));
             }));
         }
         card.addView(line());
-        card.addView(actionRow("star", Text.GRADIENT_SAVE, null, () -> Gradient.save(
+        card.addView(actionRow("star", Text.GRADIENT_SAVE, Local.of("Показать градиент в профиле"), () -> Gradient.save(
                 gradientColours, (ok, trouble) -> {
                     if (needsProof(ok, trouble)) return;
                     Popup.show(this, Text.GRADIENT,
                             ok ? Text.GRADIENT_SAVED : trouble, Text.TEST_CLOSE);
                 })));
-        card.addView(actionRow("visibility_off", Text.GRADIENT_OFF, null, () -> Gradient.drop(
+        card.addView(line());
+        card.addView(actionRow("visibility_off", Text.GRADIENT_OFF, Local.of("Убрать градиент из профиля"), () -> Gradient.drop(
                 (ok, trouble) -> {
                     if (needsProof(ok, trouble)) return;
                     Popup.show(this, Text.GRADIENT,
                             ok ? Text.GRADIENT_SAVED : trouble, Text.TEST_CLOSE);
                 })));
-        card.addView(caption(Text.GRADIENT_NOTE));
         return card;
     }
 
@@ -2373,7 +2195,7 @@ column.addView(section(Text.FUN_TILCAYO_RUN));
         for (int i = 0; i < colours.length; i++) colours[i] = gradientColours.get(i);
         View bar = new View(this);
         android.graphics.drawable.GradientDrawable paint =
-                new Design.FixedGradient(
+                new GradientDrawable(
                         android.graphics.drawable.GradientDrawable.Orientation.LEFT_RIGHT,
                         colours);
         paint.setCornerRadius(dp(10));
@@ -2440,9 +2262,7 @@ column.addView(section(Text.FUN_TILCAYO_RUN));
      * copy this, write there.
      */
     private void donatePage() {
-        LinearLayout what = card();
-        what.addView(quiet(Text.DONATE_BANNER_TEXT));
-        column.addView(wrap(what));
+        column.addView(wrap(noteRow("info", Text.DONATE_BANNER, Local.of("Три шага: оплатить, скопировать ID, написать в чат"))));
 
         column.addView(section(Text.DONATE_STEP_PAY));
         LinearLayout pay = card();
@@ -2458,14 +2278,16 @@ column.addView(section(Text.FUN_TILCAYO_RUN));
         column.addView(section(Text.DONATE_STEP_ID));
         LinearLayout mine = card();
         mine.addView(idRow(Text.ACCOUNT_ID, Account.id()));
-        mine.addView(quiet(Text.DONATE_ID_NOTE));
+        mine.addView(line());
+        mine.addView(noteRow("info", Local.of("Зачем ID"), Local.of("Он понадобится, чтобы найти ваш платёж")));
         column.addView(wrap(mine));
 
         column.addView(section(Text.DONATE_STEP_WRITE));
         LinearLayout write = card();
         write.addView(actionRow("chat", Text.DONATE_BANNER_WRITE, Text.DONATE_WRITE_NOTE,
                 () -> open(CHANNEL_WRITE)));
-        write.addView(quiet(Text.DONATE_AFTER));
+        write.addView(line());
+        write.addView(noteRow("info", Local.of("После оплаты"), Local.of("Напишите в чат, чтобы получить значок")));
         column.addView(wrap(write));
     }
 
@@ -2482,7 +2304,7 @@ column.addView(section(Text.FUN_TILCAYO_RUN));
         final View lead = icon("language", true, 40);
         if (lead instanceof Expressive.Badge) ((Expressive.Badge) lead).set(Margy.isEnabled(), false);
         row.addView(lead);
-        row.addView(label(Text.CHANGE_REGION), grow());
+        row.addView(textStack(Text.CHANGE_REGION, Local.of("Сменить регион и ленту TikTok")), grow());
 
         final M3Switch toggle = new M3Switch(this);
         toggle.colours(Accent.colour(), skin.muted(), skin.card);
@@ -2498,7 +2320,7 @@ column.addView(section(Text.FUN_TILCAYO_RUN));
         row.setOnClickListener(v -> {
             toggle.performClick();
         });
-        return sized(row, 52);
+        return sized(row, 56);
     }
 
     private View countryHead() {
@@ -2610,7 +2432,7 @@ column.addView(section(Text.FUN_TILCAYO_RUN));
     private View themeColoursHead() {
         LinearLayout row = row();
         row.addView(icon("tune"));
-        row.addView(label(Text.THEME_COLOURS), grow());
+        row.addView(textStack(Text.THEME_COLOURS, Local.of("Цвета фона, карточек и текста")), grow());
         row.addView(disclosure(themeColoursOpen,"themeColoursOpen"));
         row.setContentDescription(Text.THEME_COLOURS);
         row.setFocusable(true);
@@ -2619,7 +2441,7 @@ column.addView(section(Text.FUN_TILCAYO_RUN));
             themeColoursOpen = !themeColoursOpen;
             rebuildAfterReveal(themeColoursOpen);
         });
-        return sized(row, 52);
+        return sized(row, 56);
     }
 
     // ------------------------------------------------------------ own badges
@@ -2629,37 +2451,13 @@ column.addView(section(Text.FUN_TILCAYO_RUN));
 
     /** Two tabs over the badges, like a browser's: the open one is the colour of the card under it. */
     private View badgeTabs() {
-        LinearLayout strip = new LinearLayout(this);
-        strip.setOrientation(LinearLayout.HORIZONTAL);
-        strip.setPadding(edge(), 0, edge(), 0);
         String[] names = {Local.of("Мои значки"), Local.of("Получить")};
-        for (int i = 0; i < names.length; i++) {
-            final int which = i;
-            boolean on = badgesTab == i;
-            TextView tab = new TextView(this);
-            tab.setText(names[i]);
-            M3Type.line(tab, 14, 0.1f);
-            tab.setTextColor(on ? skin.text : skin.muted());
-            tab.setTypeface(android.graphics.Typeface.create(tab.getTypeface(), on ? android.graphics.Typeface.BOLD : android.graphics.Typeface.NORMAL));
-            tab.setGravity(Gravity.CENTER);
-            tab.setPadding(dp(18), 0, dp(18), 0);
-            GradientDrawable back = new GradientDrawable();
-            float round = dp(14);
-            back.setCornerRadii(new float[] {round, round, round, round, 0, 0, 0, 0});
-            back.setColor(on ? skin.card : Expressive.mix(skin.page, skin.card, 0.45f));
-            tab.setBackground(back);
-            LinearLayout.LayoutParams size = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(42));
-            size.rightMargin = dp(4);
-            strip.addView(tab, size);
-            tab.setOnClickListener(v -> {
-                if (badgesTab == which) return;
-                badgesTab = which;
-                if (which == 1) Mine.ask(this::rebuild);
-                rebuild();
-            });
-            Motion.press(tab);
-        }
-        return strip;
+        return segmented(names, badgesTab, index -> {
+            if (badgesTab == index) return;
+            badgesTab = index;
+            if (index == 1) Mine.ask(this::rebuild);
+            rebuild();
+        });
     }
 
     /** The badges anybody can still get, each with what it takes and the button that starts on it. */
@@ -2682,9 +2480,9 @@ column.addView(section(Text.FUN_TILCAYO_RUN));
         words.setOrientation(LinearLayout.VERTICAL);
         words.addView(label(badge == null ? id : named(badge)));
         if (have) words.addView(detail(Local.of("Уже у тебя")));
+        else if (how != null && how.length() > 0) words.addView(detail(how));
         row.addView(words, grow());
         card.addView(row);
-        card.addView(quiet(how));
         if (!have) card.addView(button(act, action));
         if ("margychat".equals(id)) {
             card.addView(line());
@@ -2768,9 +2566,11 @@ column.addView(section(Text.FUN_TILCAYO_RUN));
         if (ordering == null) ordering = Mine.held();
         rows.addView(proveRow());
         if (ordering.isEmpty()) {
-            rows.addView(quiet(Mine.everAsked() ? Text.MINE_NONE : Text.MINE_WAIT));
+            rows.addView(line());
+            rows.addView(noteRow("info", Mine.everAsked() ? Text.MINE_NONE : Text.MINE_WAIT, null));
             return rows;
         }
+        rows.addView(line());
 
         for (int i = 0; i < ordering.size(); i++) {
             final int at = i;
@@ -2836,20 +2636,13 @@ column.addView(section(Text.FUN_TILCAYO_RUN));
         view.setGravity(Gravity.CENTER);
         view.setOnClickListener(v -> action.run());
         LinearLayout holder = new LinearLayout(this);
-        if (Design.frosted()) {
-            view.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
-            view.setPadding(0, dp(15), 0, dp(15));
-            // a full pill that squares off a little while it is held
-            view.setBackground(Expressive.tile(this, Accent.colour(), 0x33FFFFFF, dp(28), dp(28), dp(12)));
-            holder.setPadding(dp(16), dp(12), dp(16), dp(16));
-            holder.addView(view, new LinearLayout.LayoutParams(
-                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-            return holder;
-        }
         // 40dp, fully round, label large; the margin around it still answers the finger
-        M3Type.line(view, 14, 0.1f);
+        view.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14); view.setLetterSpacing(0f);
         view.setPadding(dp(16), 0, dp(16), 0);
-        view.setBackground(Expressive.tile(this, Accent.colour(), 0x33FFFFFF, dp(20), dp(20), dp(8)));
+        GradientDrawable fill = new GradientDrawable();
+        fill.setColor(Accent.colour());
+        fill.setCornerRadius(skin.radius > 0 ? skin.radius : dp(12));
+        view.setBackground(fill);
         holder.setPadding(edge(), dp(12), edge(), dp(16));
         holder.setOnClickListener(v -> action.run());
         holder.addView(view, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(40)));
@@ -2959,9 +2752,12 @@ column.addView(section(Text.FUN_TILCAYO_RUN));
     private TextView subhead(String words) {
         TextView view = new TextView(this);
         view.setText(words);
-        view.setTextColor(accentInk());
-        M3Type.titleSmall(view);
-        view.setPadding(dp(32), dp(18), dp(24), dp(8));
+        view.setTextColor(skin.muted());
+        view.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
+        view.setLetterSpacing(0.02f);
+        view.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+        view.setIncludeFontPadding(false);
+        view.setPadding(edge() + dp(16), dp(18), edge() + dp(16), dp(8));
         return view;
     }
 
@@ -2989,21 +2785,29 @@ column.addView(section(Text.FUN_TILCAYO_RUN));
         column.addView(subhead(ta("Свечение текста (Glow)")));
         LinearLayout glow = card();
         glow.addView(animToggle("flare", "glow", ta("Свечение недавних букв (1.5 сек)"), false));
+        glow.addView(line());
         glow.addView(animChoice("palette", "glow_mode", ta("Цвет / Режим свечения"), new String[] {
                 ta("Радужный перелив (Rainbow)"), ta("Розовый TikTok (#FE2C55)"), ta("Бирюзовый TikTok (#25F4EE)"),
                 Local.of("Цвет акцента"), ta("Золотой неоновый"), ta("Белый неоновый"), ta("Зеленый неоновый"),
                 ta("Фиолетовый неоновый")}, 0));
+        glow.addView(line());
         glow.addView(animToggle("format_color_fill", "gradient_text", ta("Градиентный текст"), false));
         column.addView(wrap(glow));
 
         column.addView(subhead(ta("Появление букв")));
         LinearLayout come = card();
         come.addView(animToggle("expand_more", "slide", ta("Въезд букв сверху"), true));
+        come.addView(line());
         come.addView(animToggle("add", "scale", ta("Плавное появление (масштаб)"), true));
+        come.addView(line());
         come.addView(animSlider("speed", "duration", ta("Скорость падения буквы (мс)"), 80, 500, 260, ""));
+        come.addView(line());
         come.addView(animSlider("animation", "tilt", ta("Наклон при появлении (°)"), 0, 40, 0, "°"));
+        come.addView(line());
         come.addView(animToggle("visibility_off", "blur", ta("Размытие при появлении"), true));
+        come.addView(line());
         come.addView(animSlider("tune", "blur_dp", ta("Сила размытия"), 1, 30, 6, ""));
+        come.addView(line());
         come.addView(animChoice("timeline", "easing", ta("Кривая движения"), new String[] {ta("Мягкая"), ta("Линейная"),
                 ta("Кубическая"), ta("С перелётом"), ta("Пружина"), ta("Отскок")}, 4));
         column.addView(wrap(come));
@@ -3011,35 +2815,51 @@ column.addView(section(Text.FUN_TILCAYO_RUN));
         column.addView(subhead(ta("Курсор")));
         LinearLayout caret = card();
         caret.addView(animToggle("edit", "caret", ta("Плавающий курсор"), true));
+        caret.addView(line());
         caret.addView(animToggle("animation", "liquid", ta("Жидкий режим (растяжение и прыжки)"), true));
+        caret.addView(line());
         caret.addView(animSlider("speed", "caret_speed", ta("Скорость курсора"), 5, 100, 25, ""));
+        caret.addView(line());
         caret.addView(animToggle("visibility", "blink", ta("Мягкое мигание курсора"), true));
         column.addView(wrap(caret));
 
         column.addView(subhead(ta("Искры и стирание символов")));
         LinearLayout sparks = card();
         sparks.addView(animToggle("flare", "particles", ta("Искры при стирании"), true));
+        sparks.addView(line());
         sparks.addView(animChoice("star", "style", ta("Стиль искр"), new String[] {ta("Пыль / Искры"), ta("Снежинки"),
                 ta("Лепестки сакуры"), ta("Буквы"), ta("Падение с физикой"), ta("Песок по форме буквы"), ta("Дым"),
                 ta("Пузыри"), ta("Штрихи-искры")}, 0));
+        sparks.addView(line());
         sparks.addView(animChoice("palette", "spark_palette", ta("Цвета искр"), new String[] {
                 ta("TikTok (Розовый + Бирюзовый)"), ta("Неон (Фиолетовый + Синий)"), ta("Огонь (Красный + Золотой)"),
                 ta("Радужные искры"), ta("Цвет текста")}, 0));
+        sparks.addView(line());
         sparks.addView(animSlider("tune", "amount", ta("Количество искр"), 1, 12, 6, ""));
+        sparks.addView(line());
         sparks.addView(animToggle("restore", "ghosts", ta("Плавное исчезновение буквы"), true));
+        sparks.addView(line());
         sparks.addView(animToggle("bolt", "haptic", ta("Виброотклик при удалении"), false));
         column.addView(wrap(sparks));
 
         column.addView(subhead(ta("Искры при отправке")));
         LinearLayout send = card();
         send.addView(animToggle("upload", "send_particles", ta("Искры при отправке"), true));
+        send.addView(line());
         send.addView(animToggle("check", "send_guess", ta("Угадывать отправку по очистке поля"), true));
+        send.addView(line());
         send.addView(animChoice("flare", "send_preset", ta("Эффект отправки"), cat.narezany.margyt.textanim.Particles.sendPresetNames(true), 1));
+        send.addView(line());
         send.addView(animChoice("palette", "send_palette", ta("Цвета отправки"), cat.narezany.margyt.textanim.Particles.sendPaletteNames(true), 0));
+        send.addView(line());
         send.addView(animChoice("text_fields", "send_shape", ta("Во что превращаются буквы"), cat.narezany.margyt.textanim.Particles.sendShapeNames(true), 0));
+        send.addView(line());
         send.addView(animSlider("tune", "send_amount", ta("Частиц с буквы при отправке"), 1, 8, 4, ""));
+        send.addView(line());
         send.addView(animSlider("speed", "send_speed", ta("Скорость частиц отправки (%)"), 40, 300, 100, "%"));
+        send.addView(line());
         send.addView(animSlider("animation", "send_swirl", ta("Закрутка вихря (%)"), 0, 250, 100, "%"));
+        send.addView(line());
         send.addView(animChoice("swap_horiz", "send_dir", ta("Направление вихря"), new String[] {ta("По часовой"),
                 ta("Против часовой"), ta("Вперемешку")}, 0));
         column.addView(wrap(send));
@@ -3295,8 +3115,7 @@ column.addView(section(Text.FUN_TILCAYO_RUN));
         android.widget.SeekBar bar = new android.widget.SeekBar(this);
         bar.setMax(most);
         bar.setProgress(Math.min(now, most));
-        Expressive.slider(bar, Design.controlsFrosted() ? Accent.colour() : Design.m3Primary(skin),
-                Design.controlsFrosted() ? Expressive.mix(skin.card, skin.text, 0.2f) : Design.m3TonalContainer(skin));
+        Expressive.slider(bar, Accent.colour(), Expressive.mix(skin.card, skin.text, 0.18f));
         bar.setOnSeekBarChangeListener(new android.widget.SeekBar.OnSeekBarChangeListener() {
             @Override
             public void onProgressChanged(android.widget.SeekBar seek, int value, boolean human) {
@@ -3332,9 +3151,9 @@ column.addView(section(Text.FUN_TILCAYO_RUN));
 
 
     private GradientDrawable colourPreview(int colour) {
-        GradientDrawable preview = new Design.FixedGradient();
+        GradientDrawable preview = new GradientDrawable();
         preview.setColor(colour);
-        preview.setCornerRadius(dp(12));
+        preview.setCornerRadius(skin.radius > 0 ? skin.radius : dp(12));
         preview.setStroke(dp(1), skin.muted());
         return preview;
     }
@@ -3426,8 +3245,9 @@ column.addView(section(Text.FUN_TILCAYO_RUN));
         android.graphics.Typeface emojiPreview = Fonts.preview(this, emoji);
         if (emojiPreview != null) sample.setTypeface(emojiPreview);
         rows.addView(sample, new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, dp(64)));
-        rows.addView(quiet(Text.EMOJI_NOTE));
+                ViewGroup.LayoutParams.MATCH_PARENT, dp(48)));
+        rows.addView(line());
+        rows.addView(noteRow("info", Text.EMOJI_NOTE, null));
         return rows;
     }
 
@@ -3435,56 +3255,61 @@ column.addView(section(Text.FUN_TILCAYO_RUN));
     private View fontCarousels() {
         LinearLayout box = new LinearLayout(this);
         box.setOrientation(LinearLayout.VERTICAL);
+        final String font = Fonts.name();
+        final String[] presets = Fonts.PRESETS;
+        String[] fontNames = new String[presets.length];
+        int fontAt = 0;
+        for (int i = 0; i < presets.length; i++) {
+            fontNames[i] = fontName(presets[i]);
+            if (presets[i].equals(font)) fontAt = i;
+        }
+        final int fontChosen = fontAt;
         LinearLayout head = row();
         head.addView(icon("text_fields"));
-        head.addView(label(Text.FONT), grow());
-        TextView now = detail(fontName(Fonts.name()));
-        now.setTextColor(skin.text);
-        head.addView(now);
-        box.addView(sized(head, 52));
-        LinearLayout letters = new LinearLayout(this);
-        View chosen = null;
-        String font = Fonts.name();
-        for (final String which : Fonts.PRESETS) {
-            Typeface face = Fonts.SYSTEM.equals(which) ? Typeface.DEFAULT
-                    : Fonts.ROUNDED.equals(which) ? Fonts.rounded(this) : Typeface.create(which, Typeface.NORMAL);
-            View tile = typeTile(face, "\u0410\u0430", fontName(which), which.equals(font), () -> {
-                Fonts.choose(which);
-                markChanged();
-                rebuild();
-            });
-            if (which.equals(font)) chosen = tile;
-            letters.addView(tile);
-        }
-        android.widget.HorizontalScrollView one = carousel(letters);
-        box.addView(one);
-        centre(one, chosen);
-        box.addView(actionRow("download", Text.FONT_PICK, Fonts.FILE.equals(font) ? Text.FONT_FILE : null, this::pickFont));
+        head.addView(textStack(Text.FONT, fontNames[fontChosen]), grow());
+        head.addView(away());
+        head.setOnClickListener(v -> new ModDialog.Builder(this, skin).setTitle(Text.FONT)
+                .setSingleChoiceItems(fontNames, fontChosen, (dialog, index) -> {
+                    Fonts.choose(presets[index]);
+                    dialog.dismiss();
+                    markChanged();
+                    rebuild();
+                }).setNegativeButton(Text.CANCEL, null).show());
+        box.addView(sized(head, 56));
+        box.addView(line());
+        box.addView(actionRow("download", Text.FONT_PICK, Fonts.FILE.equals(font) ? Text.FONT_FILE : Local.of("Свой файл шрифта"), this::pickFont));
         box.addView(line());
 
+        final String emoji = Fonts.emoji();
+        java.util.List<String> ids = new java.util.ArrayList<>();
+        java.util.List<String> names = new java.util.ArrayList<>();
+        for (EmojiPackManager.Pack pack : EmojiPackManager.packs(this)) {
+            if (Fonts.EMOJI_FILE.equals(pack.id)) continue;
+            ids.add(pack.id);
+            names.add(emojiName(pack));
+        }
+        final String[] packIds = ids.toArray(new String[0]);
+        final String[] packNames = names.toArray(new String[0]);
+        int packAt = 0;
+        for (int i = 0; i < packIds.length; i++) if (packIds[i].equals(emoji)) packAt = i;
+        final int packChosen = packAt;
         LinearLayout emojiHead = row();
         emojiHead.addView(icon("star"));
-        emojiHead.addView(label(Text.EMOJI), grow());
-        box.addView(sized(emojiHead, 52));
-        LinearLayout faces = new LinearLayout(this);
-        View chosenPack = null;
-        String emoji = Fonts.emoji();
-        for (EmojiPackManager.Pack pack : EmojiPackManager.packs(this)) {
-            final String which = pack.id;
-            if (Fonts.EMOJI_FILE.equals(which)) continue;
-            View tile = typeTile(Fonts.preview(this, which), "\uD83D\uDE00\uD83D\uDC31", emojiName(pack), which.equals(emoji), () -> {
-                Fonts.chooseEmoji(this, which);
-                markChanged();
-                rebuild();
-            });
-            if (which.equals(emoji)) chosenPack = tile;
-            faces.addView(tile);
-        }
-        android.widget.HorizontalScrollView two = carousel(faces);
-        box.addView(two);
-        centre(two, chosenPack);
-        box.addView(actionRow("download", Text.EMOJI_FILE, Fonts.EMOJI_FILE.equals(emoji) ? Text.EMOJI_FILE : null, this::pickEmoji));
-        box.addView(quiet(Text.EMOJI_NOTE));
+        emojiHead.addView(textStack(Text.EMOJI, packNames.length > 0 ? packNames[packChosen] : Local.of("Системные")), grow());
+        emojiHead.addView(away());
+        emojiHead.setOnClickListener(v -> {
+            if (packNames.length == 0) return;
+            new ModDialog.Builder(this, skin).setTitle(Text.EMOJI)
+                    .setSingleChoiceItems(packNames, packChosen, (dialog, index) -> {
+                        Fonts.chooseEmoji(this, packIds[index]);
+                        dialog.dismiss();
+                        markChanged();
+                        rebuild();
+                    }).setNegativeButton(Text.CANCEL, null).show();
+        });
+        box.addView(sized(emojiHead, 56));
+        box.addView(line());
+        box.addView(actionRow("download", Text.EMOJI_FILE, Fonts.EMOJI_FILE.equals(emoji) ? Text.EMOJI_FILE : Local.of("Свой файл эмодзи"), this::pickEmoji));
         return box;
     }
 
@@ -3510,13 +3335,13 @@ column.addView(section(Text.FUN_TILCAYO_RUN));
         big.setGravity(Gravity.CENTER);
         GradientDrawable back = new GradientDrawable();
         back.setCornerRadius(dp(20));
-        back.setColor(on ? Design.m3TonalContainer(skin) : Design.m3SurfaceHigh(skin));
-        big.setTextColor(on ? Design.m3OnTonalContainer(skin) : Design.m3OnSurface(skin));
+        back.setColor(on ? tonalFill() : surfaceHigh());
+        big.setTextColor(on ? skin.text : skin.muted());
         big.setBackground(back);
         tile.addView(big, new LinearLayout.LayoutParams(dp(76), dp(76)));
         TextView label = new TextView(this);
         label.setText(name);
-        M3Type.line(label, 12, 0.4f);
+        label.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12); label.setLetterSpacing(0f);
         label.setTextColor(on ? skin.text : skin.muted());
         label.setGravity(Gravity.CENTER);
         label.setMaxLines(2);
@@ -3626,7 +3451,7 @@ column.addView(section(Text.FUN_TILCAYO_RUN));
             tile.setPadding(dp(10), dp(10), dp(10), dp(10));
             GradientDrawable back = new GradientDrawable();
             back.setCornerRadius(dp(20));
-            back.setColor(id.equals(worn) ? Design.m3TonalContainer(skin) : Design.m3SurfaceHigh(skin));
+            back.setColor(id.equals(worn) ? tonalFill() : surfaceHigh());
             tile.setBackground(back);
             android.widget.ImageView picture = new android.widget.ImageView(this);
             picture.setImageBitmap(TilcayoRun.picture(this, id));
@@ -3683,7 +3508,7 @@ column.addView(section(Text.FUN_TILCAYO_RUN));
      */
     private View segmented(final String[] labels, int chosen, final Picked picked) {
         LinearLayout box = new LinearLayout(this);
-        box.setPadding(edge(), dp(6), edge(), dp(14));
+        box.setPadding(edge(), dp(4), edge(), dp(12));
         final LinearLayout row = new LinearLayout(this);
         row.setOrientation(LinearLayout.HORIZONTAL);
         final TextView[] parts = new TextView[labels.length];
@@ -3693,7 +3518,7 @@ column.addView(section(Text.FUN_TILCAYO_RUN));
             part.setGravity(Gravity.CENTER);
             part.setSingleLine(true);
             part.setEllipsize(android.text.TextUtils.TruncateAt.END);
-            M3Type.line(part, 14, 0.1f);
+            part.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14); part.setLetterSpacing(0f);
             part.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
             part.setPadding(dp(6), 0, dp(6), 0);
             parts[i] = part;
@@ -3714,11 +3539,11 @@ column.addView(section(Text.FUN_TILCAYO_RUN));
         for (int i = 0; i < parts.length; i++) {
             boolean on = i == chosen, first = i == 0, last = i == parts.length - 1;
             GradientDrawable back = new GradientDrawable();
-            float r = dp(20);
+            float r = skin.radius > 0 ? skin.radius : dp(12);
             back.setCornerRadii(new float[] {first ? r : 0, first ? r : 0, last ? r : 0, last ? r : 0,
                     last ? r : 0, last ? r : 0, first ? r : 0, first ? r : 0});
             back.setColor(on ? accentTonal() : 0);
-            back.setStroke(dp(1), skin.muted());
+            back.setStroke(Math.max(1, dp(1) / 2), Expressive.mix(skin.card, skin.text, 0.12f));
             parts[i].setBackground(back);
             parts[i].setTextColor(on ? skin.text : skin.muted());
             parts[i].setText(on ? "\u2713 " + labels[i] : labels[i]);
@@ -3726,20 +3551,20 @@ column.addView(section(Text.FUN_TILCAYO_RUN));
     }
 
     /** Filter chips in a row that scrolls: for a choice of more than fit across. */
-    private View chips(final String[] labels, int chosen, final Picked picked) {
+    private View chips(final String[] labels, int selected, final Picked picked) {
         LinearLayout strip = new LinearLayout(this);
         final java.util.List<TextView> all = new java.util.ArrayList<TextView>();
-        View chosenChip = null;
+        View chosen = null;
         for (int i = 0; i < labels.length; i++) {
             final int index = i;
             TextView chip = new TextView(this);
             chip.setText(labels[i]);
-            M3Type.line(chip, 14, 0.1f);
+            chip.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14); chip.setLetterSpacing(0f);
             chip.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
             chip.setGravity(Gravity.CENTER);
             chip.setPadding(dp(16), 0, dp(16), 0);
             all.add(chip);
-            if (i == chosen) chosenChip = chip;
+            if (i == selected) chosen = chip;
             chip.setOnClickListener(v -> {
                 paintChips(all, index);
                 picked.picked(index);
@@ -3748,10 +3573,10 @@ column.addView(section(Text.FUN_TILCAYO_RUN));
             place.rightMargin = dp(8);
             strip.addView(chip, place);
         }
-        paintChips(all, chosen);
+        paintChips(all, selected);
         android.widget.HorizontalScrollView scroll = carousel(strip);
         strip.setPadding(edge(), dp(4), edge(), dp(14));
-        centre(scroll, chosenChip);
+        centre(scroll, chosen);
         return scroll;
     }
 
@@ -3817,40 +3642,29 @@ column.addView(section(Text.FUN_TILCAYO_RUN));
     private View iconCarousel() {
         LinearLayout box = new LinearLayout(this);
         box.setOrientation(LinearLayout.VERTICAL);
-        LinearLayout head = row();
-        head.addView(icon("image"));
-        head.addView(label(Text.ICON), grow());
-        final TextView named = detail(Launcher.nameOf(Launcher.chosen()));
-        named.setTextColor(skin.text);
-        head.addView(named);
-        box.addView(sized(head, 52));
-
-        LinearLayout strip = new LinearLayout(this);
-        final java.util.List<View> frames = new java.util.ArrayList<View>();
-        View chosen = null;
-        for (String which : Launcher.shown()) {
-            View tile = iconTile(which, frames, named);
-            if (which.equals(Launcher.chosen())) chosen = tile;
-            strip.addView(tile);
-        }
-        // the icons from before 2.1.0, only for whoever had the mod then
+        java.util.List<String> options = new java.util.ArrayList<>(java.util.Arrays.asList(Launcher.shown()));
         if (Launcher.legacyOffered()) {
-            TextView legacy = new TextView(this);
-            legacy.setText(Text.ICON_LEGACY);
-            legacy.setTextColor(accentInk());
-            M3Type.titleSmall(legacy);
-            legacy.setGravity(Gravity.CENTER);
-            legacy.setPadding(dp(14), 0, dp(6), dp(22));
-            strip.addView(legacy, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.MATCH_PARENT));
-            for (String which : Launcher.LEGACY) {
-                View tile = iconTile(which, frames, named);
-                if (which.equals(Launcher.chosen())) chosen = tile;
-                strip.addView(tile);
-            }
+            for (String which : Launcher.LEGACY) if (!options.contains(which)) options.add(which);
         }
-        android.widget.HorizontalScrollView scroll = carousel(strip);
-        box.addView(scroll);
-        centre(scroll, chosen);
+        final String[] ids = options.toArray(new String[0]);
+        String[] names = new String[ids.length];
+        int at = 0;
+        for (int i = 0; i < ids.length; i++) {
+            names[i] = Launcher.nameOf(ids[i]);
+            if (ids[i].equals(Launcher.chosen())) at = i;
+        }
+        final int chosenAt = at;
+        LinearLayout row = row();
+        row.addView(icon("image"));
+        row.addView(textStack(Text.ICON, Launcher.nameOf(Launcher.chosen())), grow());
+        row.addView(away());
+        row.setOnClickListener(v -> new ModDialog.Builder(this, skin).setTitle(Text.ICON)
+                .setSingleChoiceItems(names, chosenAt, (dialog, index) -> {
+                    Launcher.choose(this, ids[index]);
+                    dialog.dismiss();
+                    rebuild();
+                }).setNegativeButton(Text.CANCEL, null).show());
+        box.addView(sized(row, 56));
         return box;
     }
 
@@ -3879,7 +3693,7 @@ column.addView(section(Text.FUN_TILCAYO_RUN));
         frames.add(frame);
         TextView name = new TextView(this);
         name.setText(Launcher.nameOf(which));
-        M3Type.line(name, 12, 0.4f);
+        name.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12); name.setLetterSpacing(0f);
         name.setGravity(Gravity.CENTER);
         name.setMaxLines(2);
         name.setEllipsize(android.text.TextUtils.TruncateAt.END);
@@ -3901,7 +3715,7 @@ column.addView(section(Text.FUN_TILCAYO_RUN));
         for (View frame : frames) {
             boolean on = chosen.equals(frame.getTag());
             GradientDrawable ring = new GradientDrawable();
-            ring.setCornerRadius(dp(20));
+            ring.setCornerRadius(skin.radius > 0 ? skin.radius : dp(12));
             ring.setColor(0);
             if (on) ring.setStroke(dp(3), Accent.colour());
             frame.setBackground(ring);
@@ -3917,60 +3731,31 @@ column.addView(section(Text.FUN_TILCAYO_RUN));
     private View avatarShapes() {
         LinearLayout box = new LinearLayout(this);
         box.setOrientation(LinearLayout.VERTICAL);
-        final SettingsArt.Profile art = new SettingsArt.Profile(this, skin);
-        box.addView(art);
+        final String[] shapes = AvatarShape.ALL;
+        String[] names = new String[shapes.length];
+        int at = 0;
+        for (int i = 0; i < shapes.length; i++) {
+            names[i] = AvatarShape.nameOf(shapes[i]);
+            if (shapes[i].equals(AvatarShape.chosen())) at = i;
+        }
+        final int chosenAt = at;
         LinearLayout head = row();
         head.addView(icon("account_circle"));
-        head.addView(label(Text.AVATAR_SHAPE), grow());
-        final TextView named = detail(AvatarShape.nameOf(AvatarShape.chosen()));
-        named.setTextColor(skin.text);
-        head.addView(named);
-        box.addView(sized(head, 52));
-
-        LinearLayout strip = new LinearLayout(this);
-        final java.util.List<View> chips = new java.util.ArrayList<View>();
-        View chosen = null;
-        for (final String shape : AvatarShape.ALL) {
-            LinearLayout chip = new LinearLayout(this);
-            chip.setOrientation(LinearLayout.VERTICAL);
-            chip.setGravity(Gravity.CENTER_HORIZONTAL);
-            chip.setPadding(dp(10), dp(10), dp(10), dp(8));
-            chip.setTag(shape);
-            ImageView picture = new ImageView(this);
-            picture.setTag("picture");
-            chip.addView(picture, new LinearLayout.LayoutParams(dp(36), dp(36)));
-            TextView name = new TextView(this);
-            name.setText(AvatarShape.nameOf(shape));
-            M3Type.line(name, 12, 0.4f);
-            name.setGravity(Gravity.CENTER);
-            name.setMaxLines(2);
-            name.setTag("name");
-            name.setPadding(0, dp(6), 0, 0);
-            // a width of its own: wrapped to the word, letter spacing cut the last letter off
-            chip.addView(name, new LinearLayout.LayoutParams(dp(76), ViewGroup.LayoutParams.WRAP_CONTENT));
-            chips.add(chip);
-            if (shape.equals(AvatarShape.chosen())) chosen = chip;
-            chip.setOnClickListener(v -> {
-                if (shape.equals(AvatarShape.chosen())) return;
-                AvatarShape.choose(this, shape);
-                art.shape(shape);
-                named.setText(AvatarShape.nameOf(shape));
-                shapeChips(chips);
-                // a picture already cut keeps its shape until it is cut again
-                markChanged();
-            });
-            Motion.press(chip);
-            LinearLayout.LayoutParams place = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-            place.rightMargin = dp(4);
-            strip.addView(chip, place);
-        }
-        shapeChips(chips);
-        android.widget.HorizontalScrollView scroll = carousel(strip);
-        box.addView(scroll);
-        centre(scroll, chosen);
-        box.addView(liveToggleRow("animation", Text.AVATAR_SPIN, AvatarShape.spins(), on -> {
+        head.addView(textStack(Text.AVATAR_SHAPE, AvatarShape.nameOf(AvatarShape.chosen())), grow());
+        head.addView(away());
+        head.setOnClickListener(v -> new ModDialog.Builder(this, skin).setTitle(Text.AVATAR_SHAPE)
+                .setSingleChoiceItems(names, chosenAt, (dialog, index) -> {
+                    if (shapes[index].equals(AvatarShape.chosen())) { dialog.dismiss(); return; }
+                    AvatarShape.choose(this, shapes[index]);
+                    markChanged();
+                    dialog.dismiss();
+                    // a picture already cut keeps its shape until it is cut again
+                    rebuild();
+                }).setNegativeButton(Text.CANCEL, null).show());
+        box.addView(sized(head, 56));
+        box.addView(line());
+        box.addView(liveToggleRow("animation", Text.AVATAR_SPIN, Local.of("Вращение вокруг оси"), AvatarShape.spins(), on -> {
             AvatarShape.setSpin(this, on);
-            art.invalidate();
         }));
         return box;
     }
@@ -4040,8 +3825,8 @@ column.addView(section(Text.FUN_TILCAYO_RUN));
         LinearLayout content = new LinearLayout(this);
         content.setOrientation(LinearLayout.VERTICAL);
         final View sample = new View(this);
-        GradientDrawable sampleFill = new Design.FixedGradient();
-        sampleFill.setCornerRadius(dp(14));
+        GradientDrawable sampleFill = new GradientDrawable();
+        sampleFill.setCornerRadius(skin.radius > 0 ? skin.radius : dp(12));
         sampleFill.setColor(initial | 0xFF000000);
         sample.setBackground(sampleFill);
         LinearLayout.LayoutParams sampleParams = new LinearLayout.LayoutParams(dp(56), dp(28));
@@ -4212,52 +3997,22 @@ column.addView(section(Text.FUN_TILCAYO_RUN));
      * by a lobe, when it is on; anything else is a tonal shape that stays put.
      */
     private View icon(String name, boolean toggle, int sizeDp) {
-        if (Design.glass()) return iosIcon(name);
-        if (Design.fluent()) {
-            ImageView plain = new ImageView(this);
-            int mono = Expressive.mix(skin.text, skin.card, 0.1f);
-            android.graphics.drawable.Drawable glyph = SettingsGlyph.make(name, mono);
-            if (glyph == null) { Bitmap picture = pictureFor(name); if (picture != null) glyph = new android.graphics.drawable.BitmapDrawable(getResources(), picture); }
-            plain.setImageDrawable(glyph);
-            plain.setScaleType(ImageView.ScaleType.FIT_CENTER);
-            LinearLayout.LayoutParams at = new LinearLayout.LayoutParams(dp(20), dp(20));
-            at.leftMargin = dp(4);
-            at.rightMargin = dp(18);
-            plain.setLayoutParams(at);
-            return plain;
-        }
-        if (!Design.frosted()) {
-            // plain glyph, no shape behind it
-            android.graphics.drawable.Drawable plain = SettingsGlyph.make(name, iconInk());
-            if (plain != null) {
-                android.widget.ImageView view = new android.widget.ImageView(this);
-                view.setImageDrawable(plain);
-                view.setScaleType(android.widget.ImageView.ScaleType.CENTER_INSIDE);
-                int pad = dp(Math.max(0, (Math.min(sizeDp, 40) - 24) / 2));
-                view.setPadding(pad, pad, pad, pad);
-                LinearLayout.LayoutParams size = new LinearLayout.LayoutParams(dp(Math.min(sizeDp, 40)), dp(Math.min(sizeDp, 40)));
-                size.leftMargin = dp(4);
-                size.rightMargin = dp(16);
-                view.setLayoutParams(size);
-                return view;
-            }
-        }
-        android.graphics.drawable.Drawable vector = SettingsGlyph.make(name, 0xFFFFFFFF);
-        if (vector == null) {
+        int side = Math.min(sizeDp <= 0 ? 40 : sizeDp, 40);
+        ImageView view = new ImageView(this);
+        android.graphics.drawable.Drawable glyph = SettingsGlyph.make(name, iconInk());
+        if (glyph == null) {
             Bitmap picture = pictureFor(name);
-            if (picture != null) vector = new android.graphics.drawable.BitmapDrawable(getResources(), picture);
+            if (picture != null) glyph = new android.graphics.drawable.BitmapDrawable(getResources(), picture);
         }
-        int accent = Accent.colour();
-        int tonal = accentTonal();
-        int ink = accentInk();
-        Expressive.Badge badge = toggle
-                ? new Expressive.Badge(this, shapeFor(name), vector, sizeDp,
-                        Expressive.mix(skin.card, skin.text, 0.14f), accent, skin.muted(), onAccent())
-                : new Expressive.Badge(this, shapeFor(name), vector, sizeDp, tonal, tonal, ink, ink);
-        LinearLayout.LayoutParams size = new LinearLayout.LayoutParams(dp(sizeDp), dp(sizeDp));
-        size.rightMargin = dp(Design.frosted() ? 16 : 12);
-        badge.setLayoutParams(size);
-        return badge;
+        view.setImageDrawable(glyph);
+        view.setColorFilter(iconInk());
+        view.setScaleType(ImageView.ScaleType.CENTER_INSIDE);
+        int pad = dp(Math.max(0, (side - 22) / 2));
+        view.setPadding(pad, pad, pad, pad);
+        LinearLayout.LayoutParams at = new LinearLayout.LayoutParams(dp(side), dp(side));
+        at.rightMargin = dp(14);
+        view.setLayoutParams(at);
+        return view;
     }
 
     private Bitmap pictureFor(String name) {
@@ -4285,20 +4040,33 @@ column.addView(section(Text.FUN_TILCAYO_RUN));
     }
 
     private View toggleRow(String picture, String title, boolean on, final Setting setting) {
-        return toggleRow(picture,title,on,setting,true);
+        return toggleRow(picture, title, null, on, setting, true);
+    }
+
+    private View toggleRow(String picture, String title, String note, boolean on, final Setting setting) {
+        return toggleRow(picture, title, note, on, setting, true);
     }
 
     private View liveToggleRow(String picture, String title, boolean on, final Setting setting) {
-        return toggleRow(picture,title,on,setting,false);
+        return toggleRow(picture, title, null, on, setting, false);
+    }
+
+    private View liveToggleRow(String picture, String title, String note, boolean on, final Setting setting) {
+        return toggleRow(picture, title, note, on, setting, false);
     }
 
     private View toggleRow(String picture, String title, boolean on, final Setting setting,
+                           final boolean requiresRestart) {
+        return toggleRow(picture, title, null, on, setting, requiresRestart);
+    }
+
+    private View toggleRow(String picture, String title, String note, boolean on, final Setting setting,
                            final boolean requiresRestart) {
         LinearLayout row = row();
         final View lead = icon(picture, true, 40);
         if (lead instanceof Expressive.Badge) ((Expressive.Badge) lead).set(on, false);
         row.addView(lead);
-        row.addView(label(title), grow());
+        row.addView(textStack(title, note), grow());
 
         settingTargets.put(title,row);
         final M3Switch toggle = new M3Switch(this);
@@ -4315,7 +4083,16 @@ column.addView(section(Text.FUN_TILCAYO_RUN));
         row.setOnClickListener(v -> {
             toggle.performClick();
         });
-        return sized(row, 48);
+        return sized(row, 56);
+    }
+
+    /** Title over one short grey line: TikTok's own two-line settings row. */
+    private LinearLayout textStack(String title, String note) {
+        LinearLayout text = new LinearLayout(this);
+        text.setOrientation(LinearLayout.VERTICAL);
+        text.addView(label(title));
+        if (note != null && note.length() > 0) text.addView(detail(note));
+        return text;
     }
 
     /**
@@ -4332,11 +4109,15 @@ column.addView(section(Text.FUN_TILCAYO_RUN));
      * reads.
      */
     private View betaRow(String picture, String title, boolean on, final Setting setting) {
+        return betaRow(picture, title, null, on, setting);
+    }
+
+    private View betaRow(String picture, String title, String note, boolean on, final Setting setting) {
         LinearLayout row = row();
         final View lead = icon(picture, true, 40);
         if (lead instanceof Expressive.Badge) ((Expressive.Badge) lead).set(on, false);
         row.addView(lead);
-        row.addView(label(title), grow());
+        row.addView(textStack(title, note), grow());
 
         TextView beta = new TextView(this);
         beta.setText(Text.BETA);
@@ -4346,7 +4127,7 @@ column.addView(section(Text.FUN_TILCAYO_RUN));
         beta.setPadding(dp(8), dp(3), dp(8), dp(3));
         GradientDrawable chip = new GradientDrawable();
         chip.setColor(Accent.colour());
-        chip.setCornerRadius(dp(12));
+        chip.setCornerRadius(skin.radius > 0 ? skin.radius : dp(12));
         beta.setBackground(chip);
         LinearLayout.LayoutParams place = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
@@ -4364,7 +4145,7 @@ column.addView(section(Text.FUN_TILCAYO_RUN));
         LinearLayout.LayoutParams togglePlace = new LinearLayout.LayoutParams(dp(52), dp(32));
         togglePlace.leftMargin = dp(10);
         row.addView(toggle, togglePlace);
-        return sized(row, 52);
+        return sized(row, 56);
     }
 
     private View stickerHead() {
@@ -4397,7 +4178,7 @@ column.addView(section(Text.FUN_TILCAYO_RUN));
         FavouriteStickers.load(()->{if(!isFinishing())rebuild();});
         java.util.List<String> ids = Streaks.offered();
         if (ids.isEmpty()) {
-            rows.addView(quiet(Text.STREAK_NOTHING));
+            rows.addView(noteRow("star", Text.STREAK_NOTHING, null));
             return rows;
         }
 
@@ -4427,7 +4208,7 @@ column.addView(section(Text.FUN_TILCAYO_RUN));
             GradientDrawable ring = new GradientDrawable();
             ring.setColor(0x00000000);
             ring.setStroke(dp(2), Accent.colour());
-            ring.setCornerRadius(dp(10));
+            ring.setCornerRadius(skin.radius > 0 ? skin.radius : dp(12));
             view.setBackground(ring);
         }
         final java.lang.ref.WeakReference<ImageView> target=new java.lang.ref.WeakReference<ImageView>(view);
@@ -4448,7 +4229,6 @@ column.addView(section(Text.FUN_TILCAYO_RUN));
     private View actionRow(String picture, String title, String detail, final Runnable action) {
         LinearLayout row = row();
         row.addView(icon(picture));
-        boolean value = detail != null && detail.length() <= 14;
 
         LinearLayout text = new LinearLayout(this);
         text.setOrientation(LinearLayout.VERTICAL);
@@ -4466,23 +4246,23 @@ column.addView(section(Text.FUN_TILCAYO_RUN));
         } else {
             text.addView(label(title));
         }
-        if (detail != null && !value) text.addView(detail(detail));
+        if (detail != null && detail.length() > 0) text.addView(detail(detail));
         row.addView(text, grow());
 
-        if (value) {
-            TextView shown = detail(detail);
-            shown.setGravity(Gravity.CENTER_VERTICAL);
-            shown.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);shown.setPadding(dp(8), 0, dp(6), 0);
-            row.addView(shown);
-        }
-        if (Design.frosted()) {
-            ImageView chevron = new ImageView(this);
-            chevron.setImageDrawable(SettingsGlyph.make("chevron_right", skin.muted()));
-            row.addView(chevron, new LinearLayout.LayoutParams(dp(24), dp(24)));
-        }
+        ImageView chevron = new ImageView(this);
+        chevron.setImageDrawable(SettingsGlyph.make("chevron_right", skin.muted()));
+        row.addView(chevron, new LinearLayout.LayoutParams(dp(24), dp(24)));
 
         row.setOnClickListener(v -> action.run());
-        return sized(row, detail == null || value ? 48 : 60);
+        return sized(row, 56);
+    }
+
+    /** A row that only explains: monochrome icon, title and one short line. */
+    private View noteRow(String picture, String title, String note) {
+        LinearLayout row = row();
+        row.addView(icon(picture));
+        row.addView(textStack(title, note), grow());
+        return sized(row, 56);
     }
 
     /**
@@ -4901,10 +4681,9 @@ column.addView(section(Text.FUN_TILCAYO_RUN));
 
     /** The mark on a row that leaves the app. */
     private View away() {
-        // plain rows have no arrow at the end
-        if (!Design.frosted()) { View none = new View(this); none.setVisibility(View.GONE); return none; }
-        Chevron arrow=new Chevron(this,skin.muted(),false,false);
-        arrow.setRotation(-90f);
+        ImageView arrow = new ImageView(this);
+        arrow.setImageDrawable(SettingsGlyph.make("chevron_right", skin.muted()));
+        arrow.setLayoutParams(new LinearLayout.LayoutParams(dp(24), dp(24)));
         return arrow;
     }
 
@@ -4914,8 +4693,8 @@ column.addView(section(Text.FUN_TILCAYO_RUN));
         view.setText(message);
         view.setTag(CAPTION, message);
         view.setTextColor(skin.muted());
-        if (Design.frosted()) view.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
-        else M3Type.bodySmall(view);
+        view.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
+        view.setIncludeFontPadding(false);
         view.setPadding(dp(16), dp(2), dp(16), dp(8));
         return view;
     }
@@ -5072,7 +4851,7 @@ column.addView(section(Text.FUN_TILCAYO_RUN));
         field.setPadding(dp(16), dp(4), dp(16), dp(4));
         GradientDrawable fieldBack = new GradientDrawable();
         fieldBack.setColor(skin.card);
-        fieldBack.setCornerRadius(dp(8));
+        fieldBack.setCornerRadius(skin.radius > 0 ? skin.radius : dp(12));
         field.setBackground(fieldBack);
         ImageView glass = new ImageView(this);
         glass.setImageDrawable(SettingsGlyph.make("search", skin.muted()));
@@ -5084,7 +4863,7 @@ column.addView(section(Text.FUN_TILCAYO_RUN));
         input.setHint(Local.of("Поиск страны"));
         input.setHintTextColor(skin.muted());
         input.setTextColor(skin.text);
-        M3Type.line(input, 16, 0.5f);
+        input.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16); input.setLetterSpacing(0f);
         input.setBackgroundColor(Color.TRANSPARENT);
         field.addView(input, grow());
         LinearLayout box = new LinearLayout(this);
@@ -5108,6 +4887,7 @@ column.addView(section(Text.FUN_TILCAYO_RUN));
             rows.add(row);
             keys.add((Margy.name(country) + " " + country[Margy.LABEL] + " " + country[Margy.ISO] + " "
                     + country[Margy.CARRIER]).toLowerCase(Locale.ROOT).replace('ё', 'е'));
+            if (list.getChildCount() > 0) list.addView(line());
             list.addView(row);
         }
         column.addView(wrap(list));
@@ -5154,14 +4934,13 @@ column.addView(section(Text.FUN_TILCAYO_RUN));
      * came for is found by a piece of its name or not at all.
      */
     private void flagsPage() {
-        LinearLayout warning = card();
-        warning.addView(quiet(Text.FLAGS_WARNING));
-        column.addView(wrap(warning));
+        column.addView(wrap(noteRow("info", Local.of("Флаги TikTok"), Local.of("Меняйте осторожно: они влияют на работу TikTok"))));
 
         final java.util.Map<String, Object> mine = Flags.overrides();
         if (FlagGuard.heldBack() && !mine.isEmpty()) {
             LinearLayout held = card();
-            held.addView(quiet(Text.FLAGS_HELD));
+            held.addView(noteRow("info", Local.of("Часть флагов отложена"), Local.of("Нажми, чтобы применить их снова")));
+            held.addView(line());
             held.addView(actionRow("restore", Text.FLAGS_AGAIN, null, () -> {
                 FlagGuard.again();
                 Flags.forget();
@@ -5172,9 +4951,7 @@ column.addView(section(Text.FUN_TILCAYO_RUN));
         }
 
         if (flagList == null) {
-            LinearLayout wait = card();
-            wait.addView(quiet(Text.FLAGS_LOADING));
-            column.addView(wrap(wait));
+            column.addView(wrap(noteRow("info", Local.of("Загружаю список флагов"), null)));
             if (flagsLoading) return;
             flagsLoading = true;
             // the list is built by a class initialiser the size of a small
@@ -5205,16 +4982,17 @@ column.addView(section(Text.FUN_TILCAYO_RUN));
         column.addView(section(flagQuery.length() == 0 ? Text.FLAGS_CHANGED
                 : String.format(Locale.ROOT, Text.FLAGS_FOUND, found)));
         LinearLayout list = card();
-        if (flagList.isEmpty()) list.addView(quiet(Text.FLAGS_NO_LIST));
-        else if (shown.isEmpty()) list.addView(quiet(flagQuery.length() == 0
+        if (flagList.isEmpty()) list.addView(noteRow("info", Text.FLAGS_NO_LIST, null));
+        else if (shown.isEmpty()) list.addView(noteRow("info", flagQuery.length() == 0
                 ? String.format(Locale.ROOT, Text.FLAGS_NONE_CHANGED, flagList.size())
-                : Text.NOTHING_FOUND));
+                : Text.NOTHING_FOUND, null));
         for (int i = 0; i < shown.size(); i++) {
             if (i > 0) list.addView(line());
             list.addView(flagRow(shown.get(i), mine.get(shown.get(i).key)));
         }
         if (found > shown.size()) {
-            list.addView(quiet(String.format(Locale.ROOT, Text.FLAGS_MORE, shown.size())));
+            list.addView(line());
+            list.addView(noteRow("info", String.format(Locale.ROOT, Text.FLAGS_MORE, shown.size()), null));
         }
         column.addView(wrap(list));
 
@@ -5231,10 +5009,10 @@ column.addView(section(Text.FUN_TILCAYO_RUN));
         LinearLayout row = new LinearLayout(this);
         row.setOrientation(LinearLayout.HORIZONTAL);
         row.setGravity(Gravity.CENTER_VERTICAL);
-        row.setPadding(dp(20), dp(4), dp(8), dp(4));
+        row.setPadding(dp(16), dp(4), dp(8), dp(4));
         GradientDrawable background = new GradientDrawable();
         background.setColor(skin.card);
-        background.setCornerRadius(dp(28));
+        background.setCornerRadius(skin.radius > 0 ? skin.radius : dp(12));
         row.setBackground(background);
 
         final EditText input = new EditText(this);
@@ -5283,6 +5061,7 @@ column.addView(section(Text.FUN_TILCAYO_RUN));
     private View flagRow(final Flags.Known flag, final Object mine) {
         LinearLayout row = row();
         row.setPadding(dp(16), dp(10), dp(16), dp(10));
+        row.addView(icon("tune"));
         LinearLayout words = new LinearLayout(this);
         words.setOrientation(LinearLayout.VERTICAL);
         TextView name = label(flag.key);
@@ -5420,7 +5199,7 @@ column.addView(section(Text.FUN_TILCAYO_RUN));
     private TextView diaryAction(String text) {
         TextView action = new TextView(this);
         action.setText(text);
-        action.setTextColor(Accent.colour());
+        action.setTextColor(accentInk());
         action.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
         action.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
         action.setGravity(Gravity.CENTER);
@@ -5431,8 +5210,8 @@ column.addView(section(Text.FUN_TILCAYO_RUN));
         action.setClickable(true);
         action.setFocusable(true);
         GradientDrawable pill = new GradientDrawable();
-        pill.setCornerRadius(dp(22));
-        pill.setColor((Accent.colour() & 0xFFFFFF) | 0x1F000000);
+        pill.setCornerRadius(skin.radius > 0 ? skin.radius : dp(12));
+        pill.setColor(accentTonal());
         action.setBackground(pill);
         Motion.press(action);
         return action;
@@ -5548,11 +5327,13 @@ column.addView(section(Text.FUN_TILCAYO_RUN));
         final TextView view = new TextView(this);
         view.setText(text);
         view.setTextColor(skin.text);
-        if (!Design.frosted() && topBar != null && topBar.getParent() == column) {
+        if (topBar != null && topBar.getParent() == column) {
             // the name sits in the app bar next to the arrow, at the very top
-            M3Type.titleLarge(view);
+            view.setTextSize(TypedValue.COMPLEX_UNIT_SP, 22);
+            view.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
             view.setSingleLine(true);
             view.setEllipsize(android.text.TextUtils.TruncateAt.END);
+            view.setIncludeFontPadding(false);
             view.setPadding(dp(4), 0, dp(8), 0);
             view.setOnClickListener(v -> { Cats.tapped(view); developerTap(); });
             if (settingsGroup == 0) {
@@ -5570,21 +5351,10 @@ column.addView(section(Text.FUN_TILCAYO_RUN));
             View none = new View(this); none.setVisibility(View.GONE);
             return none;
         }
-        if (Design.fluent() && settingsGroup != 0) {
-            android.text.SpannableStringBuilder crumbs = new android.text.SpannableStringBuilder("CabbitTok  ›  ");
-            crumbs.setSpan(new android.text.style.ForegroundColorSpan(skin.muted()), 0, crumbs.length(), android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-            crumbs.append(text);
-            view.setText(crumbs);
-        }
-        if (Design.frosted()) {
-            view.setTextSize(TypedValue.COMPLEX_UNIT_SP, Design.fluent()?(settingsGroup==0?28:24):34);
-            view.setTypeface(Typeface.create(Design.glass() ? "sans-serif" : "sans-serif-medium", Design.glass() ? Typeface.BOLD : Typeface.NORMAL));
-            view.setPadding(dp(28), dp(8), dp(24), dp(16));
-        } else {
-            if (settingsGroup == 0) M3Type.displaySmall(view);
-            else M3Type.headlineMedium(view);
-            view.setPadding(dp(32), dp(12), dp(24), dp(20));
-        }
+        view.setTextSize(TypedValue.COMPLEX_UNIT_SP, 22);
+        view.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+        view.setIncludeFontPadding(false);
+        view.setPadding(edge() + dp(4), dp(8), edge() + dp(4), dp(10));
         // five taps in a row and a cat turns up; one by accident does nothing
         view.setOnClickListener(v -> {
             Cats.tapped(view);
@@ -5599,7 +5369,7 @@ column.addView(section(Text.FUN_TILCAYO_RUN));
      * and the results are real shortcuts into matching setting groups.
      */
     private View searchBox() {
-        if (!Design.frosted() && topBar != null && topBar.getParent() == column) {
+        if (topBar != null && topBar.getParent() == column) {
             final boolean open = searchOpen || searchQuery.length() > 0;
             ImageView button = new ImageView(this);
             button.setImageDrawable(open ? SettingsGlyph.make("close", skin.text) : SettingsGlyph.make("search", skin.text));
@@ -5654,7 +5424,7 @@ column.addView(section(Text.FUN_TILCAYO_RUN));
         row.setGravity(Gravity.CENTER_VERTICAL);
         row.setPadding(dp(16), dp(4), dp(8), dp(4));
         GradientDrawable background = new GradientDrawable();
-        background.setCornerRadius(dp(8));
+        background.setCornerRadius(skin.radius > 0 ? skin.radius : dp(12));
         background.setColor(skin.card);
         row.setBackground(background);
 
@@ -5671,7 +5441,7 @@ column.addView(section(Text.FUN_TILCAYO_RUN));
         input.setHint(Text.SEARCH_HINT);
         input.setHintTextColor(skin.muted());
         input.setTextColor(skin.text);
-        M3Type.line(input, 16, 0.5f);
+        input.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16); input.setLetterSpacing(0f);
         input.setBackgroundColor(android.graphics.Color.TRANSPARENT);
         input.setImeOptions(EditorInfo.IME_ACTION_SEARCH);
         input.setOnEditorActionListener((view, action, event) -> {
@@ -5686,7 +5456,7 @@ column.addView(section(Text.FUN_TILCAYO_RUN));
         TextView go = label(searchQuery.length() == 0 ? Text.SEARCH : Text.SEARCH_CLEAR);
         go.setTextColor(accentInk());
         go.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
-        M3Type.line(go, 14, 0.1f);
+        go.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14); go.setLetterSpacing(0f);
         go.setGravity(Gravity.CENTER);
         go.setPadding(dp(16), 0, dp(16), 0);
         go.setBackground(null); // a plain TikTok text action, not a tonal tile
@@ -5953,22 +5723,12 @@ column.addView(section(Text.FUN_TILCAYO_RUN));
         renderDisclosureKey=null;
         TextView view = new TextView(this);
         view.setText(text);
-        view.setTextColor(accentInk());
-        if (Design.glass()) {
-            view.setAllCaps(true);
-            view.setTextColor(skin.muted());
-            view.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
-            view.setLetterSpacing(0.02f);
-            view.setPadding(dp(30), dp(22), dp(16), dp(7));
-        } else if (Design.frosted()) {
-            view.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
-            view.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
-            view.setLetterSpacing(0.04f);
-            view.setPadding(dp(28), dp(24), dp(16), dp(8));
-        } else {
-            M3Type.titleSmall(view);
-            view.setPadding(dp(32), dp(20), dp(16), dp(8));
-        }
+        view.setTextColor(skin.muted());
+        view.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
+        view.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+        view.setLetterSpacing(0.02f);
+        view.setIncludeFontPadding(false);
+        view.setPadding(edge() + dp(16), dp(18), edge() + dp(16), dp(8));
         sectionTargets.put(text, view);
         return view;
     }
@@ -6001,21 +5761,120 @@ column.addView(section(Text.FUN_TILCAYO_RUN));
                 .quiet(Local.of("Обучение"),() -> Tutorial.show(this)).primary(Local.of("Понятно"),null).show();
     }
 
-    private void homePage() {
-        column.addView(heroCard());
-        if (searchOpen) column.addView(heroSearch());
-        View letter = Party.letter(this, null);
-        if (letter != null) column.addView(letter);
-        if (Badges.freeStillOpen() && !Mine.hasFree()) column.addView(freeBanner());
-        boolean asking = false;
-        column.addView(quickChips(asking && !Design.frosted()));
-        dock = buildDock();
-        FrameLayout.LayoutParams dockAt = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(52), Gravity.TOP | Gravity.CENTER_HORIZONTAL);
-        dockAt.topMargin = statusBar() + dp(8);
-        root.addView(dock, dockAt);
-        column.post(() -> updateDock(false));
-        column.addView(bento());
-        column.addView(updateCard());
+    /** The top bar of the native-style settings: back, CabbitTok, search. */
+    private View nativeTopBar() {
+        LinearLayout bar = new LinearLayout(this);
+        bar.setOrientation(LinearLayout.HORIZONTAL);
+        bar.setGravity(Gravity.CENTER_VERTICAL);
+        bar.setPadding(edge(), dp(6), edge(), dp(6));
+
+        ImageView arrow = new ImageView(this);
+        arrow.setImageDrawable(SettingsGlyph.make("arrow_forward", skin.text));
+        arrow.setScaleX(-1f);
+        arrow.setScaleType(ImageView.ScaleType.CENTER_INSIDE);
+        arrow.setPadding(dp(10), dp(10), dp(10), dp(10));
+        arrow.setContentDescription("TikTok");
+        Motion.press(arrow);
+        arrow.setOnClickListener(v -> goBack());
+        bar.addView(arrow, new LinearLayout.LayoutParams(dp(44), dp(44)));
+
+        TextView heading = new TextView(this);
+        heading.setText(Version.LITE ? "CabbitTok Lite" : "CabbitTok");
+        heading.setTextColor(skin.text);
+        heading.setTextSize(TypedValue.COMPLEX_UNIT_SP, 22);
+        heading.setTypeface(Typeface.create("sans-serif", Typeface.BOLD));
+        heading.setIncludeFontPadding(false);
+        heading.setSingleLine(true);
+        heading.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        heading.setPadding(dp(8), 0, dp(8), 0);
+        heading.setOnClickListener(v -> {
+            Cats.tapped(heading);
+            developerTap();
+        });
+        bar.addView(heading, grow());
+
+        if (Goodies.on()) bar.addView(CoinsScreen.button(this, skin.text, dp(42)), new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(42)));
+        if (!Version.LITE) bar.addView(Mailbox.button(this, skin.text, dp(42)), new LinearLayout.LayoutParams(dp(42), dp(42)));
+
+        final boolean open = searchOpen || searchQuery.length() > 0;
+        ImageView find = new ImageView(this);
+        find.setImageDrawable(SettingsGlyph.make(open ? "close" : "search", skin.text));
+        find.setScaleType(ImageView.ScaleType.CENTER_INSIDE);
+        find.setPadding(dp(10), dp(10), dp(10), dp(10));
+        find.setContentDescription(Text.SEARCH);
+        Motion.press(find);
+        find.setOnClickListener(v -> {
+            if (open) {
+                searchOpen = false;
+                hideKeyboard();
+                runSearch("");
+            } else {
+                searchOpen = true;
+                rebuild();
+            }
+        });
+        bar.addView(find, new LinearLayout.LayoutParams(dp(44), dp(44)));
+        topBar = bar;
+        return bar;
+    }
+
+    /** Home: flat grouped cards with TikTok's own measured colours, corners and spacing. */
+    private void nativeHome() {
+        column.addView(nativeTopBar());
+        if (searchOpen) {
+            View box = searchField();
+            if (box.getLayoutParams() == null) box.setLayoutParams(new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+            box.setPadding(edge(), dp(8), edge(), dp(4));
+            column.addView(box);
+        }
+
+        int[] order = Version.LITE ? new int[] {1, 3, 2, 4} : new int[] {1, 2, 3, 9, 7, 4, 6};
+        for (int group : order) {
+            java.util.List<Shelf> pages = shelvesOf(group);
+            if (pages.isEmpty()) continue;
+            column.addView(section(groupName(group)));
+            LinearLayout list = card();
+            boolean any = false;
+            for (int n = 0; n < pages.size(); n++) {
+                final Shelf one = pages.get(n);
+                if ("diary".equals(one.id)) continue;
+                if (any) list.addView(line());
+                any = true;
+                list.addView(actionRow(one.icon, one.title, one.note.length() > 0 ? one.note : groupName(group), () -> {
+                    if ("thanks".equals(one.id)) { showThanks(); return; }
+                    openShelf(one.id);
+                }));
+            }
+            if (any) column.addView(wrap(list));
+        }
+
+        if (!Version.LITE) {
+            column.addView(section(Local.of("Ещё")));
+            LinearLayout extra = card();
+            extra.addView(liveToggleRow("speed", Local.of("Режим производительности"), DevicePerformance.light(),
+                    on -> { DevicePerformance.setLight(on); rebuild(); }));
+            extra.addView(line());
+            extra.addView(actionRow("info", Local.of("Обучение"), Local.of("Как пользоваться CabbitTok"), () -> Tutorial.show(this)));
+            extra.addView(line());
+            extra.addView(actionRow("info", Text.MASCOT_TOUR_AGAIN, Local.of("Показать знакомство с котозаяцем"), () -> MascotTour.show(this)));
+            column.addView(wrap(extra));
+        }
+
+        column.addView(versions());
+
+        LinearLayout bottom = card();
+        bottom.addView(actionRow("article", Text.DIARY, Text.PAGE_DIARY_NOTE, () -> {
+            Shelf diary = shelf("diary");
+            if (diary != null) openShelf(diary.id);
+        }));
+        if (!Version.LITE) {
+            bottom.addView(line());
+            bottom.addView(actionRow("flare", Text.FUN, Text.FUN_NOTE, () -> openGroup(8)));
+        }
+        bottom.addView(line());
+        bottom.addView(actionRow("info", Local.of("О моде"), "CabbitTok " + Version.MOD, () -> openGroup(5)));
+        column.addView(wrap(bottom));
+
         if (homeEnter) { homeEnter = false; rise(); }
     }
 
@@ -6049,8 +5908,6 @@ column.addView(section(Text.FUN_TILCAYO_RUN));
     }
 
     private View updateCard() {
-        final boolean md3 = !Design.frosted();
-
         LinearLayout card = new LinearLayout(this);
         card.setOrientation(LinearLayout.HORIZONTAL);
         card.setGravity(Gravity.CENTER_VERTICAL);
@@ -6063,7 +5920,7 @@ column.addView(section(Text.FUN_TILCAYO_RUN));
         number.setText((Version.LITE ? "CabbitTok Lite " : "CabbitTok ") + Version.MOD);
         number.setTextColor(skin.text);
         number.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15.5f);
-        number.setTypeface(Typeface.create("sans-serif", md3 ? Typeface.BOLD : Typeface.NORMAL));
+        number.setTypeface(Typeface.create("sans-serif", Typeface.BOLD));
         lines.addView(number);
         if (Version.NAME.length() > 0) {
             TextView name = new TextView(this);
@@ -6096,7 +5953,7 @@ column.addView(section(Text.FUN_TILCAYO_RUN));
         check.setText(Local.of("Проверить"));
         check.setTextColor(btnInk);
         check.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
-        check.setTypeface(Typeface.create("sans-serif", md3 ? Typeface.BOLD : Typeface.NORMAL));
+        check.setTypeface(Typeface.create("sans-serif", Typeface.BOLD));
         check.setPadding(dp(8), 0, 0, 0);
         update.addView(check);
         update.setContentDescription(Local.of("Проверить обновления"));
@@ -6124,7 +5981,7 @@ column.addView(section(Text.FUN_TILCAYO_RUN));
         thanksName.setText(Text.THANKS);
         thanksName.setTextColor(skin.text);
         thanksName.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15.5f);
-        thanksName.setTypeface(Typeface.create("sans-serif", md3 ? Typeface.BOLD : Typeface.NORMAL));
+        thanksName.setTypeface(Typeface.create("sans-serif", Typeface.BOLD));
         thanksName.setPadding(dp(14), 0, 0, 0);
         thanks.addView(thanksName, grow());
         thanks.setContentDescription(Text.THANKS);
@@ -6200,24 +6057,13 @@ column.addView(section(Text.FUN_TILCAYO_RUN));
     }
 
     private int surface() {
-        if (Design.glass()) return skin.card;
-        return Design.frosted() ? Design.cardColour(this) : skin.card;
+        return skin.card;
     }
 
     private android.graphics.drawable.Drawable plate(int fill, float radius) {
-        boolean glass = Design.glass();
-        GradientDrawable shape;
-        if (glass) {
-            shape = new Design.FixedGradient();
-            shape.setColor(fill);
-        } else if (Design.fluent()) {
-            shape = new Design.FixedGradient(GradientDrawable.Orientation.TOP_BOTTOM, new int[] {fill, fill});
-        } else {
-            shape = new Design.FixedGradient();
-            shape.setColor(fill);
-        }
+        GradientDrawable shape = new GradientDrawable();
+        shape.setColor(fill);
         shape.setCornerRadius(radius);
-        if (Design.fluent()) shape.setStroke(Math.max(1, dp(1)), Expressive.mix(fill, skin.text, 0.12f));
         GradientDrawable mask = new GradientDrawable();
         mask.setCornerRadius(radius);
         mask.setColor(0xFFFFFFFF);
@@ -6364,7 +6210,7 @@ column.addView(section(Text.FUN_TILCAYO_RUN));
 
     private View md3HeroButton(View inside, int fill, int ink, int radiusDp, String said, View.OnClickListener tap) {
         FrameLayout box = new FrameLayout(this);
-        GradientDrawable shape = new Design.FixedGradient();
+        GradientDrawable shape = new GradientDrawable();
         shape.setCornerRadius(dp(radiusDp));
         shape.setColor(fill);
         GradientDrawable mask = new GradientDrawable();
@@ -6653,7 +6499,7 @@ column.addView(section(Text.FUN_TILCAYO_RUN));
         pill.setOrientation(LinearLayout.HORIZONTAL);
         pill.setGravity(Gravity.CENTER_VERTICAL);
         pill.setPadding(dp(16), 0, dp(6), 0);
-        GradientDrawable glass = new Design.FixedGradient();
+        GradientDrawable glass = new GradientDrawable();
         glass.setCornerRadius(dp(25));
         glass.setColor((Expressive.mix(skin.card, skin.text, 0.06f) & 0xFFFFFF) | 0xF2000000);
         glass.setStroke(Math.max(1, dp(1) / 2), (skin.text & 0xFFFFFF) | 0x26000000);
@@ -6763,7 +6609,7 @@ column.addView(section(Text.FUN_TILCAYO_RUN));
         final float corner = dp(8);
         final float[] corners = {corner, corner, corner, corner, corner, corner, corner, corner};
 
-        final GradientDrawable fillShape = new Design.FixedGradient();
+        final GradientDrawable fillShape = new GradientDrawable();
         fillShape.setCornerRadius(corner);
         fillShape.setColor(initialOn ? activeBg : idleBg);
         GradientDrawable mask = new GradientDrawable();
@@ -6866,8 +6712,8 @@ column.addView(section(Text.FUN_TILCAYO_RUN));
         if (!Motion.enabled(this) || navigating) { done.run(); return; }
         final int start = on ? Accent.colour() : surface();
         final int end = on ? surface() : Accent.colour();
-        final float to = dp(Design.fluent() ? 6 : on ? 24 : 14);
-        final GradientDrawable shape = new Design.FixedGradient();
+        final float to = dp(on ? 24 : 14);
+        final GradientDrawable shape = new GradientDrawable();
         final float[] fixed = chip.getTag(JOINED) instanceof float[] ? (float[]) chip.getTag(JOINED) : null;
         if (fixed != null) shape.setCornerRadii(fixed); else shape.setCornerRadius(from);
         shape.setColor(start);
@@ -6890,7 +6736,7 @@ column.addView(section(Text.FUN_TILCAYO_RUN));
     }
 
     private android.graphics.drawable.Drawable plateSolid(int fill, float radius) {
-        GradientDrawable shape = new Design.FixedGradient();
+        GradientDrawable shape = new GradientDrawable();
         shape.setCornerRadius(radius);
         shape.setColor(fill);
         GradientDrawable mask = new GradientDrawable();
@@ -6962,7 +6808,7 @@ column.addView(section(Text.FUN_TILCAYO_RUN));
 
     private View md3ProfileChip(int bg, int ink) {
         FrameLayout box = new FrameLayout(this);
-        GradientDrawable shape = new Design.FixedGradient();
+        GradientDrawable shape = new GradientDrawable();
         shape.setCornerRadius(dp(9));
         shape.setColor(ink);
         box.setBackground(shape);
@@ -7241,7 +7087,7 @@ column.addView(section(Text.FUN_TILCAYO_RUN));
     }
 
     private android.graphics.drawable.Drawable plateCorners(int fill, float[] corners) {
-        GradientDrawable shape = new Design.FixedGradient();
+        GradientDrawable shape = new GradientDrawable();
         shape.setColor(fill);
         shape.setCornerRadii(corners);
         GradientDrawable mask = new GradientDrawable();
@@ -7382,7 +7228,7 @@ column.addView(section(Text.FUN_TILCAYO_RUN));
 
     private View circle(View inside, String said, View.OnClickListener tap) {
         android.widget.FrameLayout box = new android.widget.FrameLayout(this);
-        GradientDrawable round = new Design.FixedGradient();
+        GradientDrawable round = new GradientDrawable();
         round.setShape(GradientDrawable.OVAL);
         round.setColor(skin.card);
         GradientDrawable mask = new GradientDrawable();
@@ -7401,7 +7247,7 @@ column.addView(section(Text.FUN_TILCAYO_RUN));
         top.setOrientation(LinearLayout.HORIZONTAL);
         top.setGravity(Gravity.CENTER_VERTICAL);
         top.setPadding(dp(16), dp(8), dp(16), 0);
-        final boolean ios = Design.glass();
+        final boolean ios = false;
         ImageView arrow = glyphView(SettingsGlyph.make("arrow_forward", skin.text));
         arrow.setScaleX(-1f);
         top.addView(button(ios, arrow, "TikTok", v -> goBack()), new LinearLayout.LayoutParams(dp(42), dp(42)));
@@ -7533,12 +7379,12 @@ column.addView(section(Text.FUN_TILCAYO_RUN));
         android.util.DisplayMetrics screen = getResources().getDisplayMetrics();
         float big = Math.max(screen.widthPixels, screen.heightPixels);
         boolean dark = NavBar.bright(skin.page) < 0.5f;
-        GradientDrawable warm = new Design.FixedGradient();
+        GradientDrawable warm = new GradientDrawable();
         warm.setGradientType(GradientDrawable.RADIAL_GRADIENT);
         warm.setColors(new int[] {(accent & 0xFFFFFF) | (dark ? 0x30000000 : 0x26000000), accent & 0xFFFFFF});
         warm.setGradientCenter(0.95f, 0.05f);
         warm.setGradientRadius(big * 0.75f);
-        GradientDrawable cool = new Design.FixedGradient();
+        GradientDrawable cool = new GradientDrawable();
         cool.setGradientType(GradientDrawable.RADIAL_GRADIENT);
         int other = Expressive.mix(accent, 0xFF3D5AFE, 0.55f);
         cool.setColors(new int[] {(other & 0xFFFFFF) | (dark ? 0x22000000 : 0x1A000000), other & 0xFFFFFF});
@@ -7574,7 +7420,7 @@ column.addView(section(Text.FUN_TILCAYO_RUN));
 
     private View gapView() {
         View gap = new View(this);
-        gap.setLayoutParams(new LinearLayout.LayoutParams(1, dp(Design.glass() ? 14 : 2)));
+        gap.setLayoutParams(new LinearLayout.LayoutParams(1, dp(2)));
         return gap;
     }
 
@@ -7628,7 +7474,7 @@ column.addView(section(Text.FUN_TILCAYO_RUN));
         TextView view = new TextView(this);
         view.setText(text);
         view.setTextColor(skin.text);
-        view.setTextSize(TypedValue.COMPLEX_UNIT_SP, Design.fluent() ? 16 : 17);
+        view.setTextSize(TypedValue.COMPLEX_UNIT_SP, 17);
         view.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
         view.setIncludeFontPadding(false);
         view.setMaxLines(2);
@@ -7726,7 +7572,7 @@ column.addView(section(Text.FUN_TILCAYO_RUN));
             private final android.graphics.drawable.Drawable[] rail = {
                     SettingsGlyph.make("favorite_border", 0xFFFFFFFF), SettingsGlyph.make("chat_bubble", 0xFFFFFFFF), SettingsGlyph.make("share", 0xFFFFFFFF)};
             @Override protected void onDraw(android.graphics.Canvas canvas) {
-                float w = getWidth(), h = getHeight(), r = dp(Design.fluent() ? 6 : 12);
+                float w = getWidth(), h = getHeight(), r = dp(12);
                 paint.setShader(new android.graphics.LinearGradient(0, 0, w, h,
                         new int[] {Expressive.mix(accent, 0xFF1A237E, 0.55f), Expressive.mix(accent, 0xFF880E4F, 0.5f), Expressive.mix(accent, 0xFFE65100, 0.45f)},
                         null, android.graphics.Shader.TileMode.CLAMP));
@@ -7769,7 +7615,7 @@ column.addView(section(Text.FUN_TILCAYO_RUN));
             int pad = dp(6);
             one.setPadding(pad, pad, pad, pad);
             GradientDrawable box = new GradientDrawable();
-            box.setCornerRadius(dp(Design.fluent() ? 5 : 10));
+            box.setCornerRadius(dp(10));
             box.setColor(accentTonal());
             box.setStroke(dp(2), surface());
             one.setBackground(box);
@@ -7888,19 +7734,18 @@ column.addView(section(Text.FUN_TILCAYO_RUN));
     }
 
     private View shelfGrid(java.util.List<Shelf> pages) {
-        LinearLayout box = new LinearLayout(this);
-        box.setOrientation(LinearLayout.VERTICAL);
-        box.setPadding(edge(), 0, edge(), dp(6));
-        box.setLayoutParams(new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-        int gap = dp(8);
+        LinearLayout list = card();
         for (int index = 0; index < pages.size(); index++) {
-            View pill = shelfPill(pages.get(index), null);
-            LinearLayout.LayoutParams at = new LinearLayout.LayoutParams(
-                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-            if (index > 0) at.topMargin = gap;
-            box.addView(pill, at);
+            final Shelf one = pages.get(index);
+            if (index > 0) list.addView(line());
+            list.addView(actionRow(one.icon, one.title, one.note.length() > 0 ? one.note : groupName(one.group), () -> {
+                if ("thanks".equals(one.id)) { showThanks(); return; }
+                if (navigating) return;
+                navigating = true;
+                Motion.navigate(column, 1f, () -> { settingsPage = one.id; page.scrollTo(0, 0); navigate(); navigating = false; });
+            }));
         }
-        return box;
+        return wrap(list);
     }
 
     private View shelfPill(final Shelf one, float[] corners) {
@@ -7951,13 +7796,13 @@ column.addView(section(Text.FUN_TILCAYO_RUN));
             if (n > 0) list.addView(line());
             LinearLayout entry = row();
             entry.setPadding(dp(16),dp(14),dp(20),dp(14));
-            entry.addView(icon(icons[i-1],false,Design.fluent()?32:Design.frosted()?52:40));
+            entry.addView(icon(icons[i-1],false,40));
             LinearLayout words = new LinearLayout(this); words.setOrientation(LinearLayout.VERTICAL);
-            TextView head = label(groupName(i)); head.setTextSize(Design.fluent()?16:Design.frosted()?19:17);
+            TextView head = label(groupName(i)); head.setTextSize(17);
             head.setTypeface(Typeface.create("sans-serif-medium",Typeface.NORMAL));
             words.addView(head);words.addView(detail(notes[i-1]));entry.setContentDescription(groupName(i)+". "+notes[i-1]);
             entry.addView(words,grow()); entry.addView(away());
-            entry.setMinimumHeight(dp(Design.frosted()?80:72));Motion.touch(entry);
+            entry.setMinimumHeight(dp(72));Motion.touch(entry);
             entry.setOnClickListener(v -> {
                 if(navigating)return;navigating=true;
                 Motion.navigate(column,1f,()->{settingsGroup=chosen;settingsPage=null;navigate();navigating=false;});
@@ -7988,9 +7833,9 @@ column.addView(section(Text.FUN_TILCAYO_RUN));
             if (n > 0) list.addView(line());
             LinearLayout entry = row();
             entry.setPadding(dp(16), dp(12), dp(20), dp(12));
-            entry.addView(icon(one.icon, false, Design.fluent() ? 32 : 44));
+            entry.addView(icon(one.icon, false, 44));
             LinearLayout words = new LinearLayout(this); words.setOrientation(LinearLayout.VERTICAL);
-            TextView head = label(one.title); head.setTextSize(Design.fluent() ? 15 : Design.frosted() ? 17 : 16);
+            TextView head = label(one.title); head.setTextSize(16);
             head.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
             words.addView(head);
             if (one.note.length() > 0) words.addView(detail(one.note));
@@ -8240,23 +8085,29 @@ column.addView(section(Text.FUN_TILCAYO_RUN));
     private View caption(String message) {
         TextView view = new TextView(this);
         view.setText(message);
+        view.setTag(CAPTION, message);
         view.setTextColor(skin.muted());
         view.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
+        view.setIncludeFontPadding(false);
         view.setPadding(dp(16), dp(12), dp(16), dp(4));
         return view;
     }
 
     private LinearLayout card() {
-        return new Expressive.Group(this, skin.card, (Accent.colour() & 0xFFFFFF) | 0x33000000);
+        Expressive.Group group = new Expressive.Group(this, skin.card, (Accent.colour() & 0xFFFFFF) | 0x33000000);
+        GradientDrawable plate = new GradientDrawable();
+        plate.setColor(skin.card);
+        plate.setCornerRadius(skin.radius > 0 ? skin.radius : dp(12));
+        group.setBackground(plate);
+        return group;
     }
 
-    /** A caption of a function, which wrap() turns into the (i) of the function's row. */
-    private static final int CAPTION = 0x7e0c0440, INFO = 0x7e0c0441;
+    /** A caption of a function: wrap() folds it into the short subtitle of the function's row. */
+    private static final int CAPTION = 0x7e0c0440, INFO = 0x7e0c0441, SUBTITLE = 0x7e0c0442;
 
     /**
-     * What a function is about goes behind a round (i) at the right of its row, not into a tile
-     * of its own: a caption is given to the row above it, or to the one below when it comes first.
-     * A caption with no row beside it stays as it was.
+     * A note under a row becomes that row's short single-line subtitle, not a tile
+     * or a banner of its own. A note with no row beside it stays as it was.
      */
     private void explain(ViewGroup card) {
         for (int i = 0; i < card.getChildCount(); i++) {
@@ -8268,8 +8119,44 @@ column.addView(section(Text.FUN_TILCAYO_RUN));
             if (row == null) continue;
             card.removeViewAt(i);
             i--;
-            info(row, (String) note);
+            addSubtitle(row, (String) note);
         }
+    }
+
+    private TextView tagged(View view, int tag) {
+        if (view instanceof TextView && view.getTag(tag) != null) return (TextView) view;
+        if (!(view instanceof ViewGroup)) return null;
+        ViewGroup group = (ViewGroup) view;
+        for (int i = 0; i < group.getChildCount(); i++) {
+            TextView found = tagged(group.getChildAt(i), tag);
+            if (found != null) return found;
+        }
+        return null;
+    }
+
+    /** Puts the one-line description under a row's title, keeping the existing value if it has one. */
+    private void addSubtitle(LinearLayout row, String note) {
+        if (note == null || note.length() == 0 || tagged(row, SUBTITLE) != null) return;
+        TextView title = firstText(row);
+        if (title == null) return;
+        View node = title;
+        while (node.getParent() instanceof ViewGroup && node.getParent() != row) {
+            node = (View) node.getParent();
+        }
+        if (node.getParent() != row) return;
+        if (node instanceof LinearLayout && ((LinearLayout) node).getOrientation() == LinearLayout.VERTICAL) {
+            ((LinearLayout) node).addView(detail(note));
+            return;
+        }
+        int index = row.indexOfChild(node);
+        LinearLayout.LayoutParams old = (LinearLayout.LayoutParams) node.getLayoutParams();
+        row.removeViewAt(index);
+        LinearLayout text = new LinearLayout(this);
+        text.setOrientation(LinearLayout.VERTICAL);
+        text.addView(node, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        text.addView(detail(note));
+        row.addView(text, index, grow());
     }
 
     /** A row with a name on it: a switch, a choice or an action. */
@@ -8339,9 +8226,9 @@ column.addView(section(Text.FUN_TILCAYO_RUN));
         return box;
     }
 
-    /** The side margin of the page. */
+    /** The side margin of the page, measured from TikTok's own settings. */
     private int edge() {
-        return dp(Design.fluent() ? 12 : 16);
+        return skin.margin > 0 ? skin.margin : dp(16);
     }
 
     /** The accent as text on the page: lighter on dark, darker on light. */
@@ -8350,9 +8237,9 @@ column.addView(section(Text.FUN_TILCAYO_RUN));
                 : Expressive.mix(Accent.colour(), 0xFF000000, 0.35f);
     }
 
-    /** Icons of rows: the text colour a little back, like on-surface-variant. */
+    /** Icons of rows: the text colour taken back to a quiet monochrome. */
     private int iconInk() {
-        return accentInk();
+        return Expressive.mix(skin.text, skin.card, 0.18f);
     }
 
     /** The accent laid thin over the card: the tonal container of M3. */
@@ -8360,12 +8247,24 @@ column.addView(section(Text.FUN_TILCAYO_RUN));
         return Expressive.mix(skin.card, Accent.colour(), 0.24f);
     }
 
+    /** A selected row tint, mixed from the measured card colour. */
+    private int tonalFill() {
+        return Expressive.mix(skin.card, Accent.colour(), 0.18f);
+    }
+
+    /** A slightly lifted row, mixed from the measured card and text colours. */
+    private int surfaceHigh() {
+        return Expressive.mix(skin.card, skin.text, 0.06f);
+    }
+
     /** TikTok's thin separator between plain rows. */
     private View line() {
         View rule = new View(this);
-        rule.setBackgroundColor(Expressive.mix(skin.page, skin.text, 0.10f));
-        rule.setLayoutParams(new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, Math.max(1, dp(1) / 2)));
+        rule.setBackgroundColor(Expressive.mix(skin.card, skin.text, 0.10f));
+        LinearLayout.LayoutParams at = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, Math.max(1, dp(1) / 2));
+        at.leftMargin = dp(56);
+        rule.setLayoutParams(at);
         return rule;
     }
 
@@ -8400,7 +8299,7 @@ column.addView(section(Text.FUN_TILCAYO_RUN));
         view.setScaleType(ImageView.ScaleType.FIT_CENTER);
         view.setPadding(dp(5), dp(5), dp(5), dp(5));
         int tone = iosColour(name);
-        GradientDrawable box = new Design.FixedGradient(GradientDrawable.Orientation.TOP_BOTTOM,
+        GradientDrawable box = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
                 new int[] {Expressive.mix(tone, 0xFFFFFFFF, 0.3f), tone, Expressive.mix(tone, 0xFF000000, 0.08f)});
         box.setCornerRadius(dp(7));
         box.setStroke(Math.max(1, dp(1) * 3 / 4), 0x33FFFFFF);
@@ -8416,10 +8315,8 @@ column.addView(section(Text.FUN_TILCAYO_RUN));
         LinearLayout row = new LinearLayout(this);
         row.setOrientation(LinearLayout.HORIZONTAL);
         row.setGravity(Gravity.CENTER_VERTICAL);
-        if (Design.glass()) row.setPadding(dp(16), dp(2), dp(16), dp(2));
-        else if (Design.frosted()) row.setPadding(dp(16), dp(4), dp(20), dp(4));
-        else row.setPadding(dp(16), dp(10), dp(16), dp(10));
-        row.setMinimumHeight(dp(Design.glass() ? 48 : 56));
+        row.setPadding(dp(16), dp(8), dp(16), dp(8));
+        row.setMinimumHeight(dp(56));
         Motion.press(row);
         return row;
     }
@@ -8428,23 +8325,24 @@ column.addView(section(Text.FUN_TILCAYO_RUN));
         TextView view = new TextView(this);
         view.setText(text);
         view.setTextColor(skin.text);
-        if (Design.frosted()) view.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16);
-        else M3Type.line(view, 16, 0.5f);
-        view.setIncludeFontPadding(false);view.setPadding(0,0,dp(12),0);
+        view.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16);
+        view.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+        view.setIncludeFontPadding(false);
+        view.setSingleLine(true);
+        view.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        view.setPadding(0, 0, dp(8), 0);
         return view;
     }
 
     private TextView detail(String text) {
         TextView view = new TextView(this);
         view.setText(text);
+        view.setTag(SUBTITLE, Boolean.TRUE);
         view.setTextColor(skin.muted());
-        if (Design.frosted()) {
-            view.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
-        } else {
-            M3Type.bodyMedium(view);
-            view.setPadding(0, dp(2), 0, 0);
-        }
+        view.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
         view.setIncludeFontPadding(false);
+        view.setSingleLine(true);
+        view.setEllipsize(android.text.TextUtils.TruncateAt.END);
         return view;
     }
 
@@ -8453,7 +8351,6 @@ column.addView(section(Text.FUN_TILCAYO_RUN));
     }
 
     private View sized(View view, int height) {
-        if (height > 1 && !Design.frosted()) height = height <= 56 ? 56 : height <= 72 ? 72 : 88;
         if (height > 1) view.setMinimumHeight(dp(Math.max(56, height)));
         view.setLayoutParams(new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
@@ -8499,7 +8396,7 @@ column.addView(section(Text.FUN_TILCAYO_RUN));
         button.setPadding(dp(16),0,dp(16),0);button.setMinWidth(dp(132));
         GradientDrawable pill = new GradientDrawable();
         pill.setColor(Accent.colour());
-        pill.setCornerRadius(dp(24));
+        pill.setCornerRadius(skin.radius > 0 ? skin.radius : dp(12));
         button.setMinHeight(dp(48));
         button.setFocusable(true);
         button.setBackground(pill);

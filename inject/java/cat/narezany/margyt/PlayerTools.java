@@ -12,7 +12,6 @@ public final class PlayerTools {
  static int step(){try{return Math.max(1,Math.min(60,AccountAppearance.prefs(Margy.context()).getInt(STEP,10)));}catch(Throwable ignored){return 10;}}
  static float reverse(){try{float v=AccountAppearance.prefs(Margy.context()).getFloat(REVERSE,1f);return validSpeed(v)?v:1f;}catch(Throwable ignored){return 1f;}}
  public static void resumed(Object controller,String eventAid){
-  try{TunePlayer.videoStarted();}catch(Throwable ignored){}
   try{
    Object playing=NativeRead.get(controller,"LLJJLIIIJLLLLLLLZ");String next=NativeRead.aid(playing);if(next.length()==0 || eventAid==null || !next.equals(eventAid))return;
    post=new WeakReference<Object>(playing);

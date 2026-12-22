@@ -82,23 +82,9 @@ final class Skin {
         return fallback(context);
     }
 
-    /**
-     * CabbitTok's own settings in Material 3: the page as remembered, the cards a step
-     * above it in the same neutral (surface container), not the lighter card TikTok
-     * draws. Glass and Fluent keep the measured one.
-     */
+    /** The settings screen wears exactly what TikTok's own settings were seen wearing. */
     static Skin forSettings(Context context) {
-        Skin kept = remembered(context);
-        if (Design.glass()) {
-            boolean own = Themes.isEnabled() || AppearanceColors.get(AppearanceColors.BACKGROUND) != 0;
-            int page = own ? Design.pageColour(context) : kept.dark() ? 0xFF000000 : 0xFFF2F2F7;
-            int card = own || AppearanceColors.get(AppearanceColors.SURFACE) != 0 ? Design.cardColour(context) : kept.dark() ? 0xFF1C1C1E : 0xFFFFFFFF;
-            return new Skin(page, card, kept.text, kept.margin, kept.radius, false);
-        }
-        if (Design.glass()) return kept;
-        int page = Design.pageColour(context);
-        int card = Design.cardColour(context);
-        return new Skin(page, card, kept.text, kept.margin, kept.radius, false);
+        return remembered(context);
     }
 
     /** A detail window follows the actual page below its anchor, including TikTok's own theme choice. */

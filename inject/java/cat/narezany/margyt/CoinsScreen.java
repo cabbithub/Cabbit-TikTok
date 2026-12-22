@@ -4,10 +4,8 @@ import android.app.Activity;
 import android.app.Dialog;
 import android.content.Context;
 import android.graphics.Canvas;
-import android.graphics.LinearGradient;
 import android.graphics.Paint;
 import android.graphics.RectF;
-import android.graphics.Shader;
 import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Build;
@@ -33,7 +31,7 @@ import java.util.Map;
 final class CoinsScreen extends Dialog {
     private final Activity activity;
     private final boolean dark;
-    private final int ground, ink, soft, primary, onPrimary, surface, tonal, onTonal;
+    private final int ground, ink, soft, accent, primary, surface, rule, radius, edge;
     private LinearLayout column;
     private final Map<String, String> questTitles = new HashMap<>();
 
@@ -98,14 +96,16 @@ final class CoinsScreen extends Dialog {
         this.activity = activity;
         Skin skin = Skin.remembered(activity);
         dark = skin.dark();
-        ground = dark ? 0xFF121212 : 0xFFFAFAFA;
-        ink = dark ? 0xFFF2F2F2 : 0xFF151515;
-        soft = dark ? 0xFFA9A9A9 : 0xFF606060;
-        primary = Design.m3Primary(skin);
-        onPrimary = Design.m3OnPrimary(skin);
-        surface = dark ? 0xFF1E1E1F : 0xFFF0F0F2;
-        tonal = Design.m3TonalContainer(skin);
-        onTonal = Design.m3OnTonalContainer(skin);
+        ground = skin.page;
+        ink = skin.text;
+        soft = skin.muted();
+        accent = Accent.colour();
+        primary = dark ? Expressive.mix(accent, 0xFFFFFFFF, 0.45f)
+                : Expressive.mix(accent, 0xFF000000, 0.35f);
+        surface = skin.card;
+        rule = Expressive.mix(skin.card, skin.text, 0.10f);
+        radius = skin.radius > 0 ? skin.radius : dp(12);
+        edge = skin.margin > 0 ? skin.margin : dp(16);
     }
 
     private int dp(float v) {
@@ -140,7 +140,7 @@ final class CoinsScreen extends Dialog {
         int navId = getContext().getResources().getIdentifier("navigation_bar_height", "dimen", "android");
         int topInset = statusId == 0 ? dp(24) : getContext().getResources().getDimensionPixelSize(statusId);
         int bottomInset = navId == 0 ? 0 : getContext().getResources().getDimensionPixelSize(navId);
-        column.setPadding(dp(16), topInset + dp(8), dp(16), bottomInset + dp(32));
+        column.setPadding(edge, topInset + dp(8), edge, bottomInset + dp(32));
         scroll.addView(column, new ScrollView.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         setContentView(scroll);
         load();
@@ -154,7 +154,7 @@ final class CoinsScreen extends Dialog {
         back.glyph("arrow_back");
         back.setOnClickListener(v -> dismiss());
         bar.addView(back, lp(48, 48, -8, 0, 4, 0));
-        TextView title = TuneViews.text(getContext(), Local.of("Марги-коины"), ink, 26, true);
+        TextView title = TuneViews.text(getContext(), Local.of("Марги-коины"), ink, 24, true);
         bar.addView(title, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
         column.addView(bar, lp(-1, 64, 0, 0, 0, 8));
     }
@@ -192,7 +192,7 @@ final class CoinsScreen extends Dialog {
     }
 
     private void fill(JSONObject state) {
-        column.addView(new Hero(getContext(), state.optInt("balance")), lp(-1, 132, 0, 4, 0, 8));
+        column.addView(new Hero(getContext(), state.optInt("balance")), lp(-1, 80, 0, 4, 0, 8));
         TextView how = TuneViews.text(getContext(), Local.of("Коины дают за задания: смотри видео, ставь лайки, читай комментарии. Задания обновляются каждый день и каждую неделю, за коины покупаются и улучшаются подарки"), soft, 13, false);
         how.setSingleLine(false);
         column.addView(how, lp(-1, -2, 4, 0, 4, 4));
@@ -253,44 +253,60 @@ final class CoinsScreen extends Dialog {
     }
 
     private void heading(String words) {
-        column.addView(TuneViews.text(getContext(), words, ink, 20, true), lp(-1, -2, 4, 20, 4, 10));
+        TextView title = TuneViews.text(getContext(), words, soft, 13, false);
+        title.setTypeface(android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL));
+        title.setLetterSpacing(0.02f);
+        title.setIncludeFontPadding(false);
+        column.addView(title, lp(-1, -2, 0, 18, 0, 8));
     }
 
     private LinearLayout group() {
         LinearLayout group = new LinearLayout(getContext());
         group.setOrientation(LinearLayout.VERTICAL);
+        GradientDrawable back = new GradientDrawable();
+        back.setColor(surface);
+        back.setCornerRadius(radius);
+        group.setBackground(back);
         return group;
     }
 
+    private View divider() {
+        View ruleView = new View(getContext());
+        ruleView.setBackgroundColor(rule);
+        LinearLayout.LayoutParams at = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, Math.max(1, dp(1) / 2));
+        at.leftMargin = dp(56);
+        ruleView.setLayoutParams(at);
+        return ruleView;
+    }
+
     private void row(LinearLayout group, int index, int count, String glyph, String title, String sub, String trailing, View.OnClickListener tap) {
+        if (index > 0) group.addView(divider());
         LinearLayout row = new LinearLayout(getContext());
         row.setGravity(Gravity.CENTER_VERTICAL);
-        row.setPadding(dp(14), dp(12), dp(14), dp(12));
-        float big = dp(20), small = dp(4);
-        row.setBackground(Expressive.tile(getContext(), surface, TuneParts.alpha(ink, 0.12f), index == 0 ? big : small, index == count - 1 ? big : small, big));
+        row.setPadding(dp(16), dp(10), dp(16), dp(10));
+        row.setMinimumHeight(dp(56));
         ImageView icon = new ImageView(getContext());
-        icon.setImageDrawable(SettingsGlyph.make(glyph, soft));
-        row.addView(icon, lp(22, 22, 0, 0, 14, 0));
+        icon.setImageDrawable(SettingsGlyph.make(glyph, Expressive.mix(ink, surface, 0.18f)));
+        icon.setPadding(dp(9), dp(9), dp(9), dp(9));
+        row.addView(icon, lp(40, 40, 0, 0, 14, 0));
         LinearLayout words = new LinearLayout(getContext());
         words.setOrientation(LinearLayout.VERTICAL);
-        TextView name = TuneViews.text(getContext(), title, ink, 15, false);
+        TextView name = TuneViews.text(getContext(), title, ink, 16, true);
         name.setSingleLine(false);
         words.addView(name);
-        if (sub != null) words.addView(TuneViews.text(getContext(), sub, soft, 12, false));
+        if (sub != null) words.addView(TuneViews.text(getContext(), sub, soft, 13, false));
         row.addView(words, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
         if (trailing != null) {
-            TextView end = TuneViews.text(getContext(), trailing, trailing.startsWith("-") ? soft : primary, 15, true);
+            TextView end = TuneViews.text(getContext(), trailing, trailing.startsWith("-") ? soft : primary, 16, true);
             row.addView(end, lp(-2, -2, 8, 0, 0, 0));
         }
         if (tap != null) {
             row.setOnClickListener(tap);
             Motion.touch(row);
         }
-        LinearLayout.LayoutParams at = lp(-1, -2, 0, 0, 0, 0);
-        if (index > 0) at.topMargin = dp(2);
-        group.addView(row, at);
+        group.addView(row, lp(-1, -2, 0, 0, 0, 0));
     }
-
     private void quests(String heading, JSONArray list) {
         if (list == null || list.length() == 0) return;
         heading(heading);
@@ -298,32 +314,25 @@ final class CoinsScreen extends Dialog {
         for (int i = 0; i < list.length(); i++) {
             JSONObject one = list.optJSONObject(i);
             if (one == null) continue;
+            if (group.getChildCount() > 0) group.addView(divider());
             questTitles.put(one.optString("id"), one.optString("title"));
             int goal = Math.max(1, one.optInt("goal")), progress = one.optInt("progress");
             boolean done = one.optBoolean("done");
             LinearLayout row = new LinearLayout(getContext());
             row.setOrientation(LinearLayout.VERTICAL);
-            row.setPadding(dp(14), dp(12), dp(14), dp(12));
-            float big = dp(20), small = dp(4);
-            GradientDrawable back = new GradientDrawable();
-            float top = i == 0 ? big : small, bottom = i == list.length() - 1 ? big : small;
-            back.setCornerRadii(new float[]{top, top, top, top, bottom, bottom, bottom, bottom});
-            back.setColor(done ? Expressive.mix(surface, primary, 0.16f) : surface);
-            row.setBackground(back);
+            row.setPadding(dp(16), dp(12), dp(16), dp(12));
             LinearLayout line = new LinearLayout(getContext());
             line.setGravity(Gravity.CENTER_VERTICAL);
-            TextView name = TuneViews.text(getContext(), one.optString("title"), ink, 15, done);
+            TextView name = TuneViews.text(getContext(), one.optString("title"), ink, 16, true);
             name.setSingleLine(false);
             line.addView(name, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
             TextView reward = TuneViews.text(getContext(), done ? "✓ +" + one.optInt("reward") : "+" + one.optInt("reward"), primary, 15, true);
             line.addView(reward, lp(-2, -2, 8, 0, 0, 0));
             row.addView(line);
             Bar bar = new Bar(getContext(), progress / (float) goal);
-            row.addView(bar, lp(-1, 8, 0, 10, 0, 4));
-            row.addView(TuneViews.text(getContext(), Math.min(progress, goal) + " / " + goal, soft, 12, false));
-            LinearLayout.LayoutParams at = lp(-1, -2, 0, 0, 0, 0);
-            if (i > 0) at.topMargin = dp(2);
-            group.addView(row, at);
+            row.addView(bar, lp(-1, 4, 0, 10, 0, 4));
+            row.addView(TuneViews.text(getContext(), Math.min(progress, goal) + " / " + goal, soft, 13, false));
+            group.addView(row, lp(-1, -2, 0, 0, 0, 0));
         }
         column.addView(group, lp(-1, -2, 0, 0, 0, 0));
     }
@@ -342,43 +351,36 @@ final class CoinsScreen extends Dialog {
         protected void onDraw(Canvas canvas) {
             float r = getHeight() / 2f;
             rect.set(0, 0, getWidth(), getHeight());
-            paint.setColor(TuneParts.alpha(primary, 0.2f));
+            paint.setColor(rule);
             canvas.drawRoundRect(rect, r, r, paint);
             if (fraction > 0) {
                 rect.set(0, 0, Math.max(getHeight(), getWidth() * fraction), getHeight());
-                paint.setColor(primary);
+                paint.setColor(accent);
                 canvas.drawRoundRect(rect, r, r, paint);
             }
         }
     }
 
     private final class Hero extends FrameLayout {
-        private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
-        private final RectF rect = new RectF();
-
         Hero(Context context, int balance) {
             super(context);
-            setWillNotDraw(false);
+            GradientDrawable back = new GradientDrawable();
+            back.setColor(surface);
+            back.setCornerRadius(radius);
+            setBackground(back);
             ImageView coin = new ImageView(context);
-            coin.setImageDrawable(SettingsGlyph.make("toll", onPrimary));
-            FrameLayout.LayoutParams coinAt = new FrameLayout.LayoutParams(dp(56), dp(56), Gravity.LEFT | Gravity.CENTER_VERTICAL);
-            coinAt.leftMargin = dp(24);
+            coin.setImageDrawable(SettingsGlyph.make("toll", primary));
+            FrameLayout.LayoutParams coinAt = new FrameLayout.LayoutParams(dp(48), dp(48), Gravity.LEFT | Gravity.CENTER_VERTICAL);
+            coinAt.leftMargin = dp(16);
             addView(coin, coinAt);
             LinearLayout words = new LinearLayout(context);
             words.setOrientation(LinearLayout.VERTICAL);
-            TextView number = TuneViews.text(context, String.valueOf(balance), onPrimary, 40, true);
+            TextView number = TuneViews.text(context, String.valueOf(balance), ink, 28, true);
             words.addView(number);
-            words.addView(TuneViews.text(context, Local.of("марги-коинов"), TuneParts.alpha(onPrimary, 0.8f), 15, false));
+            words.addView(TuneViews.text(context, Local.of("?????-??????"), soft, 13, false));
             FrameLayout.LayoutParams wordsAt = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.LEFT | Gravity.CENTER_VERTICAL);
-            wordsAt.leftMargin = dp(96);
+            wordsAt.leftMargin = dp(80);
             addView(words, wordsAt);
-        }
-
-        @Override
-        protected void onDraw(Canvas canvas) {
-            rect.set(0, 0, getWidth(), getHeight());
-            paint.setShader(new LinearGradient(0, 0, getWidth(), getHeight(), primary, Expressive.mix(primary, 0xFF000000, 0.3f), Shader.TileMode.CLAMP));
-            canvas.drawRoundRect(rect, dp(28), dp(28), paint);
         }
     }
 }

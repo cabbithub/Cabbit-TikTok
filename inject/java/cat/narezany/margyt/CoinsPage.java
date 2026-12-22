@@ -4,10 +4,8 @@ import android.animation.ValueAnimator;
 import android.app.Activity;
 import android.content.Context;
 import android.graphics.Canvas;
-import android.graphics.LinearGradient;
 import android.graphics.Paint;
 import android.graphics.RectF;
-import android.graphics.Shader;
 import android.graphics.drawable.GradientDrawable;
 import android.view.Gravity;
 import android.view.View;
@@ -29,8 +27,7 @@ final class CoinsPage extends LinearLayout {
     private static int tab = QUESTS;
     private static boolean selling;
     private final Activity activity;
-    private final int page, card, ink, soft, primary, onPrimary, tonal, onTonal;
-    private final boolean dark;
+    private final int page, card, ink, soft, accent, primary, tonal, onTonal, rule, radius, edge;
     private final LinearLayout body;
     private final Map<String, String> questTitles = new HashMap<>();
     private JSONObject state;
@@ -42,18 +39,22 @@ final class CoinsPage extends LinearLayout {
         super(activity);
         this.activity = activity;
         setOrientation(VERTICAL);
-        dark = skin.dark();
         page = skin.page;
         card = skin.card;
         ink = skin.text;
         soft = skin.muted();
-        primary = Design.m3Primary(skin);
-        onPrimary = Design.m3OnPrimary(skin);
-        tonal = Design.m3TonalContainer(skin);
-        onTonal = Design.m3OnTonalContainer(skin);
-        setPadding(dp(16), 0, dp(16), dp(24));
-        addView(hero(), lp(-1, 132, 0, 4, 0, 0));
-        addView(tabs(), lp(-1, -2, 0, 16, 0, 0));
+        accent = Accent.colour();
+        primary = skin.dark() ? Expressive.mix(accent, 0xFFFFFFFF, 0.45f)
+                : Expressive.mix(accent, 0xFF000000, 0.35f);
+        tonal = Expressive.mix(card, accent, 0.18f);
+        onTonal = primary;
+        rule = Expressive.mix(card, ink, 0.10f);
+        radius = skin.radius > 0 ? skin.radius : dp(12);
+        edge = skin.margin > 0 ? skin.margin : dp(16);
+        setBackgroundColor(page);
+        setPadding(edge, 0, edge, dp(24));
+        addView(hero(), lp(-1, 80, 0, 4, 0, 0));
+        addView(tabs(), lp(-1, -2, 0, 12, 0, 0));
         body = new LinearLayout(activity);
         body.setOrientation(VERTICAL);
         addView(body, lp(-1, -2, 0, 0, 0, 0));
@@ -69,33 +70,26 @@ final class CoinsPage extends LinearLayout {
     }
 
     private View hero() {
-        FrameLayout hero = new FrameLayout(activity) {
-            private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
-            private final RectF rect = new RectF();
-
-            @Override
-            protected void dispatchDraw(Canvas canvas) {
-                rect.set(0, 0, getWidth(), getHeight());
-                paint.setShader(new LinearGradient(0, 0, getWidth(), getHeight(), primary, Expressive.mix(primary, 0xFF000000, 0.32f), Shader.TileMode.CLAMP));
-                canvas.drawRoundRect(rect, dp(28), dp(28), paint);
-                super.dispatchDraw(canvas);
-            }
-        };
+        FrameLayout hero = new FrameLayout(activity);
         hero.setClipChildren(false);
+        GradientDrawable back = new GradientDrawable();
+        back.setColor(card);
+        back.setCornerRadius(radius);
+        hero.setBackground(back);
         final CoinGlyph face = new CoinGlyph(false);
         final ImageView coin = new ImageView(activity);
         coin.setImageDrawable(face);
-        FrameLayout.LayoutParams coinAt = new FrameLayout.LayoutParams(dp(64), dp(64), Gravity.LEFT | Gravity.CENTER_VERTICAL);
-        coinAt.leftMargin = dp(22);
+        FrameLayout.LayoutParams coinAt = new FrameLayout.LayoutParams(dp(48), dp(48), Gravity.LEFT | Gravity.CENTER_VERTICAL);
+        coinAt.leftMargin = dp(16);
         hero.addView(coin, coinAt);
         coin.setOnClickListener(v -> toss(coin, face));
         LinearLayout words = new LinearLayout(activity);
         words.setOrientation(VERTICAL);
-        number = GiftSheets.text(activity, Coins.balance() >= 0 ? GiftSheets.number(Coins.balance()) : "…", onPrimary, 40, true);
+        number = GiftSheets.text(activity, Coins.balance() >= 0 ? GiftSheets.number(Coins.balance()) : "…", ink, 28, true);
         words.addView(number);
-        words.addView(GiftSheets.text(activity, Local.of("марги-коинов"), TuneParts.alpha(onPrimary, 0.8f), 15, false));
+        words.addView(GiftSheets.text(activity, Local.of("марги-коинов"), soft, 13, false));
         FrameLayout.LayoutParams wordsAt = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.LEFT | Gravity.CENTER_VERTICAL);
-        wordsAt.leftMargin = dp(104);
+        wordsAt.leftMargin = dp(80);
         hero.addView(words, wordsAt);
         return hero;
     }
@@ -145,10 +139,11 @@ final class CoinsPage extends LinearLayout {
 
     private View tabs() {
         LinearLayout bar = new LinearLayout(activity);
+        bar.setOrientation(LinearLayout.HORIZONTAL);
         bar.setPadding(dp(4), dp(4), dp(4), dp(4));
         GradientDrawable shape = new GradientDrawable();
         shape.setColor(card);
-        shape.setCornerRadius(dp(24));
+        shape.setCornerRadius(radius);
         bar.setBackground(shape);
         String[][] all = {{"check", Local.of("Задания")}, {"touch_app", Local.of("Тапать")}, {"swap_horiz", Local.of("Обмен")}, {"history", Local.of("История")}};
         for (int i = 0; i < all.length; i++) {
@@ -156,12 +151,12 @@ final class CoinsPage extends LinearLayout {
             boolean on = tab == i;
             LinearLayout item = new LinearLayout(activity);
             item.setGravity(Gravity.CENTER);
-            item.setPadding(0, dp(10), 0, dp(10));
+            item.setPadding(0, dp(8), 0, dp(8));
             if (on) {
-                GradientDrawable pill = new GradientDrawable();
-                pill.setColor(tonal);
-                pill.setCornerRadius(dp(20));
-                item.setBackground(pill);
+                GradientDrawable fill = new GradientDrawable();
+                fill.setColor(tonal);
+                fill.setCornerRadius(radius);
+                item.setBackground(fill);
             }
             ImageView icon = new ImageView(activity);
             icon.setImageDrawable(SettingsGlyph.make(all[i][0], on ? onTonal : soft));
@@ -174,7 +169,7 @@ final class CoinsPage extends LinearLayout {
                 ViewGroup parent = (ViewGroup) bar.getParent();
                 int at = parent.indexOfChild(bar);
                 parent.removeView(bar);
-                parent.addView(tabs(), at, lp(-1, -2, 0, 16, 0, 0));
+                parent.addView(tabs(), at, lp(-1, -2, 0, 12, 0, 0));
                 fill(true);
             });
             Motion.touch(item);
@@ -240,9 +235,11 @@ final class CoinsPage extends LinearLayout {
     }
 
     private void section(String words) {
-        TextView title = GiftSheets.text(activity, words.toUpperCase(java.util.Locale.getDefault()), soft, 13, true);
-        title.setLetterSpacing(0.04f);
-        body.addView(title, lp(-1, -2, 4, 20, 4, 8));
+        TextView title = GiftSheets.text(activity, words, soft, 13, false);
+        title.setTypeface(android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL));
+        title.setLetterSpacing(0.02f);
+        title.setIncludeFontPadding(false);
+        body.addView(title, lp(-1, -2, 16, 18, 16, 8));
     }
 
     private void note(String words) {
@@ -252,13 +249,24 @@ final class CoinsPage extends LinearLayout {
         body.addView(line, lp(-1, -2, 8, 28, 8, 8));
     }
 
-    private GradientDrawable segment(int index, int count, int colour) {
+    private LinearLayout cardBox() {
+        LinearLayout box = new LinearLayout(activity);
+        box.setOrientation(VERTICAL);
         GradientDrawable back = new GradientDrawable();
-        float big = dp(20), small = dp(4);
-        float top = index == 0 ? big : small, bottom = index == count - 1 ? big : small;
-        back.setCornerRadii(new float[]{top, top, top, top, bottom, bottom, bottom, bottom});
-        back.setColor(colour);
-        return back;
+        back.setColor(card);
+        back.setCornerRadius(radius);
+        box.setBackground(back);
+        return box;
+    }
+
+    private View divider() {
+        View ruleView = new View(activity);
+        ruleView.setBackgroundColor(rule);
+        LinearLayout.LayoutParams at = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, Math.max(1, dp(1) / 2));
+        at.leftMargin = dp(56);
+        ruleView.setLayoutParams(at);
+        return ruleView;
     }
 
     private final java.util.Map<String, String> questIcons = new java.util.HashMap<>();
@@ -278,37 +286,35 @@ final class CoinsPage extends LinearLayout {
     }
 
     private void quests(JSONArray list) {
-        if (list == null) return;
-        LinearLayout group = new LinearLayout(activity);
-        group.setOrientation(VERTICAL);
+        if (list == null || list.length() == 0) return;
+        LinearLayout group = cardBox();
+        boolean any = false;
         for (int i = 0; i < list.length(); i++) {
             JSONObject one = list.optJSONObject(i);
             if (one == null) continue;
             boolean done = one.optBoolean("done");
             int goal = Math.max(1, one.optInt("goal")), progress = Math.min(one.optInt("progress"), goal);
+            if (any) group.addView(divider());
+            any = true;
             LinearLayout row = new LinearLayout(activity);
             row.setOrientation(VERTICAL);
-            row.setPadding(dp(14), dp(14), dp(16), dp(14));
-            row.setBackground(segment(i, list.length(), done ? Expressive.mix(card, primary, 0.14f) : card));
+            row.setPadding(dp(16), dp(12), dp(16), dp(12));
+            row.setMinimumHeight(dp(56));
             LinearLayout top = new LinearLayout(activity);
             top.setGravity(Gravity.CENTER_VERTICAL);
-            FrameLayout badge = new FrameLayout(activity);
-            GradientDrawable square = new GradientDrawable();
-            square.setColor(done ? primary : tonal);
-            square.setCornerRadius(dp(14));
-            badge.setBackground(square);
-            ImageView icon = new ImageView(activity);
-            icon.setImageDrawable(SettingsGlyph.make(done ? "check" : questIcon(one.optString("id")), done ? onPrimary : onTonal));
-            badge.addView(icon, new FrameLayout.LayoutParams(dp(22), dp(22), Gravity.CENTER));
-            top.addView(badge, lp(40, 40, 0, 0, 12, 0));
+            ImageView badge = new ImageView(activity);
+            badge.setImageDrawable(SettingsGlyph.make(done ? "check_circle" : questIcon(one.optString("id")),
+                    done ? onTonal : Expressive.mix(ink, card, 0.18f)));
+            badge.setPadding(dp(9), dp(9), dp(9), dp(9));
+            top.addView(badge, lp(40, 40, 0, 0, 14, 0));
             LinearLayout words = new LinearLayout(activity);
             words.setOrientation(VERTICAL);
-            TextView name = GiftSheets.text(activity, one.optString("title"), ink, 15, false);
+            TextView name = GiftSheets.text(activity, one.optString("title"), ink, 16, true);
             name.setSingleLine(false);
             words.addView(name);
-            words.addView(GiftSheets.text(activity, progress + " / " + goal, soft, 12, false));
+            words.addView(GiftSheets.text(activity, progress + " / " + goal, soft, 13, false));
             top.addView(words, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-            top.addView(GiftSheets.coin(activity, 20));
+            top.addView(GiftSheets.coin(activity, 18));
             top.addView(GiftSheets.text(activity, String.valueOf(one.optInt("reward")), primary, 16, true), lp(-2, -2, 4, 0, 0, 0));
             row.addView(top);
             if (!done) {
@@ -320,18 +326,18 @@ final class CoinsPage extends LinearLayout {
                     protected void onDraw(Canvas canvas) {
                         float r = getHeight() / 2f;
                         rect.set(0, 0, getWidth(), getHeight());
-                        paint.setColor(TuneParts.alpha(primary, 0.18f));
+                        paint.setColor(rule);
                         canvas.drawRoundRect(rect, r, r, paint);
                         rect.set(0, 0, Math.max(getHeight(), getWidth() * (progress / (float) goal)), getHeight());
-                        paint.setColor(primary);
+                        paint.setColor(accent);
                         canvas.drawRoundRect(rect, r, r, paint);
                     }
                 };
-                row.addView(bar, lp(-1, 6, 52, 10, 0, 0));
+                row.addView(bar, lp(-1, 4, 54, 10, 0, 0));
             }
-            group.addView(row, lp(-1, -2, 0, i == 0 ? 0 : 2, 0, 0));
+            group.addView(row);
         }
-        body.addView(group);
+        if (any) body.addView(group);
     }
 
     private void trade() {
@@ -344,16 +350,18 @@ final class CoinsPage extends LinearLayout {
         int pages = (all.length() + PER_PAGE - 1) / PER_PAGE;
         tradePage = Math.max(0, Math.min(tradePage, pages - 1));
         int from = tradePage * PER_PAGE, to = Math.min(all.length(), from + PER_PAGE);
-        LinearLayout group = new LinearLayout(activity);
-        group.setOrientation(VERTICAL);
+        LinearLayout group = cardBox();
+        boolean any = false;
         for (int i = from; i < to; i++) {
             final JSONObject one = all.optJSONObject(i);
             if (one == null) continue;
             final String type = one.optString("type"), id = one.optString("id");
+            if (any) group.addView(divider());
+            any = true;
             LinearLayout row = new LinearLayout(activity);
             row.setGravity(Gravity.CENTER_VERTICAL);
-            row.setPadding(dp(14), dp(12), dp(16), dp(12));
-            row.setBackground(segment(i - from, to - from, card));
+            row.setPadding(dp(16), dp(10), dp(16), dp(10));
+            row.setMinimumHeight(dp(56));
             ImageView picture = new ImageView(activity);
             picture.setScaleType(ImageView.ScaleType.FIT_CENTER);
             String title;
@@ -370,11 +378,11 @@ final class CoinsPage extends LinearLayout {
                     else picture.setImageDrawable(SettingsGlyph.make("account_circle", soft));
                 }
             }
-            row.addView(picture, lp(40, 40, 0, 0, 12, 0));
+            row.addView(picture, lp(40, 40, 0, 0, 14, 0));
             LinearLayout words = new LinearLayout(activity);
             words.setOrientation(VERTICAL);
-            words.addView(GiftSheets.text(activity, title, ink, 15, true));
-            words.addView(GiftSheets.text(activity, "badge".equals(type) ? Local.of("Значок") : Local.of("Рамка"), soft, 12, false));
+            words.addView(GiftSheets.text(activity, title, ink, 16, true));
+            words.addView(GiftSheets.text(activity, "badge".equals(type) ? Local.of("Значок") : Local.of("Рамка"), soft, 13, false));
             row.addView(words, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
             row.addView(GiftSheets.price(activity, one.optInt("value"), tonal, onTonal, 14, 18));
             final String name = title;
@@ -386,9 +394,9 @@ final class CoinsPage extends LinearLayout {
                         else Screen.say(said);
                     }), Text.CANCEL, null, null, null));
             Motion.touch(row);
-            group.addView(row, lp(-1, -2, 0, i == from ? 0 : 2, 0, 0));
+            group.addView(row);
         }
-        body.addView(group);
+        if (any) body.addView(group);
         if (pages > 1) {
             LinearLayout bar = new LinearLayout(activity);
             bar.setGravity(Gravity.CENTER);
@@ -420,8 +428,8 @@ final class CoinsPage extends LinearLayout {
             return;
         }
         section(Local.of("Последние"));
-        LinearLayout group = new LinearLayout(activity);
-        group.setOrientation(VERTICAL);
+        LinearLayout group = cardBox();
+        boolean any = false;
         java.text.SimpleDateFormat when = new java.text.SimpleDateFormat("d MMM, HH:mm", java.util.Locale.getDefault());
         for (int i = 0; i < list.length(); i++) {
             JSONObject one = list.optJSONObject(i);
@@ -465,46 +473,50 @@ final class CoinsPage extends LinearLayout {
                 title = note.isEmpty() ? Local.of("Подарок") : note;
                 glyph = "redeem";
             }
+            if (any) group.addView(divider());
+            any = true;
             LinearLayout row = new LinearLayout(activity);
             row.setGravity(Gravity.CENTER_VERTICAL);
-            row.setPadding(dp(14), dp(12), dp(16), dp(12));
-            row.setBackground(segment(i, list.length(), card));
-            FrameLayout badge = new FrameLayout(activity);
-            GradientDrawable square = new GradientDrawable();
-            square.setColor(delta >= 0 ? tonal : TuneParts.alpha(ink, 0.08f));
-            square.setCornerRadius(dp(14));
-            badge.setBackground(square);
+            row.setPadding(dp(16), dp(10), dp(16), dp(10));
+            row.setMinimumHeight(dp(56));
             ImageView icon = new ImageView(activity);
-            icon.setImageDrawable(SettingsGlyph.make(glyph, delta >= 0 ? onTonal : soft));
-            badge.addView(icon, new FrameLayout.LayoutParams(dp(22), dp(22), Gravity.CENTER));
-            row.addView(badge, lp(40, 40, 0, 0, 12, 0));
+            icon.setImageDrawable(SettingsGlyph.make(glyph, Expressive.mix(ink, card, 0.18f)));
+            icon.setPadding(dp(9), dp(9), dp(9), dp(9));
+            row.addView(icon, lp(40, 40, 0, 0, 14, 0));
             LinearLayout words = new LinearLayout(activity);
             words.setOrientation(VERTICAL);
-            TextView name = GiftSheets.text(activity, title, ink, 15, false);
+            TextView name = GiftSheets.text(activity, title, ink, 16, true);
             name.setSingleLine(false);
             words.addView(name);
-            words.addView(GiftSheets.text(activity, when.format(new java.util.Date(one.optLong("at") * 1000L)), soft, 12, false));
+            words.addView(GiftSheets.text(activity, when.format(new java.util.Date(one.optLong("at") * 1000L)), soft, 13, false));
             row.addView(words, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
             row.addView(GiftSheets.text(activity, (delta >= 0 ? "+" : "−") + GiftSheets.number(Math.abs(delta)), delta >= 0 ? primary : soft, 16, true), lp(-2, -2, 8, 0, 4, 0));
             row.addView(GiftSheets.coin(activity, 18));
-            group.addView(row, lp(-1, -2, 0, i == 0 ? 0 : 2, 0, 0));
+            group.addView(row);
         }
-        body.addView(group);
+        if (any) body.addView(group);
     }
 
     private void exchangeSwitch() {
         LinearLayout row = new LinearLayout(activity);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setPadding(dp(4), dp(4), dp(4), dp(4));
+        GradientDrawable shape = new GradientDrawable();
+        shape.setColor(card);
+        shape.setCornerRadius(radius);
+        row.setBackground(shape);
         String[] names = {Local.of("Купить"), Local.of("Продать")};
         for (int i = 0; i < 2; i++) {
             final boolean sell = i == 1;
             boolean on = sell == selling;
             TextView chip = GiftSheets.text(activity, names[i], on ? onTonal : soft, 14, true);
             chip.setGravity(Gravity.CENTER);
-            chip.setPadding(dp(16), 0, dp(16), 0);
-            GradientDrawable shape = new GradientDrawable();
-            shape.setColor(on ? tonal : card);
-            shape.setCornerRadius(dp(18));
-            chip.setBackground(shape);
+            if (on) {
+                GradientDrawable selected = new GradientDrawable();
+                selected.setColor(tonal);
+                selected.setCornerRadius(radius);
+                chip.setBackground(selected);
+            }
             chip.setOnClickListener(v -> {
                 if (selling == sell) return;
                 selling = sell;
@@ -512,7 +524,7 @@ final class CoinsPage extends LinearLayout {
                 fill(true);
             });
             Motion.touch(chip);
-            row.addView(chip, lp(-2, 36, 0, 0, 6, 0));
+            row.addView(chip, new LinearLayout.LayoutParams(0, dp(36), 1f));
         }
         body.addView(row, lp(-1, -2, 0, 16, 0, 0));
     }
@@ -539,7 +551,7 @@ final class CoinsPage extends LinearLayout {
             Fonts.keep(sample);
             GradientDrawable shape = new GradientDrawable();
             shape.setColor(tonal);
-            shape.setCornerRadius(dp(12));
+            shape.setCornerRadius(radius);
             sample.setBackground(shape);
             return sample;
         }
@@ -564,35 +576,31 @@ final class CoinsPage extends LinearLayout {
             return;
         }
         section(Local.of("Значки, рамки и шрифты"));
-        LinearLayout group = new LinearLayout(activity);
-        group.setOrientation(VERTICAL);
+        LinearLayout group = cardBox();
+        boolean any = false;
         for (int i = 0; i < all.length(); i++) {
             final JSONObject one = all.optJSONObject(i);
             if (one == null) continue;
             final String type = one.optString("type"), id = one.optString("item");
             final int price = one.optInt("price"), offer = one.optInt("id");
             boolean owned = one.optBoolean("owned");
+            if (any) group.addView(divider());
+            any = true;
             LinearLayout row = new LinearLayout(activity);
             row.setGravity(Gravity.CENTER_VERTICAL);
-            row.setPadding(dp(14), dp(12), dp(14), dp(12));
-            row.setBackground(segment(i, all.length(), card));
-            row.addView(itemPicture(type, id), lp(40, 40, 0, 0, 12, 0));
+            row.setPadding(dp(16), dp(10), dp(16), dp(10));
+            row.setMinimumHeight(dp(56));
+            row.addView(itemPicture(type, id), lp(40, 40, 0, 0, 14, 0));
             final String title = itemTitle(type, id);
             LinearLayout words = new LinearLayout(activity);
             words.setOrientation(VERTICAL);
-            words.addView(GiftSheets.text(activity, title, ink, 15, true));
-            words.addView(GiftSheets.text(activity, "badge".equals(type) ? Local.of("Значок") : "frame".equals(type) ? Local.of("Рамка") : Local.of("Шрифт ника"), soft, 12, false));
+            words.addView(GiftSheets.text(activity, title, ink, 16, true));
+            words.addView(GiftSheets.text(activity, "badge".equals(type) ? Local.of("Значок") : "frame".equals(type) ? Local.of("Рамка") : Local.of("Шрифт ника"), soft, 13, false));
             row.addView(words, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
             if (owned) {
-                TextView have = GiftSheets.text(activity, Local.of("Уже есть"), soft, 13, true);
-                have.setPadding(dp(12), dp(6), dp(12), dp(6));
-                GradientDrawable shape = new GradientDrawable();
-                shape.setColor(TuneParts.alpha(ink, 0.08f));
-                shape.setCornerRadius(dp(14));
-                have.setBackground(shape);
-                row.addView(have);
+                row.addView(GiftSheets.text(activity, Local.of("Уже есть"), soft, 14, true));
             } else {
-                row.addView(GiftSheets.price(activity, price, primary, onPrimary, 14, 18));
+                row.addView(GiftSheets.price(activity, price, tonal, onTonal, 14, 18));
                 row.setOnClickListener(v -> Popup.ask(activity, Local.of("Купить?"),
                         title + "\n" + GiftSheets.coinsCount(price), Local.of("Купить"),
                         () -> Coins.buy(offer, price, (answer, said) -> {
@@ -604,9 +612,9 @@ final class CoinsPage extends LinearLayout {
                         }), Text.CANCEL, null, null, null));
                 Motion.touch(row);
             }
-            group.addView(row, lp(-1, -2, 0, i == 0 ? 0 : 2, 0, 0));
+            group.addView(row);
         }
-        body.addView(group);
+        if (any) body.addView(group);
     }
 
     private final java.util.List<JSONObject> taps = new java.util.ArrayList<>();
@@ -696,10 +704,10 @@ final class CoinsPage extends LinearLayout {
         LinearLayout box = new LinearLayout(activity);
         box.setOrientation(VERTICAL);
         box.setGravity(Gravity.CENTER_HORIZONTAL);
-        box.setPadding(dp(18), dp(14), dp(18), dp(22));
+        box.setPadding(dp(16), dp(14), dp(16), dp(20));
         GradientDrawable back = new GradientDrawable();
         back.setColor(card);
-        back.setCornerRadius(dp(28));
+        back.setCornerRadius(radius);
         box.setBackground(back);
         box.setClipChildren(false);
         final FrameLayout holder = new FrameLayout(activity);
@@ -707,30 +715,28 @@ final class CoinsPage extends LinearLayout {
         final View glow = new View(activity);
         GradientDrawable halo = new GradientDrawable();
         halo.setShape(GradientDrawable.OVAL);
-        halo.setGradientType(GradientDrawable.RADIAL_GRADIENT);
-        halo.setGradientRadius(dp(130));
-        halo.setColors(new int[]{TuneParts.alpha(primary, 0.32f), 0x00000000});
+        halo.setColor(tonal);
         glow.setBackground(halo);
         glow.setAlpha(0.45f);
-        holder.addView(glow, new FrameLayout.LayoutParams(dp(260), dp(260), Gravity.CENTER));
+        holder.addView(glow, new FrameLayout.LayoutParams(dp(200), dp(200), Gravity.CENTER));
         final CoinGlyph face = new CoinGlyph(false);
         final ImageView coin = new ImageView(activity);
         coin.setImageDrawable(face);
         coin.setCameraDistance(9000 * getResources().getDisplayMetrics().density);
-        holder.addView(coin, new FrameLayout.LayoutParams(dp(150), dp(150), Gravity.CENTER));
-        final TapFx fx = new TapFx(activity, primary);
+        holder.addView(coin, new FrameLayout.LayoutParams(dp(132), dp(132), Gravity.CENTER));
+        final TapFx fx = new TapFx(activity, accent);
         holder.addView(fx, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         comboChip = GiftSheets.text(activity, "", onTonal, 15, true);
         comboChip.setPadding(dp(12), dp(5), dp(12), dp(5));
         GradientDrawable chip = new GradientDrawable();
         chip.setColor(tonal);
-        chip.setCornerRadius(dp(14));
+        chip.setCornerRadius(radius);
         comboChip.setBackground(chip);
         comboChip.setAlpha(0f);
         FrameLayout.LayoutParams chipAt = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.TOP | Gravity.START);
         chipAt.topMargin = dp(6);
         holder.addView(comboChip, chipAt);
-        box.addView(holder, lp(-1, 210, 0, 0, 0, 0));
+        box.addView(holder, lp(-1, 190, 0, 0, 0, 0));
         tapLeft = GiftSheets.text(activity, "", soft, 15, false);
         tapLeft.setGravity(Gravity.CENTER);
         box.addView(tapLeft, lp(-1, -2, 0, 6, 0, 0));
@@ -742,21 +748,21 @@ final class CoinsPage extends LinearLayout {
             protected void onDraw(Canvas canvas) {
                 float r = getHeight() / 2f;
                 rect.set(0, 0, getWidth(), getHeight());
-                paint.setColor(TuneParts.alpha(primary, 0.18f));
+                paint.setColor(rule);
                 canvas.drawRoundRect(rect, r, r, paint);
                 rect.set(0, 0, Math.max(getHeight(), getWidth() * tapShare), getHeight());
-                paint.setColor(primary);
+                paint.setColor(accent);
                 canvas.drawRoundRect(rect, r, r, paint);
             }
         };
         box.addView(tapBar, lp(-1, 8, 0, 10, 0, 0));
         body.addView(box, lp(-1, -2, 0, 16, 0, 0));
-        LinearLayout rows = new LinearLayout(activity);
-        rows.setOrientation(VERTICAL);
-        tapToday = GiftSheets.text(activity, "", ink, 15, true);
-        tapTotal = GiftSheets.text(activity, "", ink, 15, true);
+        LinearLayout rows = cardBox();
+        tapToday = GiftSheets.text(activity, "", ink, 16, true);
+        tapTotal = GiftSheets.text(activity, "", ink, 16, true);
         rows.addView(statRow(Local.of("Сегодня"), tapToday, 0, 2));
-        rows.addView(statRow(Local.of("Тапов"), tapTotal, 1, 2), lp(-1, -2, 0, 2, 0, 0));
+        rows.addView(divider());
+        rows.addView(statRow(Local.of("Тапов"), tapTotal, 1, 2));
         body.addView(rows, lp(-1, -2, 0, 10, 0, 0));
         showTap();
         holder.setOnTouchListener((v, event) -> {
@@ -842,10 +848,9 @@ final class CoinsPage extends LinearLayout {
     private LinearLayout statRow(String key, TextView value, int index, int count) {
         LinearLayout row = new LinearLayout(activity);
         row.setGravity(Gravity.CENTER_VERTICAL);
-        row.setPadding(dp(16), dp(12), dp(16), dp(12));
-        row.setMinimumHeight(dp(48));
-        row.setBackground(segment(index, count, card));
-        row.addView(GiftSheets.text(activity, key, soft, 15, false), new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        row.setPadding(dp(16), dp(10), dp(16), dp(10));
+        row.setMinimumHeight(dp(56));
+        row.addView(GiftSheets.text(activity, key, ink, 16, false), new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
         row.addView(value);
         return row;
     }
@@ -945,8 +950,7 @@ final class CoinsPage extends LinearLayout {
     }
 
     private void plus(FrameLayout holder, float x, float y) {
-        final TextView one = GiftSheets.text(activity, "+1", primary, 30, true);
-        one.setShadowLayer(dp(10), 0, dp(2), TuneParts.alpha(primary, 0.6f));
+        final TextView one = GiftSheets.text(activity, "+1", primary, 28, true);
         FrameLayout.LayoutParams at = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         at.leftMargin = Math.round(x);
         at.topMargin = Math.round(Math.max(0, y));

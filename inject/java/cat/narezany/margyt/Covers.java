@@ -33,6 +33,28 @@ final class Covers {
         return url == null ? null : cache.get(url);
     }
 
+    private static byte[] fetch(String address) throws Exception {
+        java.net.HttpURLConnection link = (java.net.HttpURLConnection) new java.net.URL(address).openConnection();
+        link.setConnectTimeout(15000);
+        link.setReadTimeout(15000);
+        link.setInstanceFollowRedirects(true);
+        link.setRequestProperty("User-Agent", "Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36");
+        try {
+            if (link.getResponseCode() / 100 != 2) throw new java.io.IOException("HTTP " + link.getResponseCode());
+            try (java.io.InputStream in = link.getInputStream(); java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream()) {
+                byte[] buffer = new byte[8192];
+                int got;
+                while ((got = in.read(buffer)) > 0) {
+                    out.write(buffer, 0, got);
+                    if (out.size() > 4 * 1024 * 1024) break;
+                }
+                return out.toByteArray();
+            }
+        } finally {
+            link.disconnect();
+        }
+    }
+
     static void get(final String url, final Got got) {
         if (url == null || url.isEmpty()) {
             got.got(null);
@@ -56,7 +78,7 @@ final class Covers {
         Net.away("cover", () -> {
             Bitmap picture = null;
             try {
-                byte[] raw = url.startsWith(Badges.SERVER) ? Net.bytes(url) : OnlineMusic.fetch(url, null, null, null);
+                byte[] raw = url.startsWith(Badges.SERVER) ? Net.bytes(url) : fetch(url);
                 if (raw == null) throw new IllegalStateException("no picture");
                 BitmapFactory.Options size = new BitmapFactory.Options();
                 size.inJustDecodeBounds = true;

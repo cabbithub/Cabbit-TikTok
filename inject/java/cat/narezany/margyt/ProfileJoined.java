@@ -50,7 +50,7 @@ final class ProfileJoined {
             if (!text.contentEquals(line.getText())) line.setText(text);
             if (line.getCurrentTextColor() != colour) line.setTextColor(colour);
             int at = block.indexOfChild(had), last = block.getChildCount() - 1;
-            if (at != last && !(at == last - 1 && ProfileTrack.pill(block.getChildAt(last)))) {
+            if (at != last) {
                 block.removeView(had);
                 block.addView(had);
             }

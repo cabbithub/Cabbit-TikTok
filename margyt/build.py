@@ -291,11 +291,6 @@ class Build:
         for permission in ALARM_PERMISSIONS:
             manifest_module.add_permission(manifest, permission)
         manifest_module.add_receiver(manifest, ALARM_RECEIVER, ALARM_ACTIONS)
-        if not self.lite:
-            manifest_module.add_service(manifest, PACKAGE + ".TuneService", 0x2)
-            for permission in ("android.permission.FOREGROUND_SERVICE", "android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK"):
-                manifest_module.add_permission(manifest, permission)
-            self.detail("%s.TuneService declared: music plays with the screen off" % PACKAGE)
         self.detail("%s declared: streak sends wake on the system clock" % ALARM_RECEIVER)
         # what the patcher app asks an installed mod: which mod, which version
         if os.environ.get("MARGYT_PROFILEABLE") == "1":
