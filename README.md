@@ -1,15 +1,8 @@
-<div align="center">
-
-<img src="assets/banner.png" alt="CabbitTok" width="640">
 
 **A TikTok mod for Android.**
 CabbitTok by cabbitstiktok (Козявка).
 Built from the official apk with the patches in this repository.
 
-[![release](https://img.shields.io/badge/release-0.3-0B57D0?style=flat-square)](https://github.com/cabbithub/Cabbit-TikTok/releases)
-[![tiktok](https://img.shields.io/badge/TikTok-47.9.3-FE2C55?style=flat-square)](#building-it-yourself)
-[![plugins](https://img.shields.io/badge/plugins-docs-FE2C55?style=flat-square)](docs/plugins.md)
-[![licence](https://img.shields.io/badge/licence-GPL--3.0%20%2B%20terms-FE2C55?style=flat-square)](#licence)
 
 </div>
 
