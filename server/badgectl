@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Hand out a badge, or take one back.
 
-    badgectl grant supporter 7551880794956989495 [more ids...]
-    badgectl take  supporter 7551880794956989495
+    badgectl grant owner 7551880794956989495 [more ids...]
+    badgectl take  owner 7551880794956989495
     badgectl who   7551880794956989495
     badgectl list
 """

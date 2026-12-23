@@ -7,7 +7,7 @@ import android.content.Context;
  *
  * It changes nothing for an ordinary person. Switched on, the diary keeps a lot
  * more lines, writes the detailed ones too, and the settings show and copy a
- * full report (device, build, hooks, plugins, the whole diary). The report
+ * full report (device, build, hooks, the whole diary). The report
  * never includes the account id, tokens or session data.
  */
 final class DevMode {

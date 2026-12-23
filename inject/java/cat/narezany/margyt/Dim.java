@@ -234,7 +234,6 @@ public final class Dim {
             // An implausibly high top is a mis-measured view, not a comments sheet.
             if(top<viewportHeight*0.2f)return;
             if(top<commentZone)commentZone=top;
-            Coins.commentsSeen();
         }catch(Throwable ignored){}
     }
     private static boolean inCommentZone(View view){

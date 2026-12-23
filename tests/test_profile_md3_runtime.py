@@ -146,7 +146,6 @@ STUBS.update({
     'cat/narezany/margyt/SettingsGlyph.java': 'package cat.narezany.margyt;class SettingsGlyph{static android.graphics.drawable.Drawable make(String s,int c){return new android.graphics.drawable.Drawable();}}',
     'cat/narezany/margyt/Diary.java': 'package cat.narezany.margyt;class Diary{static void note(String s){throw new AssertionError(s);}static void detail(String s){throw new AssertionError(s);}}',
     'cat/narezany/margyt/Popup.java': 'package cat.narezany.margyt;class Popup{static String title;static void show(android.view.View v,String t,String b,String k,android.graphics.drawable.Drawable d){title=t;}}',
-    'cat/narezany/margyt/ProfileVerdict.java': 'package cat.narezany.margyt;class ProfileVerdict{static boolean plate(android.view.View v){return v.getTag(42)!=null;}}',
 })
 for name in ['bio.container.ProfileHeaderBioComponent', 'advancedfeature.assemble.ProfileHeaderAdvancedFeatureComponent']:
     full = 'com.ss.android.ugc.profile.platform.business.header.business.' + name
@@ -169,10 +168,9 @@ public class Check{
   HorizontalScrollView tools=new HorizontalScrollView(c);tools.setLayoutParams(new LinearLayout.LayoutParams(360,-2));
   LinearLayout nativeRow=row();ViewGroup.LayoutParams nativeParams=new FrameLayout.LayoutParams(-1,-2);tools.addView(nativeRow,nativeParams);column.addView(tools);
   ProfileParts.attaching(toolsOwner(),new View(c),nativeRow);
-  TextView recommended=text("Recommended"),frame=text("Frame");recommended.setTag(42,true);frame.setTag(42,true);column.addView(recommended);column.addView(frame);
-  refresh(column);LinearLayout mods=ProfileChips.peek(tools);
-  ck(mods!=null&&mods.getChildCount()==2,"mod chips exist before native balance arrives");
-  ck(nativeRow.getChildCount()==0,"mod chips never enter TikTok's indexed row");
+  refresh(column);
+  ck(ProfileChips.peek(tools)==null||ProfileChips.peek(tools).getChildCount()==0,"no mod chips without mod plates");
+  ck(nativeRow.getChildCount()==0,"native row starts empty");
   TextView balance=text("Balance");balance.setOnClickListener(v->v.setTag(43,true));nativeRow.addView(balance);
   refresh(column);ck(nativeRow.getChildCount()==1&&nativeRow.getChildAt(0)==balance,"late balance retains native index zero");
   balance.performClick();ck(Boolean.TRUE.equals(balance.getTag(43)),"native balance handler survives");
@@ -184,29 +182,20 @@ public class Check{
   ck(bio.getLayoutParams().width==-1&&tools.getLayoutParams().width==-1,"both card halves fill the column");
   ck(bio.detaches==0&&tools.detaches==0,"reordering never detaches native blocks");
   for(int i=0;i<6;i++)refresh(column);
-  ck(ProfileChips.peek(tools)==mods&&mods.getChildCount()==2,"repeated layout does not duplicate chips");
+  ck(ProfileChips.peek(tools)==null||ProfileChips.peek(tools).getChildCount()==0,"repeated layout does not create mod chips");
   ck(nativeRow.getChildAt(0)==balance&&nativeRow.getChildCount()==1,"repeated layout preserves native children");
   nativeRow.removeAllViews();TextView replacement=text("Balance refreshed");nativeRow.addView(replacement);refresh(column);
-  ck(nativeRow.getChildAt(0)==replacement&&nativeRow.getChildCount()==1,"native rebuild cannot delete or shift mod chips");
-  ck(ProfileChips.peek(tools)==mods&&mods.getChildCount()==2,"mod row survives native rebuild");
-  mods.getChildAt(0).performClick();ck("Recommended".equals(Popup.title),"chip opens its detail window");
-  int[] adminOpens={0};frame.setText("Админка");frame.setOnClickListener(v->adminOpens[0]++);Popup.title=null;
-  mods.getChildAt(1).performClick();ck(adminOpens[0]==1&&Popup.title==null,"admin chip invokes its original action instead of an information popup");
-  recommended.setOnClickListener(v->adminOpens[0]++);
-  mods.getChildAt(0).performClick();ck(adminOpens[0]==2&&Popup.title==null,"admin action also survives on a marked profile");
-  recommended.setOnClickListener(null);mods.getChildAt(0).performClick();
-  ck("Recommended".equals(Popup.title),"ordinary recommendations still open details after action changes");
+  ck(nativeRow.getChildAt(0)==replacement&&nativeRow.getChildCount()==1,"native rebuild preserves native children");
+  ck(ProfileChips.peek(tools)==null||ProfileChips.peek(tools).getChildCount()==0,"mod row is not created without mod plates");
   View actions=column.getChildAt(1);ck(actions instanceof ViewGroup,"own profile action row exists");
   Md3.page=0xff19191e;ProfileMd3.refresh();int darkFill=fill(((ViewGroup)actions).getChildAt(1));
   Md3.page=0xfff2edf7;ProfileMd3.refresh();int lightFill=fill(((ViewGroup)actions).getChildAt(1));
   ck(NavBar.bright(darkFill)<.5f&&NavBar.bright(lightFill)>.5f,"ripple-wrapped button follows the actual page theme");
   LayerDrawable ripple=(LayerDrawable)((ViewGroup)actions).getChildAt(1).getBackground();ck(((GradientDrawable)ripple.getDrawable(1)).fill==0,"ripple mask is unchanged");
-  tools.setVisibility(View.GONE);refresh(column);HorizontalScrollView own=null;
-  for(int i=0;i<column.getChildCount();i++)if(ProfileChips.own(column.getChildAt(i)))own=(HorizontalScrollView)column.getChildAt(i);
-  ck(own!=null&&ProfileChips.peek(own).getChildCount()==2,"own chips remain when native tools are unavailable");
-  ck(tools.getChildAt(0)==nativeRow&&tools.getVisibility()==View.GONE,"native visibility remains under TikTok's control");
+  tools.setVisibility(View.GONE);refresh(column);
+  ck(tools.getVisibility()==View.GONE&&tools.getParent()==column,"native visibility remains under TikTok's control");
   tools.setVisibility(View.VISIBLE);refresh(column);
-  for(int i=0;i<column.getChildCount();i++)ck(!ProfileChips.own(column.getChildAt(i)),"late visible native strip replaces fallback once");
+  for(int i=0;i<column.getChildCount();i++)ck(!ProfileChips.own(column.getChildAt(i)),"no mod strip is added without plates");
   ProfileMd3.column(column,false,10,14,15,16,17);
   ck(tools.getChildAt(0)==nativeRow&&nativeRow.getLayoutParams()==nativeParams,"native hierarchy and params restored");
   ck(nativeRow.getChildAt(0)==replacement&&nativeRow.getChildCount()==1,"restoration preserves latest server children");
@@ -234,7 +223,7 @@ class ProfileMd3RuntimeTest(unittest.TestCase):
                 path.parent.mkdir(parents=True, exist_ok=True)
                 path.write_text(content)
                 files.append(str(path))
-            result = subprocess.run(['javac', '-d', directory, *files], capture_output=True, text=True)
+            result = subprocess.run(['javac', '-encoding', 'UTF-8', '-d', directory, *files], capture_output=True, text=True)
             self.assertEqual(0, result.returncode, result.stderr)
             result = subprocess.run(['java', '-cp', directory, 'cat.narezany.margyt.Check'], capture_output=True, text=True)
             self.assertEqual(0, result.returncode, result.stderr)

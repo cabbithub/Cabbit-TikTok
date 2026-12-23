@@ -74,22 +74,7 @@
       "button_ru": "Понятно",
       "button_uk": "Зрозуміло"
     },
-    {
-      "id": "supporter",
-      "users": [
-        "7492852642231059461",
-        "7600534060289082382",
-        "7660087479496016903"
-      ],
-      "colour": "FF6FA5",
-      "title": "MargyT",
-      "text": "supported the making of MargyT",
-      "text_ru": "поддержал разработку MargyT",
-      "text_uk": "підтримав розробку MargyT",
-      "button": "Got it",
-      "button_ru": "Понятно",
-      "button_uk": "Зрозуміло"
-    },
+
     {
       "id": "chonky",
       "users": [

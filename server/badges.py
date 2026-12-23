@@ -17,6 +17,9 @@ because there is nothing a framework would do.
     POST /profile           that account decides what to show and in what order
     POST /old               the badge anyone running the mod before the 24th gets
     GET  /icon/<name>.png   the pictures badges are drawn with
+    GET  /face/<id>.jpg     avatars passed on to the bot
+    GET  /health            a liveness check
+    GET  /admin             the badge panel and its 2FA sign-in
 
 On authentication: the key to an account is given to whoever can change what
 that account's profile page says. The server hands out a short code, the
@@ -34,9 +37,11 @@ edited out: which badges a claim may grant, how often anything may be written,
 and when the free badge stops being free.
 """
 
-import cgi
+try:
+    import cgi
+except ImportError:  # Python 3.13+ removed cgi; only the upload form needs it
+    cgi = None
 import hashlib
-import io
 import json
 import os
 import re
@@ -45,35 +50,16 @@ import sqlite3
 import threading
 import time
 import urllib.request
-import zipfile
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, quote, urlparse
 
-import dep
-import margychat
-import margyid
 import guard
 import panel
-import patcher
-import mc
-import admin_mod
-import gram
-import sponsor
-import mail
-import gifts
-import patches
-import tracks
-import presents
-import coins
-import fonts
-import bench
 import tiktok
-import vstats
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DB = os.path.join(HERE, "badges.db")
 ICONS = os.path.join(HERE, "icons")
-PLUGINS = os.path.join(HERE, "plugins")
 
 #: who may use the panel. Read from a file so it is not in the source, and
 #: written by hand on the server rather than by anything here.
@@ -91,22 +77,6 @@ FREE_UNTIL = 1790197200          # 2026-09-24 00:00 UTC+3
 EVERY = 5
 
 MOST_BADGES = 16
-
-#: the badge that makes somebody a supporter, and the two things it unlocks
-SUPPORTER = "supporter"
-
-#: how often a gradient may be changed. Not a rule of taste: it is seen by
-#: everyone, and does not need changing by the second
-GRADIENT_WAIT = 60
-
-#: as many colours as a gradient is worth having
-MOST_COLOURS = 5
-
-#: a crash report: how big one may be, how many are kept, how many an address
-#: may send in an hour. The phone sends nothing until its owner has said yes.
-CRASH_MOST = 32 * 1024
-CRASH_KEEP = 500
-CRASH_EACH = 20
 
 #: proving an account is yours: how long a code is good for, and how many
 #: times a page may be read before the code is spent. Long enough to open
@@ -195,24 +165,6 @@ def prepare():
             ip       TEXT NOT NULL DEFAULT '',
             PRIMARY KEY (uid, holder)
         );
-        CREATE TABLE IF NOT EXISTS perk (
-            uid      TEXT NOT NULL,
-            perk     TEXT NOT NULL,
-            given_at INTEGER NOT NULL DEFAULT 0,
-            PRIMARY KEY (uid, perk)
-        );
-        CREATE TABLE IF NOT EXISTS gradient (
-            uid     TEXT PRIMARY KEY,
-            colours TEXT NOT NULL,
-            changed INTEGER NOT NULL DEFAULT 0
-        );
-        CREATE TABLE IF NOT EXISTS crash (
-            id   INTEGER PRIMARY KEY AUTOINCREMENT,
-            at   INTEGER NOT NULL,
-            mod  TEXT NOT NULL DEFAULT '',
-            what TEXT NOT NULL DEFAULT '',
-            body TEXT NOT NULL
-        );
         CREATE TABLE IF NOT EXISTS face (
             id   TEXT PRIMARY KEY,
             url  TEXT NOT NULL,
@@ -222,49 +174,6 @@ def prepare():
         CREATE TABLE IF NOT EXISTS visitor (
             ip      TEXT PRIMARY KEY,
             written INTEGER NOT NULL DEFAULT 0
-        );
-        CREATE TABLE IF NOT EXISTS verdict (
-            uid    TEXT PRIMARY KEY,
-            good   INTEGER NOT NULL,
-            reason TEXT NOT NULL DEFAULT '',
-            at     INTEGER NOT NULL DEFAULT 0
-        );
-        CREATE TABLE IF NOT EXISTS frame (
-            id       TEXT PRIMARY KEY,
-            image    TEXT NOT NULL DEFAULT '',
-            scale    REAL NOT NULL DEFAULT 1.5,
-            dy       REAL NOT NULL DEFAULT 0,
-            badge    TEXT NOT NULL DEFAULT '',
-            place    INTEGER NOT NULL DEFAULT 0,
-            title    TEXT NOT NULL DEFAULT '',
-            title_ru TEXT NOT NULL DEFAULT '',
-            title_uk TEXT NOT NULL DEFAULT '',
-            text     TEXT NOT NULL DEFAULT '',
-            text_ru  TEXT NOT NULL DEFAULT '',
-            text_uk  TEXT NOT NULL DEFAULT ''
-        );
-        CREATE TABLE IF NOT EXISTS frame_given (
-            uid      TEXT NOT NULL,
-            frame    TEXT NOT NULL,
-            given_at INTEGER NOT NULL DEFAULT 0,
-            PRIMARY KEY (uid, frame)
-        );
-        CREATE TABLE IF NOT EXISTS worn (
-            uid     TEXT PRIMARY KEY,
-            frame   TEXT NOT NULL DEFAULT '',
-            changed INTEGER NOT NULL DEFAULT 0
-        );
-        CREATE TABLE IF NOT EXISTS plugin (
-            id      TEXT PRIMARY KEY,
-            name    TEXT NOT NULL DEFAULT '',
-            version TEXT NOT NULL DEFAULT '',
-            author  TEXT NOT NULL DEFAULT '',
-            about   TEXT NOT NULL DEFAULT '',
-            tiktok  TEXT NOT NULL DEFAULT '',
-            file    TEXT NOT NULL DEFAULT '',
-            icon    TEXT NOT NULL DEFAULT '',
-            size    INTEGER NOT NULL DEFAULT 0,
-            added   INTEGER NOT NULL DEFAULT 0
         );
     """)
     # the name telegram gives a picture came after the table did, and a
@@ -290,13 +199,6 @@ def prepare():
                          ("name", "TEXT NOT NULL DEFAULT ''")):
         if column not in owner_columns:
             db.execute("ALTER TABLE owner ADD COLUMN %s %s" % (column, kind))
-    for row in FRAMES:
-        db.execute("INSERT OR IGNORE INTO frame (id, image, scale, dy, badge, place, title, title_ru, title_uk,"
-                   " text, text_ru, text_uk) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)", row)
-    dep.prepare(db)
-    margychat.prepare(db)
-    margyid.prepare(db)
-    admin_mod.prepare(db)
     db.commit()
     db.close()
     take_in_admin()
@@ -363,29 +265,6 @@ def stamped(name):
         return name
 
 
-def supporter(db, uid):
-    """Whether this account holds the supporter badge.
-
-    A hidden badge counts: somebody who paid and keeps it off has still paid.
-    """
-    row = db.execute("SELECT 1 FROM held WHERE uid = ? AND badge = ?",
-                     (uid, SUPPORTER)).fetchone()
-    if row is not None:
-        return True
-    return db.execute("SELECT 1 FROM perk WHERE uid = ? AND perk = 'supporter'", (uid,)).fetchone() is not None
-
-
-def may_gradient(db, uid):
-    """Whether this account may wear a gradient: the supporter badge, or the right given by a code or by hand."""
-    if supporter(db, uid):
-        return True
-    return db.execute("SELECT 1 FROM perk WHERE uid = ? AND perk = 'gradient'", (uid,)).fetchone() is not None
-
-
-def perks_of(db, uid):
-    return [p for (p,) in db.execute("SELECT perk FROM perk WHERE uid = ? ORDER BY perk", (uid,))]
-
-
 def vouched(db, body):
     """The account a request speaks for, if it really does.
 
@@ -406,212 +285,17 @@ def vouched(db, body):
     return uid
 
 
-# ------------------------------------------------------- frames round an avatar
-
-#: The frames that come with the service. More can go into the table by hand, or through the panel.
-FRAMES = (
-    ("owner", "frame_owner.png", 1.85, 0.0, "owner", 0,
-     "Crown", "Корона", "Корона",
-     "This is the person who makes MargyT.",
-     "Этот человек делает MargyT.",
-     "Ця людина робить MargyT."),
-    (SUPPORTER, "frame_supporter.png", 1.55, 0.0, SUPPORTER, 1,
-     "Angel's glow", "Ангельское свечение", "Янгольське сяйво",
-     "Shines for supporting MargyT.",
-     "Светится за поддержку MargyT.",
-     "Сяє за підтримку MargyT."),
-    ("tilcayo", "frame_tilcayo.png", 2.05, 0.0, "", 2,
-     "Fat tilcayo", "Толстый тилкайо", "Товстий тілкайо",
-     "A fat tilcayo has settled on this head.",
-     "На этой голове устроился толстый тилкайо.",
-     "На цій голові вмостився товстий тілкайо."),
-)
-
-
-def frames_of(db, uid=None):
-    """Who holds which frame: by holding the badge it comes with, or by being given it.
-
-    With `uid`, a list of that account's frames, best first. Without, every account's.
-    """
-    rows = db.execute("SELECT id, badge FROM frame ORDER BY place, id").fetchall()
-    order = [row[0] for row in rows]
-    out = {}
-    for frame, badge in rows:
-        query = "SELECT uid FROM held WHERE badge = ?" + (" AND uid = ?" if uid else "")
-        for (who,) in db.execute(query, (badge, uid) if uid else (badge,)):
-            out.setdefault(who, set()).add(frame)
-        if badge == SUPPORTER:
-            query = "SELECT uid FROM perk WHERE perk = 'supporter'" + (" AND uid = ?" if uid else "")
-            for (who,) in db.execute(query, (uid,) if uid else ()):
-                out.setdefault(who, set()).add(frame)
-    query = "SELECT uid, frame FROM frame_given" + (" WHERE uid = ?" if uid else "")
-    for who, frame in db.execute(query, (uid,) if uid else ()):
-        if frame in order:
-            out.setdefault(who, set()).add(frame)
-    ranked = {who: [frame for frame in order if frame in theirs] for who, theirs in out.items()}
-    return ranked.get(uid, []) if uid else ranked
-
-
-def frames_for_panel():
-    db = connect()
-    out = []
-    for row in db.execute("SELECT id, image, title_ru, title, text_ru, badge FROM frame ORDER BY place, id").fetchall():
-        by_badge = db.execute("SELECT COUNT(*) FROM held WHERE badge = ?", (row[5],)).fetchone()[0]
-        by_hand = db.execute("SELECT COUNT(*) FROM frame_given WHERE frame = ?", (row[0],)).fetchone()[0]
-        out.append({"id": row[0], "image": row[1], "title": row[2] or row[3], "text": row[4],
-                    "by_badge": by_badge, "by_hand": by_hand})
-    db.close()
-    return out
-
-
-def wearing(holds, choice):
-    """What an account shows: what it chose if it can, nothing if it chose that, else its best."""
-    if choice is None:
-        return holds[0] if holds else ""
-    if choice == "":
-        return ""
-    return choice if choice in holds else (holds[0] if holds else "")
-
-
-def mine_frames(db, uid):
-    holds = frames_of(db, uid)
-    row = db.execute("SELECT frame FROM worn WHERE uid = ?", (uid,)).fetchone()
-    return {"frames": holds, "worn": wearing(holds, row[0] if row else None)}
-
-
-def wear(body, ip):
-    """Which of its frames an account shows, or none. Only with the proved key, like the badges."""
-    db = connect()
-    uid = vouched(db, body)
-    if not uid:
-        db.close()
-        return 403, {"error": "prove"}
-    wait = too_soon(db, uid, ip)
-    if wait:
-        db.close()
-        return 429, {"error": "too often", "wait": wait}
-    frame = body.get("frame") or ""
-    if not isinstance(frame, str):
-        db.close()
-        return 400, {"error": "that is not a frame"}
-    if frame and frame not in frames_of(db, uid):
-        db.close()
-        return 403, {"error": "not yours"}
-    db.execute("INSERT INTO worn (uid, frame, changed) VALUES (?,?,?)"
-               " ON CONFLICT(uid) DO UPDATE SET frame = excluded.frame, changed = excluded.changed",
-               (uid, frame, int(time.time())))
-    wrote(db, uid, ip)
-    db.commit()
-    out = mine_frames(db, uid)
-    db.close()
-    return 200, out
-
-
 _PUBLIC_LOCK = threading.Lock()
 _PUBLIC_CACHE = {}
-_WORN_LOCK = threading.Lock()
-_WORN_CACHE = [0.0, b"", ""]
-_TRACK_LOCK = threading.Lock()
-_TRACK_CACHE = [0.0, {}]
-_PRINTS_LOCK = threading.Lock()
-_PRINTS_CACHE = {}
-_KINDS_LOCK = threading.Lock()
-_KINDS_CACHE = [0.0, None]
-_PATCHES_LOCK = threading.Lock()
-_PATCHES_CACHE = {}
-_GRAM_BADGES_LOCK = threading.Lock()
-_GRAM_BADGES_CACHE = [0.0, b"", ""]
 _CACHE_TTL = 15.0
 
 
 def invalidate_public_cache():
     with _PUBLIC_LOCK:
         _PUBLIC_CACHE.clear()
-    with _WORN_LOCK:
-        _WORN_CACHE[0] = 0.0
-    with _KINDS_LOCK:
-        _KINDS_CACHE[0] = 0.0
 
 
-def track_cached(uid):
-    now = time.monotonic()
-    with _TRACK_LOCK:
-        if not _TRACK_CACHE[0] or now - _TRACK_CACHE[0] >= 30.0:
-            db = connect()
-            try:
-                rows = db.execute("SELECT uid, music, name FROM profile_track").fetchall()
-            finally:
-                db.close()
-            _TRACK_CACHE[1] = {r[0]: (r[1], r[2]) for r in rows}
-            _TRACK_CACHE[0] = time.monotonic()
-        row = _TRACK_CACHE[1].get(uid)
-    if not row:
-        return {"uid": uid, "music": None}
-    return {"uid": uid, "music": row[0], "name": row[1]}
-
-
-def prints_cached(since):
-    now = time.monotonic()
-    with _PRINTS_LOCK:
-        entry = _PRINTS_CACHE.get(since)
-        if entry and now - entry[0] < 60.0:
-            return entry[1]
-    code, out = sponsor.prints(since)
-    if code == 200:
-        with _PRINTS_LOCK:
-            if len(_PRINTS_CACHE) > 64:
-                _PRINTS_CACHE.clear()
-            _PRINTS_CACHE[since] = (time.monotonic(), (code, out))
-    return code, out
-
-
-def kinds_cached():
-    now = time.monotonic()
-    with _KINDS_LOCK:
-        if _KINDS_CACHE[1] is not None and now - _KINDS_CACHE[0] < 30.0:
-            return _KINDS_CACHE[1]
-        db = connect()
-        try:
-            out = {"kinds": presents.kinds(db, stamped), "looks": presents.looks()}
-        finally:
-            db.close()
-        _KINDS_CACHE[0] = time.monotonic()
-        _KINDS_CACHE[1] = out
-        return out
-
-
-def patches_cached(mod):
-    now = time.monotonic()
-    with _PATCHES_LOCK:
-        entry = _PATCHES_CACHE.get(mod)
-        if entry and now - entry[0] < 30.0:
-            return entry[1]
-    db = connect()
-    try:
-        out = patches.listing(db, mod, "https://margy.narez.xyz/api")
-    finally:
-        db.close()
-    with _PATCHES_LOCK:
-        if len(_PATCHES_CACHE) > 32:
-            _PATCHES_CACHE.clear()
-        _PATCHES_CACHE[mod] = (time.monotonic(), out)
-    return out
-
-
-def gram_badges_cached(file):
-    now = time.monotonic()
-    with _GRAM_BADGES_LOCK:
-        if _GRAM_BADGES_CACHE[0] and now - _GRAM_BADGES_CACHE[0] < 30.0:
-            return _GRAM_BADGES_CACHE[1], _GRAM_BADGES_CACHE[2]
-        data = gram.badges(file)
-        tag = '"%s"' % hashlib.sha256(data).hexdigest()[:32]
-        _GRAM_BADGES_CACHE[0] = time.monotonic()
-        _GRAM_BADGES_CACHE[1] = data
-        _GRAM_BADGES_CACHE[2] = tag
-        return data, tag
-
-
-def public(include_gifts=True):
+def public():
     db = connect()
     badges = {}
     for row in db.execute(
@@ -629,88 +313,26 @@ def public(include_gifts=True):
         if badge in badges:
             badges[badge]["users"].append(uid)
             placed.setdefault(uid, []).append((place, len(placed.get(uid, [])), badge))
-    if include_gifts:
-        for key, gift in presents.worn_badges(db, stamped).items():
-            place = gift.pop("place", 999)
-            badges[key] = gift
-            for uid in gift["users"]:
-                placed.setdefault(uid, []).append((place, 10000, key))
     order = {uid: [badge for _, _, badge in sorted(rows)] for uid, rows in placed.items() if len(rows) > 1}
-
-    paid = {uid for (uid,) in db.execute(
-        "SELECT uid FROM held WHERE badge = ?", (SUPPORTER,))}
-    paid |= {uid for (uid,) in db.execute("SELECT uid FROM perk WHERE perk = 'gradient'")}
-    gradients = {uid: colours.split(",") for uid, colours
-                 in db.execute("SELECT uid, colours FROM gradient")
-                 if uid in paid and colours}
-    verdicts = {uid: {"good": bool(good), "reason": reason}
-                for uid, good, reason in db.execute("SELECT uid, good, reason FROM verdict")}
-    frames = [{"id": row[0], "image": stamped(row[1]), "scale": row[2], "dy": row[3], "title": row[4],
-               "title_ru": row[5], "title_uk": row[6], "text": row[7], "text_ru": row[8], "text_uk": row[9],
-               "shapes": frame_shapes(row[1])}
-              for row in db.execute("SELECT id, image, scale, dy, title, title_ru, title_uk, text, text_ru, text_uk"
-                                    " FROM frame ORDER BY place, id")]
-    chosen = dict(db.execute("SELECT uid, frame FROM worn"))
-    worn = {}
-    for uid, holds in frames_of(db).items():
-        frame = wearing(holds, chosen.get(uid))
-        if frame:
-            worn[uid] = frame
-    nick_fonts, fonts_worn = fonts.public(db, stamped)
     db.close()
 
-    out = [badges[key] for key in sorted(badges, key=lambda k: (1 if k.startswith("gift_") else 0, k))]
-    return {"badges": out, "gradients": gradients, "verdicts": verdicts,
-            "frames": frames, "worn": worn, "order": order, "fonts": nick_fonts, "nick_fonts": fonts_worn,
-            "free_until": FREE_UNTIL}
+    out = [badges[key] for key in sorted(badges)]
+    return {"badges": out, "order": order, "free_until": FREE_UNTIL}
 
 
-def public_cached(include_gifts=True):
+def public_cached():
     now = time.monotonic()
     with _PUBLIC_LOCK:
-        entry = _PUBLIC_CACHE.get(include_gifts)
+        entry = _PUBLIC_CACHE.get("all")
         if entry and now - entry[0] < _CACHE_TTL:
             return entry[1], entry[2]
-        payload = public(include_gifts=include_gifts)
+        payload = public()
         stable = json.dumps(payload, ensure_ascii=False).encode("utf-8")
         tag = '"%s"' % hashlib.sha256(stable).hexdigest()[:32]
         payload["now"] = int(time.time())
         data = json.dumps(payload, ensure_ascii=False).encode("utf-8")
-        _PUBLIC_CACHE[include_gifts] = (time.monotonic(), data, tag)
+        _PUBLIC_CACHE["all"] = (time.monotonic(), data, tag)
         return data, tag
-
-
-def worn_presents_cached():
-    now = time.monotonic()
-    with _WORN_LOCK:
-        if _WORN_CACHE[0] and now - _WORN_CACHE[0] < _CACHE_TTL:
-            return _WORN_CACHE[1], _WORN_CACHE[2]
-        db = connect()
-        try:
-            items = presents.worn_badges(db, stamped)
-        finally:
-            db.close()
-        gifts_list = [items[k] for k in sorted(items, key=lambda s: int(s[5:]) if s[5:].isdigit() else 0)]
-        data = json.dumps({"gifts": gifts_list}, ensure_ascii=False).encode("utf-8")
-        tag = '"%s"' % hashlib.sha256(data).hexdigest()[:32]
-        _WORN_CACHE[0] = time.monotonic()
-        _WORN_CACHE[1] = data
-        _WORN_CACHE[2] = tag
-        return data, tag
-
-
-def frame_shapes(image):
-    """A frame drawn once for each avatar shape (frame_x_<shape>.png beside frame_x.png): the app
-    takes the one for the shape chosen in its settings, older apps keep drawing frame_x.png."""
-    base = os.path.basename(image.split("?")[0])[:-len(".png")] + "_"
-    out = {}
-    try:
-        for name in os.listdir(ICONS):
-            if name.startswith(base) and name.endswith(".png"):
-                out[name[len(base):-len(".png")]] = stamped(name)
-    except OSError:
-        pass
-    return out
 
 
 def mine(uid):
@@ -719,14 +341,9 @@ def mine(uid):
     rows = db.execute(
         "SELECT badge, shown, place FROM held WHERE uid = ? ORDER BY place, badge",
         (uid,)).fetchall()
-    worn = presents.worn_of(db, uid)
     db.close()
-    out = [{"id": badge, "shown": bool(shown), "place": place}
-           for badge, shown, place in rows]
-    if worn:
-        out.append({"id": worn[0], "shown": True, "place": worn[1], "gift": True})
-        out.sort(key=lambda one: one["place"])
-    return out
+    return [{"id": badge, "shown": bool(shown), "place": place}
+            for badge, shown, place in rows]
 
 
 # ------------------------------------------------------------- what is taken
@@ -742,11 +359,8 @@ def claim(uid, ip):
     db = connect()
     row = db.execute("SELECT proved FROM owner WHERE uid = ?", (uid,)).fetchone()
     proved = bool(row and row[0])
-    framed = mine_frames(db, uid)
-    perks = perks_of(db, uid)
-    typed = fonts.mine(db, uid)
     db.close()
-    return 200, {"uid": uid, "proved": proved, "badges": mine(uid), "perks": perks, **framed, **typed}
+    return 200, {"uid": uid, "proved": proved, "badges": mine(uid)}
 
 
 # ------------------------------------------------- proving an account is yours
@@ -999,9 +613,6 @@ def profile(body, ip):
     # somebody trying to award themselves something
     place = 0
     for badge in order:
-        if presents.place_worn(db, uid, badge, place, badge in hidden):
-            place += 1
-            continue
         if badge not in held:
             continue
         db.execute("UPDATE held SET place = ?, shown = ? WHERE uid = ? AND badge = ?",
@@ -1009,9 +620,6 @@ def profile(body, ip):
         place += 1
     # a badge the list did not mention keeps whatever it was, unless it was
     # named as hidden
-    for badge in hidden:
-        if badge not in order:
-            presents.place_worn(db, uid, badge, 0, True)
     for badge in held:
         if badge not in order and badge in hidden:
             db.execute("UPDATE held SET shown = 0 WHERE uid = ? AND badge = ?",
@@ -1021,254 +629,6 @@ def profile(body, ip):
     out = mine(uid)
     db.close()
     return 200, {"badges": out}
-
-
-# ----------------------------------------------------- what a supporter gets
-
-def hexed(colour):
-    """One colour, as six hex digits, or nothing."""
-    if not isinstance(colour, str):
-        return ""
-    value = colour.strip().lstrip("#").upper()
-    if len(value) != 6 or any(c not in "0123456789ABCDEF" for c in value):
-        return ""
-    return value
-
-
-def waited(db, table, uid, how_long):
-    """How long is left before this may be changed again, or zero."""
-    row = db.execute("SELECT changed FROM %s WHERE uid = ?" % table, (uid,)).fetchone()
-    if not row:
-        return 0
-    left = how_long - (int(time.time()) - int(row[0] or 0))
-    return left if left > 0 else 0
-
-
-def font_wear(body, ip):
-    db = connect()
-    uid = vouched(db, body)
-    if not uid:
-        db.close()
-        return 403, {"error": "prove"}
-    wait = too_soon(db, uid, ip)
-    if wait:
-        db.close()
-        return 429, {"error": "too often", "wait": wait}
-    code, out = fonts.wear(db, uid, body)
-    if code == 200:
-        wrote(db, uid, ip)
-        db.commit()
-    db.close()
-    return code, out
-
-
-def present_act(body, act):
-    db = connect()
-    try:
-        uid = vouched(db, body)
-        if not uid:
-            return 403, {"error": "prove"}
-        with DB_WRITE_LOCK:
-            code, out = act(db, uid, body)
-    finally:
-        db.close()
-    return code, out
-
-
-def track_put(body):
-    db = connect()
-    try:
-        uid = vouched(db, body)
-        if not uid:
-            return 403, {"error": "prove"}
-        with DB_WRITE_LOCK:
-            code, out = tracks.put(db, uid, body)
-    finally:
-        db.close()
-    if code == 200:
-        with _TRACK_LOCK:
-            if _TRACK_CACHE[0]:
-                if out.get("music") is None:
-                    _TRACK_CACHE[1].pop(uid, None)
-                else:
-                    _TRACK_CACHE[1][uid] = (out["music"], out.get("name", ""))
-    return code, out
-
-
-def gradient(body, ip):
-    """The colours somebody's name is drawn in, for everyone to see.
-
-    Checked here and nowhere else: the supporter badge, and how long ago this
-    changed. An apk anybody can edit cannot decide who is allowed what.
-    """
-    db = connect()
-    uid = vouched(db, body)
-    if not uid:
-        db.close()
-        return 403, {"error": "prove"}
-    if not may_gradient(db, uid):
-        db.close()
-        return 403, {"error": "supporters only"}
-
-    left = waited(db, "gradient", uid, GRADIENT_WAIT)
-    if left:
-        db.close()
-        return 429, {"error": "too often", "wait": left}
-
-    asked = body.get("colours")
-    if asked is None:
-        db.execute("DELETE FROM gradient WHERE uid = ?", (uid,))
-        db.commit()
-        db.close()
-        return 200, {"colours": []}
-
-    if not isinstance(asked, list) or len(asked) < 2 or len(asked) > MOST_COLOURS:
-        db.close()
-        return 400, {"error": "two to %d colours" % MOST_COLOURS}
-    colours = [hexed(one) for one in asked]
-    if not all(colours):
-        db.close()
-        return 400, {"error": "colours are six hex digits"}
-
-    db.execute("INSERT INTO gradient (uid, colours, changed) VALUES (?,?,?)"
-               " ON CONFLICT(uid) DO UPDATE SET colours = excluded.colours,"
-               " changed = excluded.changed",
-               (uid, ",".join(colours), int(time.time())))
-    db.commit()
-    db.close()
-    return 200, {"colours": colours}
-
-
-#: address -> (the hour it was last counted in, how many it sent in it)
-CRASHED = {}
-
-
-def verdict(body, ip):
-    """Where marks were set from inside TikTok with the owner's token alone.
-
-    Shut since 2.1.0: the admin inside TikTok asks for an approved phone as
-    well, and marks go through it (admin_mod). Kept as a name so an older mod
-    is told plainly rather than handed a 404.
-    """
-    return 410, {"error": "device"}
-
-
-def crash(body, raw, ip):
-    """A crash somebody agreed to tell us about.
-
-    Kept as it came: the phone has already left out the account, the messages
-    and the text of the error, and picking the report apart again here would
-    only be a second place for that list to go out of date. What is pulled
-    out is what the panel shows in a row -- which version, and what threw.
-    """
-    hour = int(time.time()) // 3600
-    seen = CRASHED.get(ip)
-    count = seen[1] + 1 if seen and seen[0] == hour else 1
-    if len(CRASHED) > 5000:
-        CRASHED.clear()
-    CRASHED[ip] = (hour, count)
-    if count > CRASH_EACH:
-        return 429, {"error": "too often"}
-
-    stack = body.get("stack")
-    if not isinstance(stack, str) or not stack.strip():
-        return 400, {"error": "no stack"}
-    meta = body.get("meta") if isinstance(body.get("meta"), dict) else {}
-    mod = meta.get("mod") if isinstance(meta.get("mod"), dict) else {}
-    thrown = meta.get("crash") if isinstance(meta.get("crash"), dict) else {}
-    version = str(mod.get("version") or body.get("version") or "")[:24]
-    what = str(thrown.get("type") or stack.strip().split("\n", 1)[0])[:160]
-
-    db = connect()
-    db.execute("INSERT INTO crash (at, mod, what, body) VALUES (?,?,?,?)",
-               (int(time.time()), version, what, raw))
-    db.execute("DELETE FROM crash WHERE id NOT IN"
-               " (SELECT id FROM crash ORDER BY id DESC LIMIT ?)", (CRASH_KEEP,))
-    db.commit()
-    db.close()
-    return 200, {"ok": True}
-
-
-def crashes(limit=60):
-    """The latest reports, for the panel."""
-    db = connect()
-    rows = db.execute("SELECT id, at, mod, what, body FROM crash"
-                      " ORDER BY id DESC LIMIT ?", (limit,)).fetchall()
-    db.close()
-    return [{"id": r[0], "at": r[1], "mod": r[2], "what": r[3], "body": r[4]}
-            for r in rows]
-
-
-#: one turn at a time, whoever it is for: two requests that both read a
-#: balance before either wrote it would both be staking the same coins
-DEP_TURN = threading.Lock()
-
-
-def dep_play(body, ip):
-    """The Dep Calculator is gone (2.3.0): no more turns. The badges bought with it stay."""
-    return 410, {"error": "gone"}
-    db = connect()
-    try:
-        uid = vouched(db, body)
-        if not uid:
-            return 403, {"error": "prove"}
-        with DEP_TURN:
-            return dep.play(db, uid, body)
-    finally:
-        db.close()
-
-
-def chat_badge(body, ip):
-    """The badge given with Margy Chat, for an account that has proved itself and a code from there."""
-    db = connect()
-    try:
-        uid = vouched(db, body)
-        if not uid:
-            return 403, {"error": "prove"}
-        wait = too_soon(db, uid, ip)
-        if wait:
-            return 429, {"error": "too often", "wait": wait}
-        wrote(db, uid, ip)
-        code, out = margychat.claim(db, uid, body)
-        db.commit()
-        if code == 200:
-            out["badges"] = mine(uid)
-        return code, out
-    finally:
-        db.close()
-
-
-#: The birthday badge (MargyT 2.3.1): for finishing the birthday game, from Нарезанный's birthday on
-PARTY = "party_hat"
-PARTY_FROM = 1795467600            # 2026-11-24 00:00 UTC+3
-PARTY_UNTIL = 1795726800           # 2026-11-27 00:00 UTC+3: the invitation runs out, the game stays
-
-
-def party(body, ip):
-    """The party hat, for an account that has proved itself and finished the birthday game.
-
-    Before the day only the owner can take it, to try it out; everybody else hears "too early".
-    """
-    db = connect()
-    try:
-        uid = vouched(db, body)
-        if not uid:
-            return 403, {"error": "prove"}
-        now = int(time.time())
-        owner = db.execute("SELECT 1 FROM held WHERE uid = ? AND badge = 'owner'", (uid,)).fetchone()
-        if now < PARTY_FROM and not owner:
-            return 425, {"error": "too early"}
-        if now >= PARTY_UNTIL:
-            return 410, {"error": "that one is over"}
-        wait = too_soon(db, uid, ip)
-        if wait:
-            return 429, {"error": "too often", "wait": wait}
-        db.execute("INSERT OR IGNORE INTO held (uid, badge, given_at) VALUES (?, ?, ?)", (uid, PARTY, now))
-        wrote(db, uid, ip)
-        db.commit()
-        return 200, {"badges": mine(uid)}
-    finally:
-        db.close()
 
 
 def free(body, ip):
@@ -1305,7 +665,7 @@ def sane(uid):
     return isinstance(uid, str) and uid.isdigit() and 6 <= len(uid) <= 24
 
 
-#: what an id may be made of, for a badge and for a plugin alike. It ends up
+#: what an id may be made of. It ends up
 #: in a file name and in a Location header, and neither wants a slash or a
 #: line break in it
 NAMED = re.compile(r"^[A-Za-z0-9._-]{1,64}$")
@@ -1324,118 +684,6 @@ def words(said):
     """
     return (isinstance(said, list) and len(said) <= MOST_BADGES
             and all(isinstance(one, str) and 0 < len(one) <= 64 for one in said))
-
-
-# --------------------------------------------------------------- the plugins
-
-#: file name -> (when it was last changed, its sha256). A plugin is megabytes
-#: and the list is asked for by every phone that opens the store.
-DIGESTS = {}
-
-
-def digest_of(name):
-    """The sha256 of a stored plugin, worked out once per version of the file."""
-    path = os.path.join(PLUGINS, os.path.basename(name))
-    try:
-        changed = os.path.getmtime(path)
-    except OSError:
-        return ""
-    known = DIGESTS.get(name)
-    if known and known[0] == changed:
-        return known[1]
-    with open(path, "rb") as handle:
-        value = hashlib.sha256(handle.read()).hexdigest()
-    if len(DIGESTS) > 500:
-        DIGESTS.clear()
-    DIGESTS[name] = (changed, value)
-    return value
-
-
-def plugins():
-    """Everything the store offers, newest first.
-
-    Each entry carries the hash of its file: the phone checks what it was
-    handed against it before it lets the plugin anywhere near the app.
-    """
-    db = connect()
-    rows = db.execute(
-        "SELECT id, name, version, author, about, tiktok, file, icon, size"
-        " FROM plugin ORDER BY added DESC").fetchall()
-    db.close()
-    return {"plugins": [
-        {"id": r[0], "name": r[1], "version": r[2], "author": r[3], "about": r[4],
-         "tiktok": r[5], "url": "/plugin/" + r[6], "icon": ("/picture/" + r[7])
-         if r[7] else "", "size": r[8], "sha256": digest_of(r[6])}
-        for r in rows]}
-
-
-def take_plugin(raw, name):
-    """Read a packed plugin, keep it, and remember what its manifest says.
-
-    The store shows what the plugin says about itself, so the manifest is read
-    here rather than typed into a form: a name and an author that disagree with
-    what the phone will load are worse than none.
-    """
-    import io
-    import zipfile
-
-    with zipfile.ZipFile(io.BytesIO(raw)) as pack:
-        try:
-            said = json.loads(pack.read("manifest.json").decode("utf-8"))
-        except KeyError:
-            raise ValueError("no manifest.json in that file")
-        icon = b""
-        for at in ("icon.png", "icon.webp", "icon.jpg"):
-            try:
-                icon = pack.read(at)
-                break
-            except KeyError:
-                continue
-
-    which = str(said.get("id") or "").strip()
-    if not named(which):
-        raise ValueError("the manifest has no usable id")
-
-    os.makedirs(PLUGINS, exist_ok=True)
-    file = which + ".mtp"
-    with open(os.path.join(PLUGINS, file), "wb") as handle:
-        handle.write(raw)
-
-    picture = ""
-    if icon:
-        picture = which + ".png"
-        with open(os.path.join(ICONS, picture), "wb") as handle:
-            handle.write(icon)
-
-    db = connect()
-    db.execute(
-        "INSERT INTO plugin (id, name, version, author, about, tiktok, file, icon,"
-        " size, added) VALUES (?,?,?,?,?,?,?,?,?,?)"
-        " ON CONFLICT(id) DO UPDATE SET name=excluded.name, version=excluded.version,"
-        " author=excluded.author, about=excluded.about, tiktok=excluded.tiktok,"
-        " file=excluded.file, icon=excluded.icon, size=excluded.size,"
-        " added=excluded.added",
-        (which, str(said.get("name") or which), str(said.get("version") or "?"),
-         str(said.get("author") or "?"), str(said.get("description") or ""),
-         str(said.get("tiktok") or ""), file, picture, len(raw), int(time.time())))
-    db.commit()
-    db.close()
-    return which
-
-
-def drop_plugin(which):
-    db = connect()
-    row = db.execute("SELECT file, icon FROM plugin WHERE id = ?", (which,)).fetchone()
-    if row:
-        for folder, name in ((PLUGINS, row[0]), (ICONS, row[1])):
-            if name:
-                try:
-                    os.remove(os.path.join(folder, name))
-                except OSError:
-                    pass
-    db.execute("DELETE FROM plugin WHERE id = ?", (which,))
-    db.commit()
-    db.close()
 
 
 # ------------------------------------------------------------- the plumbing
@@ -1692,22 +940,14 @@ class Handler(BaseHTTPRequestHandler):
                     " FROM badge b LEFT JOIN held h ON h.badge = b.id"
                     " GROUP BY b.id ORDER BY b.id")]
             if owner:
-                colours = [{"uid": r[0], "colours": r[1].split(","), "changed": r[2]}
-                           for r in db.execute(
-                               "SELECT uid, colours, changed FROM gradient"
-                               " ORDER BY changed DESC")]
-                verdicts = [{"uid": r[0], "good": bool(r[1]), "reason": r[2], "at": r[3]}
-                            for r in db.execute("SELECT uid, good, reason, at FROM verdict"
-                                                " ORDER BY at DESC")]
                 admins = panel.list_admins(db)
                 logs = panel.recent_logs(db, 30)
                 db.close()
-                self.html(panel.main_page(badges, plugins()["plugins"], colours,
-                                          query.get("said", [""])[0], crashes(), verdicts, frames_for_panel(),
+                self.html(panel.main_page(badges, query.get("said", [""])[0],
                                           actor=actor, admins=admins, logs=logs))
             else:
                 db.close()
-                self.html(panel.main_page(badges, (), (), query.get("said", [""])[0], (), (), (), actor=actor))
+                self.html(panel.main_page(badges, query.get("said", [""])[0], actor=actor))
             return
 
         if path == "/admin/badge":
@@ -1732,87 +972,6 @@ class Handler(BaseHTTPRequestHandler):
             self.html(panel.badge_page(
                 {"id": row[0], "colour": row[1], "image": row[2].split("?")[0],
                  "text": row[3]}, wearers, query.get("said", [""])[0], actor=actor))
-            return
-
-        if path == "/admin/frame":
-            if not owner:
-                self.go("/admin?said=только для владельца")
-                return
-            which = query.get("id", [""])[0]
-            db = connect()
-            row = db.execute("SELECT id, image, COALESCE(NULLIF(title_ru, ''), title, id), badge FROM frame WHERE id = ?",
-                             (which,)).fetchone()
-            if not row:
-                db.close()
-                self.go("/admin?said=нет такой рамки")
-                return
-            holders = db.execute(
-                "SELECT f.uid, f.given_at, COALESCE(o.proved, 0) FROM frame_given f"
-                " LEFT JOIN owner o ON o.uid = f.uid WHERE f.frame = ? ORDER BY f.given_at DESC",
-                (which,)).fetchall()
-            by_badge = db.execute("SELECT COUNT(*) FROM held WHERE badge = ?", (row[3],)).fetchone()[0] if row[3] else 0
-            db.close()
-            self.html(panel.frame_page({"id": row[0], "image": (row[1] or "note.png").split("?")[0],
-                                        "title": row[2], "badge": row[3] or ""},
-                                       holders, by_badge, query.get("said", [""])[0]))
-            return
-
-        if path == "/admin/gifts":
-            db = connect()
-            made = [c for c in query.get("made", [""])[0].split(",") if c]
-            body = gifts.page_body(db, made, actor=actor)
-            db.close()
-            self.html(panel.page("Подарочные коды", body, query.get("said", [""])[0], current="gifts", actor=actor))
-            return
-
-        if path == "/admin/coinshop":
-            if not owner:
-                self.go("/admin?said=только для владельца")
-                return
-            db = connect()
-            body = coins.shop_page(db)
-            db.close()
-            self.html(panel.page("Лавка", body, query.get("said", [""])[0], current="gifts", back="/admin/gifts", actor=actor))
-            return
-
-        if path == "/admin/fonts":
-            if not owner:
-                self.go("/admin?said=только для владельца")
-                return
-            db = connect()
-            body = fonts.page_body(db)
-            db.close()
-            self.html(panel.page("Шрифты ников", body, query.get("said", [""])[0], current="gifts", back="/admin/gifts", actor=actor))
-            return
-
-        if path == "/admin/presents":
-            if not owner:
-                self.go("/admin?said=только для владельца")
-                return
-            db = connect()
-            body = presents.page_body(db, stamped)
-            db.close()
-            self.html(panel.page("Подарки", body, query.get("said", [""])[0], current="gifts", back="/admin/gifts", actor=actor))
-            return
-
-        if path == "/admin/patches":
-            if not owner:
-                self.go("/admin?said=только для владельца")
-                return
-            db = connect()
-            body = patches.page_body(db)
-            db.close()
-            self.html(panel.page("Заплатки", body, query.get("said", [""])[0], current="plugins", back="/admin#plugins", actor=actor))
-            return
-
-        if path == "/admin/devices":
-            if not owner:
-                self.go("/admin?said=только для владельца")
-                return
-            db = connect()
-            rows = admin_mod.devices_all(db)
-            db.close()
-            self.html(panel.devices_page(rows, query.get("said", [""])[0]))
             return
 
         self.answer(404, {"error": "no such page"})
@@ -1891,6 +1050,9 @@ class Handler(BaseHTTPRequestHandler):
             if not owner:
                 self.go("/admin?said=создавать значки может только владелец")
                 return
+            if cgi is None:
+                self.go("/admin?said=загрузка формы недоступна в этой версии Python")
+                return
             try:
                 form = cgi.FieldStorage(
                     fp=self.rfile, headers=self.headers,
@@ -1939,141 +1101,6 @@ class Handler(BaseHTTPRequestHandler):
             self.go("/admin?said=значок %s готов" % which)
             return
 
-        if path == "/admin/presents/new":
-            if not owner:
-                self.go("/admin?said=только для владельца")
-                return
-            try:
-                form = cgi.FieldStorage(fp=self.rfile, headers=self.headers,
-                                        environ={"REQUEST_METHOD": "POST", "CONTENT_TYPE": self.headers.get("Content-Type", "")})
-            except Exception as trouble:
-                self.go("/admin/presents?said=не вышло: %s" % trouble)
-                return
-            fields = {}
-            for name in ("id", "title", "title_ru", "title_uk", "colour", "total", "price", "collectible"):
-                try:
-                    fields[name] = (form.getfirst(name) or "").strip()
-                except Exception:
-                    fields[name] = ""
-            try:
-                item = form["picture"]
-                raw = item.file.read() if item.filename else b""
-            except Exception:
-                raw = b""
-            db = connect()
-            said = presents.save_kind(db, fields, raw, ICONS)
-            db.close()
-            self.go("/admin/presents?said=%s" % quote(said))
-            return
-
-        if path in ("/admin/coinshop/new", "/admin/coinshop/toggle", "/admin/coinshop/delete"):
-            if not owner:
-                self.go("/admin?said=только для владельца")
-                return
-            said = self.form()
-            db = connect()
-            words = ""
-            if path.endswith("/new"):
-                words = coins.offer_new(db, said)
-            else:
-                try:
-                    oid = int(said.get("id", "0"))
-                except ValueError:
-                    oid = 0
-                if path.endswith("/toggle"):
-                    coins.offer_toggle(db, oid)
-                else:
-                    coins.offer_delete(db, oid)
-            db.close()
-            self.go("/admin/coinshop" + ("?said=%s" % quote(words) if words else ""))
-            return
-
-        if path == "/admin/fonts/new":
-            if not owner:
-                self.go("/admin?said=только для владельца")
-                return
-            try:
-                form = cgi.FieldStorage(fp=self.rfile, headers=self.headers,
-                                        environ={"REQUEST_METHOD": "POST", "CONTENT_TYPE": self.headers.get("Content-Type", "")})
-            except Exception as trouble:
-                self.go("/admin/fonts?said=не вышло: %s" % trouble)
-                return
-            fields = {}
-            for name in ("id", "title", "title_ru", "title_uk", "scale"):
-                try:
-                    fields[name] = (form.getfirst(name) or "").strip()
-                except Exception:
-                    fields[name] = ""
-            try:
-                item = form["file"]
-                raw = item.file.read() if item.filename else b""
-            except Exception:
-                raw = b""
-            db = connect()
-            said = fonts.save(db, fields, raw, ICONS)
-            db.close()
-            self.go("/admin/fonts?said=%s" % quote(said))
-            return
-
-        if path == "/admin/fonts/toggle":
-            if not owner:
-                self.go("/admin?said=только для владельца")
-                return
-            said = self.form()
-            db = connect()
-            fonts.toggle(db, said.get("id", ""))
-            db.close()
-            self.go("/admin/fonts")
-            return
-
-        if path == "/admin/fonts/give":
-            if not owner:
-                self.go("/admin?said=только для владельца")
-                return
-            said = self.form()
-            who = said.get("uid", "").strip()
-            font = said.get("font", "").strip()
-            if not sane(who):
-                self.go("/admin/fonts?said=uid не похож на аккаунт")
-                return
-            db = connect()
-            if said.get("how") == "take":
-                fonts.take(db, who, font)
-                words = "забран"
-            else:
-                words = "выдан" if fonts.give(db, who, font) else "нет такого шрифта"
-            db.commit()
-            db.close()
-            self.go("/admin/fonts?said=%s" % quote(words))
-            return
-
-        if path == "/admin/presents/toggle":
-            if not owner:
-                self.go("/admin?said=только для владельца")
-                return
-            said = self.form()
-            db = connect()
-            presents.toggle(db, said.get("id", ""))
-            db.close()
-            self.go("/admin/presents")
-            return
-
-        if path == "/admin/presents/give":
-            if not owner:
-                self.go("/admin?said=только для владельца")
-                return
-            said = self.form()
-            who = said.get("uid", "").strip()
-            if not sane(who):
-                self.go("/admin/presents?said=uid не похож на аккаунт")
-                return
-            db = connect()
-            made = presents.mint(db, said.get("kind", "").strip(), who, "admin")
-            db.commit()
-            db.close()
-            self.go("/admin/presents?said=%s" % quote(("выдан №%d" % made["num"]) if made else "нет такого подарка или тираж кончился"))
-            return
-
         if path == "/admin/badge/give":
             said = self.form()
             which = said.get("id", "")
@@ -2101,7 +1128,6 @@ class Handler(BaseHTTPRequestHandler):
                 for uid in uids:
                     db.execute("INSERT OR IGNORE INTO held (uid, badge, given_at)"
                                " VALUES (?, ?, ?)", (uid, which, now))
-                    gifts.granted(db, uid, which)
                     given += 1
                 if given and not owner:
                     panel.log_action(db, actor["user"], "badge_give", "%s -> %s" % (which, ", ".join(uids)), given)
@@ -2130,241 +1156,6 @@ class Handler(BaseHTTPRequestHandler):
             self.go("/admin/badge?id=%s&said=значок снят" % which)
             return
 
-        if path in ("/admin/frame/give", "/admin/frame/take"):
-            if not owner:
-                self.go("/admin?said=только для владельца")
-                return
-            said = self.form()
-            which = said.get("id", "")
-            changed = 0
-            db = connect()
-            if db.execute("SELECT 1 FROM frame WHERE id = ?", (which,)).fetchone():
-                for uid in (said.get("uids") or "").replace(",", " ").split():
-                    if not sane(uid):
-                        continue
-                    if path.endswith("give"):
-                        db.execute("INSERT OR IGNORE INTO frame_given (uid, frame, given_at) VALUES (?,?,?)",
-                                   (uid, which, int(time.time())))
-                    else:
-                        db.execute("DELETE FROM frame_given WHERE uid = ? AND frame = ?", (uid, which))
-                    changed += 1
-                db.commit()
-            db.close()
-            self.go("/admin/frame?id=%s&said=%s: %d" % (which, "выдано" if path.endswith("give") else "забрано", changed))
-            return
-
-        if path == "/admin/gifts/new":
-            length = int(self.headers.get("Content-Length") or 0)
-            raw = self.rfile.read(min(length, 65536)).decode("utf-8", "replace")
-            said = parse_qs(raw)
-            try:
-                uses_max = int((said.get("uses_max") or ["1"])[0] or 1)
-                count = int((said.get("count") or ["1"])[0] or 1)
-            except ValueError:
-                self.go("/admin/gifts?said=числа не числа")
-                return
-            req_badges = said.get("badge") or []
-            req_frames = said.get("frame") or []
-            req_perks = said.get("perk") or []
-            req_presents = said.get("present") or []
-            req_fonts = said.get("font") or []
-            try:
-                req_coins = max(0, int((said.get("coins") or ["0"])[0] or 0))
-            except ValueError:
-                req_coins = 0
-            note = (said.get("note") or [""])[0].strip()
-            db = connect()
-            if not owner and req_coins:
-                db.close()
-                self.go("/admin/gifts?said=коины может выдавать только владелец")
-                return
-            if req_presents and not panel.may_present(actor):
-                db.close()
-                self.go("/admin/gifts?said=подарки в кодах тебе недоступны")
-                return
-            if not owner:
-                if "owner" in req_badges:
-                    db.close()
-                    self.go("/admin/gifts?said=значок owner нельзя выдавать кодом")
-                    return
-
-                has_supporter = "supporter" in req_badges
-                if has_supporter:
-                    if uses_max < 1 or uses_max > panel.HELPER_GIFT_SUPPORTER_USES_MAX:
-                        db.close()
-                        self.go("/admin/gifts?said=для supporter максимум %d активации на код" % panel.HELPER_GIFT_SUPPORTER_USES_MAX)
-                        return
-                    if count < 1 or count > panel.HELPER_GIFT_SUPPORTER_COUNT_MAX:
-                        db.close()
-                        self.go("/admin/gifts?said=код на supporter можно создавать по 1 штуке")
-                        return
-                    if panel.day_total(db, actor["user"], "gift_supporter") + count > panel.HELPER_GIFT_SUPPORTER_DAY_MAX:
-                        db.close()
-                        self.go("/admin/gifts?said=лимит кодов на supporter в сутки (%d) исчерпан" % panel.HELPER_GIFT_SUPPORTER_DAY_MAX)
-                        return
-                else:
-                    if uses_max < 1 or uses_max > panel.HELPER_GIFT_USES_MAX:
-                        db.close()
-                        self.go("/admin/gifts?said=максимум %d активаций на код (безлимит запрещён)" % panel.HELPER_GIFT_USES_MAX)
-                        return
-                    if count < 1 or count > panel.HELPER_GIFT_COUNT_MAX:
-                        db.close()
-                        self.go("/admin/gifts?said=за один раз можно создать максимум %d кодов" % panel.HELPER_GIFT_COUNT_MAX)
-                        return
-                    if panel.day_total(db, actor["user"], "gift_make") + count > panel.HELPER_GIFT_DAY_MAX:
-                        db.close()
-                        self.go("/admin/gifts?said=лимит кодов в сутки (%d) исчерпан" % panel.HELPER_GIFT_DAY_MAX)
-                        return
-            made = gifts.make(db, req_badges, req_frames, uses_max, count, note, req_perks, by_user=actor["user"], presents=req_presents,
-                              coins=req_coins, fonts=req_fonts)
-            if made and not owner:
-                has_supporter = "supporter" in req_badges
-                act_name = "gift_supporter" if has_supporter else "gift_make"
-                panel.log_action(db, actor["user"], act_name, "%s (%d акт.) %s" % (",".join(req_badges + req_frames), uses_max, ", ".join(made)), len(made))
-                db.commit()
-            db.close()
-            if not made:
-                self.go("/admin/gifts?said=отметь хотя бы один значок или рамку")
-                return
-            if not owner:
-                items = ", ".join(req_badges + req_frames) or "—"
-                tail = (" | " + note) if note else ""
-                panel.notify_owner("Панель (%s): создан промокод <b>%s</b> (%d акт., %d шт.): <code>%s</code>%s"
-                                   % (actor["user"], items, uses_max, len(made), ", ".join(made), tail))
-            self.go("/admin/gifts?made=%s&said=создано кодов: %d" % (",".join(made), len(made)))
-            return
-
-        if path == "/admin/perk":
-            if not owner:
-                self.go("/admin/gifts?said=только для владельца")
-                return
-            length = int(self.headers.get("Content-Length") or 0)
-            said = parse_qs(self.rfile.read(min(length, 4096)).decode("utf-8", "replace"))
-            uid = (said.get("uid") or [""])[0].strip()
-            perk = (said.get("perk") or [""])[0].strip()
-            how = (said.get("how") or ["give"])[0]
-            if not sane(uid) or perk not in gifts.PERKS:
-                self.go("/admin/gifts?said=нужен ID аккаунта")
-                return
-            db = connect()
-            if how == "take":
-                db.execute("DELETE FROM perk WHERE uid = ? AND perk = ?", (uid, perk))
-            else:
-                db.execute("INSERT OR IGNORE INTO perk (uid, perk, given_at) VALUES (?,?,?)", (uid, perk, int(time.time())))
-            db.commit()
-            db.close()
-            self.go("/admin/gifts?said=%s: %s" % ("забрано" if how == "take" else "выдано", uid))
-            return
-
-        if path in ("/admin/patches/toggle", "/admin/patches/drop"):
-            if not owner:
-                self.go("/admin?said=только для владельца")
-                return
-            said = self.form()
-            db = connect()
-            if path.endswith("toggle"):
-                patches.toggle(db, said.get("id", ""))
-            else:
-                patches.drop(db, said.get("id", ""))
-            db.close()
-            self.go("/admin/patches?said=готово")
-            return
-
-        if path == "/admin/gifts/off":
-            said = self.form()
-            code = said.get("code", "")
-            db = connect()
-            gifts.toggle(db, code, by_user=None if owner else actor["user"])
-            db.close()
-            if not owner and code:
-                panel.notify_owner("Панель (%s): переключён промокод <code>%s</code>" % (actor["user"], code))
-            self.go("/admin/gifts")
-            return
-
-        if path == "/admin/device/forget":
-            if not owner:
-                self.go("/admin?said=только для владельца")
-                return
-            said = self.form()
-            db = connect()
-            admin_mod.forget(db, said.get("id", ""))
-            db.close()
-            self.go("/admin/devices?said=устройство отключено")
-            return
-
-        if path == "/admin/gradient/drop":
-            if not owner:
-                self.go("/admin?said=только для владельца")
-                return
-            said = self.form()
-            uid = said.get("uid", "")
-            if sane(uid):
-                db = connect()
-                db.execute("DELETE FROM gradient WHERE uid = ?", (uid,))
-                db.commit()
-                db.close()
-            self.go("/admin?said=градиент снят")
-            return
-
-        if path == "/admin/verdict/set":
-            if not owner:
-                self.go("/admin?said=только для владельца")
-                return
-            said = self.form()
-            uids = [uid for uid in (said.get("uids") or "").replace(",", " ").split() if sane(uid)]
-            reason = " ".join((said.get("reason") or "").split())[:300]
-            if not uids:
-                self.go("/admin?said=айди: только цифры")
-                return
-            good = 1 if said.get("good") == "1" else 0
-            db = connect()
-            now = int(time.time())
-            for uid in uids:
-                db.execute("INSERT INTO verdict (uid, good, reason, at) VALUES (?, ?, ?, ?)"
-                           " ON CONFLICT(uid) DO UPDATE SET good=excluded.good,"
-                           " reason=excluded.reason, at=excluded.at", (uid, good, reason, now))
-            db.commit()
-            db.close()
-            self.go("/admin?said=%s: %d" % ("рекомендуемые" if good else "не рекомендуемые", len(uids)))
-            return
-
-        if path == "/admin/verdict/drop":
-            if not owner:
-                self.go("/admin?said=только для владельца")
-                return
-            said = self.form()
-            db = connect()
-            db.execute("DELETE FROM verdict WHERE uid = ?", (said.get("uid", ""),))
-            db.commit()
-            db.close()
-            self.go("/admin?said=пометка снята")
-            return
-
-        if path == "/admin/plugin/drop":
-            if not owner:
-                self.go("/admin?said=только для владельца")
-                return
-            said = self.form()
-            drop_plugin(said.get("id", ""))
-            self.go("/admin?said=плагин убран")
-            return
-
-        if path == "/admin/plugin/add":
-            if not owner:
-                self.go("/admin?said=только для владельца")
-                return
-            try:
-                form = cgi.FieldStorage(
-                    fp=self.rfile, headers=self.headers,
-                    environ={"REQUEST_METHOD": "POST",
-                             "CONTENT_TYPE": self.headers.get("Content-Type", "")})
-                item = form["file"]
-                which = take_plugin(item.file.read(), item.filename or "plugin.mtp")
-                self.go("/admin?said=плагин %s в магазине" % which)
-            except Exception as trouble:
-                self.go("/admin?said=не вышло: %s" % trouble)
-            return
-
         self.answer(404, {"error": "no such page"})
 
     def do_GET(self):
@@ -2373,179 +1164,8 @@ class Handler(BaseHTTPRequestHandler):
         if path.startswith("/admin"):
             self.panel_get(path, parse_qs(parts.query))
             return
-        if path == "/patches":
-            mod = parse_qs(parts.query).get("mod", [""])[0][:20]
-            self.answer(200, patches_cached(mod))
-            return
-        if path.startswith("/patchfile/"):
-            file = patches.file_of(path[len("/patchfile/"):])
-            if not file:
-                self.answer(404, {"error": "no such patch"})
-                return
-            with open(file, "rb") as handle:
-                self.answer(200, None, "application/octet-stream", handle.read())
-            return
-        if path.startswith("/plugin/"):
-            name = os.path.basename(path[len("/plugin/"):])
-            file = os.path.join(PLUGINS, name)
-            if not name.endswith(".mtp") or not os.path.isfile(file):
-                self.answer(404, {"error": "no such plugin"})
-                return
-            with open(file, "rb") as handle:
-                self.answer(200, None, "application/octet-stream", handle.read())
-            return
-        if path == "/plugins":
-            self.answer(200, plugins())
-            return
-        # Margy Gram: banner and gradient by Telegram id, set through the bot
-        # Margy Gram: тилкайо для «тиндера» по кнопке чатов
-        if path == "/gram/tilcayos":
-            file = os.path.join(os.path.dirname(os.path.abspath(__file__)), "gram_tilcayos.json")
-            if not os.path.isfile(file):
-                self.answer(404, {"error": "no tilcayos"})
-                return
-            with open(file, "rb") as handle:
-                data = handle.read()
-            self.send_response(200)
-            self.send_header("Content-Type", "application/json; charset=utf-8")
-            self.send_header("Content-Length", str(len(data)))
-            self.send_header("Cache-Control", "public, max-age=300")
-            self.end_headers()
-            self.push(data)
-            return
-        if path.startswith("/gram/tilcayo/") and path.endswith(".webp"):
-            name = os.path.basename(path)
-            file = os.path.join(os.path.dirname(os.path.abspath(__file__)), "tilcayos", name)
-            if not os.path.isfile(file):
-                self.answer(404, {"error": "no such tilcayo"})
-                return
-            with open(file, "rb") as handle:
-                self.answer(200, None, "image/webp", handle.read())
-            return
-        if path == "/gram/badges":
-            file = os.path.join(os.path.dirname(os.path.abspath(__file__)), "gram_badges.json")
-            if not os.path.isfile(file):
-                self.answer(404, {"error": "no badges"})
-                return
-            data, tag = gram_badges_cached(file)
-            inm = (self.headers.get("If-None-Match") or "").strip()
-            if inm == tag or inm == "W/" + tag:
-                self.send_response(304)
-                self.send_header("ETag", tag)
-                self.end_headers()
-                return
-            self.send_response(200)
-            self.send_header("Content-Type", "application/json; charset=utf-8")
-            self.send_header("Content-Length", str(len(data)))
-            self.send_header("ETag", tag)
-            self.send_header("Cache-Control", "public, max-age=60")
-            self.end_headers()
-            self.push(data)
-            return
-        if path.startswith("/vstats/"):
-            code, out = vstats.history(path[len("/vstats/"):])
-            self.answer(code, out)
-            return
-        if path.startswith("/gram/banner/"):
-            who = path[len("/gram/banner/"):]
-            file = gram.banner_file(int(who)) if who.isdigit() else ""
-            if not file or not os.path.isfile(file):
-                self.answer(404, {"error": "no banner"})
-                return
-            with open(file, "rb") as handle:
-                self.answer(200, None, "image/jpeg", handle.read())
-            return
-        if path.startswith("/gram/"):
-            who = path[len("/gram/"):]
-            if not who.isdigit():
-                self.answer(404, {"error": "no"})
-                return
-            self.answer(200, gram.info(int(who)))
-            return
-        if path == "/sb":
-            ids = (parse_qs(parts.query).get("ids") or [""])[0].split(",")
-            code, out = sponsor.segments(ids)
-            self.answer(code, out)
-            return
-        if path == "/sb/prints":
-            try:
-                since = int((parse_qs(parts.query).get("since") or ["0"])[0])
-            except ValueError:
-                since = 0
-            code, out = prints_cached(since)
-            self.answer(code, out)
-            return
-        if path.startswith("/picture/"):
-            name = os.path.basename(path[len("/picture/"):])
-            file = os.path.join(ICONS, name)
-            if not os.path.isfile(file):
-                self.answer(404, {"error": "no such picture"})
-                return
-            with open(file, "rb") as handle:
-                self.answer(200, None, "image/png", handle.read())
-            return
-        if path == "/presents/kinds":
-            self.answer(200, kinds_cached())
-            return
-        if path == "/presents/worn":
-            data, tag = worn_presents_cached()
-            inm = (self.headers.get("If-None-Match") or "").strip()
-            if inm == tag or inm == "W/" + tag:
-                self.send_response(304)
-                self.send_header("ETag", tag)
-                self.end_headers()
-                return
-            self.send_response(200)
-            self.send_header("Content-Type", "application/json; charset=utf-8")
-            self.send_header("Content-Length", str(len(data)))
-            self.send_header("ETag", tag)
-            self.send_header("Cache-Control", "public, max-age=15")
-            self.end_headers()
-            self.push(data)
-            return
-        if path == "/presents":
-            uid = (parse_qs(parts.query).get("uid") or [""])[0]
-            if not sane(uid):
-                self.answer(400, {"error": "that is not an account id"})
-                return
-            db = connect()
-            listed = presents.of(db, uid)
-            out = {"uid": uid, "presents": listed, "total": presents.total_of(listed)}
-            db.close()
-            self.answer(200, out)
-            return
-        if path == "/presents/market":
-            query = {k: v[0] for k, v in parse_qs(parts.query).items() if v}
-            db = connect()
-            out = presents.market(db, query)
-            db.close()
-            self.answer(200, out)
-            return
-        if path == "/presents/who":
-            name = ((parse_qs(parts.query).get("name") or [""])[0]).strip().lstrip("@")
-            found = re.search(r"tiktok\.com/@([^/?#\s]+)", name)
-            if found:
-                name = found.group(1)
-            if not tiktok.named(name):
-                self.answer(400, {"error": "name"})
-                return
-            info = tiktok.profile(name, patience=12)
-            if not info or not info.get("uid"):
-                self.answer(404, {"error": "nobody"})
-                return
-            self.answer(200, {"uid": info["uid"], "username": info.get("username") or name,
-                              "nickname": info.get("nickname") or "", "avatar": info.get("avatar") or ""})
-            return
-        if path == "/track":
-            uid = (parse_qs(parts.query).get("uid") or [""])[0]
-            if not sane(uid):
-                self.answer(400, {"error": "that is not an account id"})
-                return
-            self.answer(200, track_cached(uid))
-            return
         if path == "/badges":
-            include_gifts = (parse_qs(parts.query).get("gifts") or ["1"])[0] != "0"
-            data, tag = public_cached(include_gifts=include_gifts)
+            data, tag = public_cached()
             inm = (self.headers.get("If-None-Match") or "").strip()
             if inm == tag or inm == "W/" + tag:
                 self.send_response(304)
@@ -2559,16 +1179,6 @@ class Handler(BaseHTTPRequestHandler):
             self.send_header("Cache-Control", "public, max-age=15")
             self.end_headers()
             self.push(data)
-            return
-
-        if path.startswith("/font/"):
-            name = os.path.basename(path[len("/font/"):])
-            file = os.path.join(ICONS, name)
-            if not re.match(r"^font_[a-z0-9_-]{1,32}\.ttf$", name) or not os.path.isfile(file):
-                self.answer(404, {"error": "no such font"})
-                return
-            with open(file, "rb") as handle:
-                self.answer(200, None, "font/ttf", handle.read())
             return
 
         if path.startswith("/icon/"):
@@ -2606,20 +1216,6 @@ class Handler(BaseHTTPRequestHandler):
             self.answer(200, {"ok": True})
             return
 
-        # the patcher app: who has signed in, and what is early
-        if path == "/patcher/login/check":
-            code, out = patcher.check((parse_qs(parts.query).get("code") or [""])[0])
-            self.answer(code, out)
-            return
-        if path == "/patcher/me":
-            code, out = patcher.me(self.headers.get("Authorization"))
-            self.answer(code, out)
-            return
-        if path == "/patcher/beta":
-            code, out = patcher.beta(self.headers.get("Authorization"))
-            self.answer(code, out)
-            return
-
         self.answer(404, {"error": "no such thing"})
 
     def do_POST(self):
@@ -2632,7 +1228,7 @@ class Handler(BaseHTTPRequestHandler):
             if length < 0:
                 self.answer(400, {"error": "unreadable"})
                 return
-            if length > (CRASH_MOST if path == "/crash" else 196608 if path == "/sb/report" else 16384 if path == "/vstats" else 8192):
+            if length > 8192:
                 self.answer(413, {"error": "that is a lot of json"})
                 return
             raw = self.rfile.read(length) or b"{}"
@@ -2650,132 +1246,14 @@ class Handler(BaseHTTPRequestHandler):
             code, out = prove(body, ip)
         elif path == "/prove/check":
             code, out = prove_check(body, ip)
-        elif path == "/frame":
-            code, out = wear(body, ip)
-        elif path == "/font":
-            code, out = font_wear(body, ip)
         elif path == "/profile":
             code, out = profile(body, ip)
         elif path == "/old":
             code, out = free(body, ip)
-        elif path == "/dep":
-            code, out = dep_play(body, ip)
-        elif path == "/vstats":
-            code, out = vstats.report(body.get("points"), ip)
-        elif path == "/margychat":
-            code, out = chat_badge(body, ip)
-        elif path == "/margyid/status":
-            code, out = present_act(body, margyid.status)
-        elif path == "/margyid/ticket":
-            code, out = present_act(body, margyid.ticket)
-        elif path == "/internal/margyid/grant":
-            db = connect()
-            try:
-                code, out = margyid.internal_grant(db, body, self.headers.get("X-Internal-Key", ""))
-            finally:
-                db.close()
-        elif path == "/internal/margyid/revoke":
-            db = connect()
-            try:
-                code, out = margyid.internal_revoke(db, body, self.headers.get("X-Internal-Key", ""))
-            finally:
-                db.close()
-        elif path == "/internal/margyid/tt-info":
-            db = connect()
-            try:
-                code, out = margyid.internal_tt_info(db, body, self.headers.get("X-Internal-Key", ""))
-            finally:
-                db.close()
-        elif path == "/internal/margyid/transfer-badges":
-            db = connect()
-            try:
-                code, out = margyid.internal_transfer_badges(db, body, self.headers.get("X-Internal-Key", ""))
-            finally:
-                db.close()
-        elif path == "/internal/margyid/tg-owner":
-            code, out = margyid.internal_tg_owner(body, self.headers.get("X-Internal-Key", ""))
-        elif path == "/internal/margyid/gram-badges":
-            code, out = margyid.internal_gram_badges(body, self.headers.get("X-Internal-Key", ""))
-        elif path == "/internal/margyid/coins-adjust":
-            db = connect()
-            try:
-                code, out = margyid.internal_coins_adjust(db, body, self.headers.get("X-Internal-Key", ""))
-            finally:
-                db.close()
-        elif path == "/party":
-            code, out = party(body, ip)
-        elif path == "/mail":
-            code, out = mail.inbox(body)
-        elif path == "/gift":
-            code, out = gifts.redeem(body, ip)
-        elif path == "/supporter/invite":
-            code, out = gifts.invite(body, ip)
-        elif path == "/bench":
-            code, out = bench.offer(body, ip)
-        elif path == "/verdict":
-            code, out = verdict(body, ip)
-        elif path == "/mod/device":
-            code, out = admin_mod.device(body)
-        elif path == "/mod/admin":
-            code, out = admin_mod.act(body)
-        elif path == "/gradient":
-            code, out = gradient(body, ip)
-        elif path == "/track":
-            code, out = track_put(body)
-        elif path == "/presents/buy":
-            code, out = present_act(body, presents.buy)
-        elif path == "/presents/give":
-            code, out = present_act(body, presents.give)
-        elif path == "/presents/upgrade":
-            code, out = present_act(body, presents.upgrade)
-        elif path == "/presents/refund":
-            code, out = present_act(body, presents.refund)
-        elif path == "/presents/hide":
-            code, out = present_act(body, presents.hide)
-        elif path == "/presents/own":
-            code, out = present_act(body, presents.own)
-        elif path == "/presents/pin":
-            code, out = present_act(body, presents.pin)
-        elif path == "/presents/wear":
-            code, out = present_act(body, presents.wear)
-        elif path == "/presents/sell":
-            code, out = present_act(body, presents.sell)
-        elif path == "/presents/purchase":
-            code, out = present_act(body, presents.purchase)
-        elif path == "/coins/report":
-            code, out = present_act(body, coins.report)
-        elif path == "/coins/state":
-            code, out = present_act(body, coins.state)
-        elif path == "/coins/convert":
-            code, out = present_act(body, coins.convert)
-        elif path == "/coins/tap":
-            code, out = present_act(body, coins.tap)
-        elif path == "/coins/buy":
-            code, out = present_act(body, coins.buy)
-        elif path == "/sb/report":
-            code, out = sponsor.report(body, ip)
-        elif path == "/crash":
-            code, out = crash(body, raw.decode("utf-8", "replace"), ip)
-        elif path == "/patcher/login/start":
-            code, out = patcher.start(ip)
-        elif path.startswith("/mc/"):
-            # the game server's, with a key only it has
-            code, out = mc.handle(path, body, self.headers.get("X-MC-Key", ""))
-        elif path == "/patches":
-            # 1.x asked here for fixes that travel without an apk. There are
-            # none any more, and "nothing new" keeps those phones quiet
-            code, out = 200, {}
         else:
             code, out = 404, {"error": "no such thing"}
-        if code == 200 and path in (
-                "/profile", "/presents/buy", "/presents/wear", "/presents/give", "/presents/purchase",
-                "/presents/refund", "/presents/upgrade", "/gradient", "/frame", "/font",
-                "/verdict", "/gift", "/margychat", "/coins/buy", "/mod/admin",
-                "/internal/margyid/grant", "/internal/margyid/revoke", "/internal/margyid/transfer-badges"):
+        if code == 200 and path in ("/profile", "/old"):
             invalidate_public_cache()
-        if code == 200 and path == "/sb/report":
-            with _PRINTS_LOCK:
-                _PRINTS_CACHE.clear()
         self.answer(code, out)
 
 
@@ -2786,29 +1264,7 @@ class Server(ThreadingHTTPServer):
 
 
 def main():
-    admin_mod.use.update(connect=connect, vouched=vouched, sane=sane,
-                         telegram=patcher._telegram, owner_tg=guard.OWNER, granted=gifts.granted)
     prepare()
-    sponsor.use.update(connect=connect, vouched=vouched)
-    db = connect()
-    sponsor.prepare(db)
-    mail.use.update(connect=connect, sane=sane)
-    mail.prepare(db)
-    presents.use.update(supporter=SUPPORTER, coins=coins)
-    gifts.use.update(presents=presents, coins=coins, fonts=fonts, connect=connect, vouched=vouched, supporter=SUPPORTER, group=patcher.group,
-                     telegram=patcher._telegram, tell=admin_mod._tell)
-    gifts.prepare(db)
-    patches.prepare(db)
-    tracks.prepare(db)
-    presents.prepare(db)
-    coins.prepare(db)
-    coins.use.update(fonts=fonts)
-    coins.prepare_more(db)
-    fonts.use.update(supporter=SUPPORTER)
-    fonts.prepare(db)
-    bench.use.update(connect=connect, tell=admin_mod._tell)
-    bench.prepare(db)
-    db.close()
     server = Server(("127.0.0.1", 8080), Handler)
     server.serve_forever()
 

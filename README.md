@@ -1,10 +1,6 @@
-
 **A TikTok mod for Android.**
 CabbitTok by cabbitstiktok (Козявка).
 Built from the official apk with the patches in this repository.
-
-
-</div>
 
 ---
 
@@ -20,515 +16,41 @@ Everything the mod adds is under **Settings and privacy → CabbitTok**, the fir
 row, and a long press on **Home** opens its quick settings. There is no second
 icon on the home screen.
 
-Nothing here is hidden from the person using it. Every switch says what it does
-and what it does not reach, the mod keeps a diary of what it saw that can be
-copied out in one tap, and the parts that cannot work are written down rather
-than quietly left broken.
+CabbitTok 0.4 removes the donation, payment and supporter features, plugins,
+gifts and coins, Margy Chat/Margy ID, Margy AI, avatar frames, name fonts,
+the mailbox, hotfixes and test-build gating. The mod is free and has no paid
+tiers.
 
 ## What it adds
 
-<details>
-<summary><b>Gifts, Margy coins and quests</b></summary>
-
-Off until **Silly things → Gifts and Margy coins** is switched on, and then a
-whole small economy on top of the profile:
-
-- **Margy coins** come from daily and weekly quests, a tapper with a daily cap,
-  and promo codes. Nothing is sold for money.
-- **Gifts** are bought with coins and land in a tab on the profile. Collectible
-  ones are numbered, can be upgraded with a backdrop, pinned,
-  hidden, sold on the market, handed to anyone by name, or sent anonymously.
-  One upgraded gift can be worn next to the name, beside the badges.
-- **The shop** trades coins for badges, frames and name fonts.
-
-The server keeps the books (`server/coins.py`, `server/presents.py`): what the
-phone shows is only ever what the server agreed to.
-</details>
-
-<details>
-<summary><b>Profiles that say who you are</b></summary>
-
-- **Badges** after a name, wherever that name is written: the profile, a
-  comment, the line under a video. See below for how.
-- **Frames** around the avatar, an angel's glow for supporters, all following
-  the avatar's shape, which can itself be changed and turned.
-- **Name fonts and gradients**: Mono, Poster, Lilita, Minecraft, Lobster,
-  Russo and a handwritten one, plus a colour gradient across the name.
-- **The new profile layout** with banners, turned on for everyone with the full
-  set of flags TikTok itself uses for it, not a half that leaves a header with
-  dashes for counts.
-- The registration date and a country flag in profiles.
-</details>
-
-<details>
-<summary><b>Looks</b></summary>
-
-The mod's own settings keep TikTok's native design: plain rows, flat 8dp
-tiles, TikTok's colours and its own switch. There is no Material 3, Liquid
-Glass or Fluent style to pick any more; the feed, profile, inbox, comments and
-chat stay in TikTok's own look as well. What remains is the colour themes,
-interface animations, motion blur, a rounded Nunito font, TikTok in full
-screen without the status bar, and an anti burn-in mode.
-</details>
-
-<details>
-<summary><b>The feed</b></summary>
-
-- **Sponsor block**: adverts read out by the authors themselves are skipped,
-  and the same advert is recognised again by its sound.
-- A filter for hidden adverts by words, and a **Not interested** button.
-- Video quality of your choosing, and H.264 for phones that struggle.
-- Auto-scroll, picture-in-picture from the long-press menu, ambient mode for
-  videos and photos, scroll effects, resuming where a video stopped.
-- A **No recommendations** feed in Silly things.
-</details>
-
-<details>
-<summary><b>Chats and the inbox</b></summary>
-
-Folders, messages others take back staying readable, ghost mode that also
-keeps video views to itself, a lock for TikTok and for single chats, the typing
-animation, **Read all**, poll results without voting, double-tap to like a
-comment, long comments, story likes and full numbers instead of "1.2K". A
-mailbox of the mod's own carries news and invitations.
-</details>
-
-<details>
-<summary><b>Silly things</b></summary>
-
-Cabbits running over the screen that can be petted and fed;
-a fake Android "app not responding" prank; the mini game
-**Narezany vs Selfcoding**. All of it off by default.
-</details>
-
-<details>
-<summary><b>Hotfixes</b></summary>
-
-Small fixes arrive without a new version: a signed `.mtp` patch from the
-server, checked against a key built into the mod, for one exact release. A new
-version still goes through the updater.
-</details>
-
-<details>
-<summary><b>The country the app thinks you are in</b></summary>
-
-TikTok asks the device where it is: the SIM's country, the carrier, the MCC/MNC
-pair, whether a card is present at all. Every one of those answers now comes
-from the mod instead of from the phone. Twenty-four countries are on the list,
-the Netherlands by default.
-
-The interface language is left alone. Only the region changes — otherwise the
-app would switch itself to Dutch along with the country.
-
-This reaches `carrier_region` and `sys_region`, which is what the feed and a
-good part of the feature gates read. It does not reach `store_region`: that one
-is fixed on the server when the account is registered, and no client can move
-it. Your IP is a separate matter and wants a VPN.
-
-Switched off, the mod is not in the way: every redirected call hands the
-question straight back to the real one, down to the exception it would have
-thrown.
-</details>
-
-<details>
-<summary><b>The phone's own colours</b></summary>
-
-The palette Android works out from the wallpaper, over the theme TikTok is
-wearing, and the accent taken from the same place. On by default on Android 12
-and up; below that a phone has no palette of its own and the switch says so.
-A colour picked by hand is still there for the accent. For the theme it is not:
-there is one theme, and it is the one the rest of the phone is drawn in.
-
-The rule this follows is the one the app already follows: a colour is repainted
-only where TikTok itself would repaint it when the phone switches between light
-and dark. Anything else is left exactly as it was — the brand pink, a photo,
-the white of an avatar ring.
-
-Working out that set is the whole of it, and the obvious place to look is the
-wrong one. A colour that differs between themes is normally a resource with a
-`night` variant, and there are twenty-two of those in the whole apk — nowhere
-near a theme. The names are no help either; this build has them stripped. The
-theme is in the **styles**: every colour in TikTok's design system is a theme
-attribute, and the two themes are two styles giving the same attribute two
-different values. `margyt/nightly.py` reads the style table, pairs them up, and
-writes the answer into the mod as a sorted list of colours it is allowed to
-touch. Nothing else is on the list, so nothing else can be repainted by
-accident.
-</details>
-
-<details>
-<summary><b>The colour it is all drawn in</b></summary>
-
-TikTok is built around one pink, `#FE2C55` — and around a family of shades next
-to it: the same pink at a dozen opacities, the magentas its gradients run
-through, the reds of Shop and LIVE. `--accent RRGGBB` moves the whole family
-onto a colour of your choosing.
-
-Not by flattening it. Every shade is moved by the same step that takes the
-brand pink to the chosen colour, in hue, saturation and value at once, so the
-pink itself lands exactly on the accent, a light pink comes out a light accent,
-and the two ends of a gradient stay two ends of a gradient. Alpha is never
-touched. `margyt/palette.py` decides what belongs to the family; the hue window
-is deliberately narrow enough to leave TikTok's other brand colour, the cyan
-`#25F4EE`, exactly where it is.
-
-In 46.9.42 that is 76 values in the resource table and 315 in 217 compiled xml
-files — 104 distinct shades — plus the 72 places the bytecode spells a colour
-out as a constant.
-
-Those last 72 are the only ones that can still change afterwards: the mod sends
-them through itself, so the palette in **Settings and privacy → CabbitTok** moves
-them while the app runs. The rest are read by the framework out of the resource
-table, inside its own code, and no client without root rewrites a 25 MB table
-it has already mapped. So the palette reaches the code and `--accent` reaches
-the pictures, and a build makes the two agree by baking the same colour the
-palette starts on.
-</details>
-
-<details>
-<summary><b>The advertisements, taken out of the page</b></summary>
-
-TikTok's feed arrives as a `FeedItemList`, and every post in it says for itself
-whether it is an advertisement — `Aweme.isAd()`, a real name on a real model.
-So the ads are dropped where the page is read rather than hidden on each screen
-that might draw one: `FeedItemList.getItems()` comes through the mod, and what
-goes back is the same list without them.
-
-Answering `isAd()` with false instead would be the wrong lever — the post would
-still be there, just no longer labelled.
-</details>
-
-<details>
-<summary><b>Saving what TikTok will not save</b></summary>
-
-**A video without the stamp.** TikTok's own model carries two addresses for the
-same file: `Video.getDownloadAddr()`, which the save button uses, and
-`Video.getDownloadNoWatermarkAddr()` beside it. Both are real, unobfuscated
-names, and the second is TikTok's own — the app already models it, for the
-cases where it serves the file clean itself. The swap is one call site.
-
-**A picture without the label.** That one is drawn on the phone: text and a logo
-composed into a bitmap and stamped onto the picture with a single
-`Canvas.drawBitmap`. Redirecting every `drawBitmap` in the apk would be absurd;
-the build finds the one class that assembles the label — by a marker in its
-template, not by its obfuscated name — and rewrites the one instruction inside
-it.
-
-**An image out of a comment**, where there is no clean copy to fall back on:
-that stamp is made by a server, so the mod asks the server for the version
-without it.
-
-**An avatar**, which TikTok offers no way to keep. The picture is easy — `User`
-has its address at four sizes under real names. Knowing whose profile is open
-is not, because the screen keeps that in a field the obfuscator renames every
-release. So the mod does not ask the screen: every read of an avatar address
-passes through it on the way to being drawn, and the last one is the one on
-screen.
-
-**A sticker out of a conversation.** Touching one goes through
-`MessageListStickerClickAbility` and is handed a `StickerTemplate` — both real
-names. Five methods take that type; all five come through the mod, which notes
-the sticker on the way past and passes the call straight on, so whatever the
-app was going to do still happens.
-
-Everything saved goes into the gallery two ways, because Android changed its
-mind halfway: a MediaStore row on anything recent, which needs no permission
-for an app writing its own entry, and a file in Pictures plus a word to the
-scanner on older ones.
-</details>
-
-<details>
-<summary><b>The sound TikTok switched off</b></summary>
-
-When a track is pulled — a copyright claim, a region, whatever the label asked
-— the video is not removed. It stays, with its sound turned off, through four
-answers on the sound's own model: whether it is available at all, its status,
-whether sharing it is muted, and how. All four are real names on a real class,
-all four come through the mod, and with the switch on they say the sound is
-fine.
-</details>
-
-<details>
-<summary><b>The switches TikTok ships turned off for you</b></summary>
-
-Every feature in the app is behind a named flag whose value is decided per
-account on the server. Two people on the same version are running different
-apps: background playback, voice comments, the feed scrolling itself are all
-already written, already shipped, and simply not switched on for most accounts.
-
-The flags are read through one class whose name is real, so the mod answers for
-the three it knows by name and hands everything else straight back. Nothing is
-invented here — these are TikTok's own features, turned on for the person who
-paid for the phone.
-
-Four more used to be on this list. They are gone because TikTok now ships them
-to everybody, and a switch that does nothing is worse than no switch.
-</details>
-
-<details>
-<summary><b>A scrubbing bar on every video</b></summary>
-
-TikTok decides per video whether to draw one and passes the decision to a view
-as a number: `setSeekBarShowType`. The method's name is real; the class holding
-it is not, and will be spelled differently next release. So the rewrite matches
-the method wherever it is — any owner, that name, that shape — and the receiver
-arrives as a plain `Object`, which is why the call is handed back by reflection
-rather than directly.
-</details>
-
-<details>
-<summary><b>Streaks that keep themselves</b></summary>
-
-The one thing in the mod that acts rather than answers, and the only one that
-sends anything. Off unless switched on, it needs a sticker to have been chosen,
-and it sends at most one sticker per conversation per day.
-
-Both halves are found by real names at runtime: `StreakData` says which streaks
-are fading, `IStreakService` is what sends. Nothing is scraped off a screen and
-nothing is scheduled while the app is closed.
-</details>
-
-<details>
-<summary><b>Badges</b></summary>
-
-A mark after a name, wherever that name is written — the profile, a comment,
-the line under a video.
-
-There is no screen to patch for this, and there does not need to be: every one
-of those places asks the same model the same question, so the answer carries
-the mark. `getNickname()` comes back with one invisible character on the end,
-the text is caught on its way into a `TextView`, and the character becomes a
-picture.
-
-The badges themselves come from the badge server (`server/badges.py`), read at startup and again every few minutes, and
-kept on disk so they are there before the network answers. Adding one is a row
-on the server: no new build, no update for anybody. Badges are earned, given
-by codes, bought with Margy coins, or handed out for proving an account is
-yours by a comment.
-</details>
-
-<details>
-<summary><b>Updates that announce themselves</b></summary>
-
-[version.json](version.json) says what the latest CabbitTok is and where its apk
-lives. The mod reads it the same way it reads the badges, offers the update in
-a dialog of its own, downloads it and hands it to the installer.
-
-Refusing is remembered for as long as the app is running and no longer: the
-offer comes back the next time TikTok starts, not five minutes later.
-
-An update does not have to be the whole apk. `margyt/delta.py` makes an
-`.mpatch` from the base TikTok to the finished mod, about a fifth of the size,
-and the patcher applies it on the phone and checks the result against the
-release's hash.
-
-Handing an apk to the installer needs a content uri rather than a path, which
-normally means a `FileProvider` and its xml resource — and this build adds no
-resources. The provider the mod already declares as its start-up hook serves
-the file instead, read-only, out of one directory, for that one intent.
-</details>
-
-<details>
-<summary><b>Plugins</b></summary>
-
-Other people's code, running inside this one. A plugin is a zip — `.mtp` —
-holding a manifest, a dex and an icon; installing one from
-**Settings and privacy → CabbitTok → Plugins** unpacks it into the app's own
-files, and the switch loads it with `DexClassLoader` and starts calling its
-hooks. There is no storage permission involved: the document picker is the only
-way in.
-
-The earlier plugins are Python, and these are not, for a reason that is about
-repacking rather than taste — a Python runtime goes into a fork at build time,
-and this is somebody else's apk. The format is the same shape with a dex where
-the `main.py` would be.
-
-A plugin can hook the start of the process (before TikTok's own
-`Application.onCreate`), the activities as they come and go, every colour on
-its way to the screen, and every answer about where the phone is. One that
-throws is written to the diary and dropped for the rest of that process rather
-than asked again.
-
-There is no sandbox and there cannot be one: a plugin has everything TikTok
-has. The settings screen says so where the list is, and so does the
-documentation.
-
-`python3 -m margyt.plugin examples/hello` builds one, with the toolchain the
-apk build already downloads. **[docs/plugins.md](docs/plugins.md)** is the rest:
-the manifest, every hook, and what is deliberately not there.
-</details>
-
-<details>
-<summary><b>Its own name and icon</b></summary>
-
-`CabbitTok`, with the cabbit from `icons/launcher` — `classic.png`,
-`tilcayo.png` and the one-colour `monochrome.png` for themed icons.
-
-The launcher entry is not added as a new resource; the mod adds icon aliases
-whose adaptive layers are built from those pictures, and each legacy density
-gets a rounded bitmap. The package name, resource ids TikTok already uses and
-the rest of its resource table never move.
-
-The same rule covers everything the mod draws. The settings glyphs are
-compiled into the mod's own dex as base64 PNGs rather than added to `res/`,
-because adding one resource means rewriting a 25 MB resource table.
-</details>
-
-<details>
-<summary><b>A row in TikTok's own settings</b></summary>
-
-**Settings and privacy → CabbitTok**, at the top of the list, drawn like the rows
-around it.
-
-The row is not written into the bytecode that builds that list, and it could
-not be: the screen is Jetpack Compose. One `ComposeView` draws the title, the
-back arrow and every row, and from outside it there is nothing to get between
-them. So the row goes above the screen instead of inside the list.
-
-The mod gets there through a start-up hook of its own — a `<provider>`, which
-Android instantiates before the application's onCreate whether anything queries
-it or not — and from there watches for the settings screen. When it appears,
-the mod asks the screen where it keeps its pages, wraps that container from the
-outside, and puts the row above it. The container itself is left exactly where
-it was, because that is what the fragment manager adds pages to and takes them
-out of.
-
-Two names hold this up, and both are real rather than obfuscated:
-`SettingContainerActivity` and its own `getFragmentContainer()`. Androidx is no
-help — it is in the apk with its method names shortened away, `getFragments()`
-included — and the build checks the manifest still declares that screen,
-stopping rather than shipping a mod whose settings cannot be reached.
-
-The row is not styled by hand either. TikTok's rows are Compose, drawn from
-colours and dimensions that live in obfuscated Kotlin — and the resource table
-is no help, since TikTok's own colours are called `ag` and `ah` in there. So
-the mod draws the screen it is about to sit on into a bitmap of its own and
-reads the style out of the pixels: the card colour, the text colour, the margin
-the cards keep from the edge, the radius of their corners. Whatever TikTok is
-drawing today, in whichever theme, is what the row is built from, and the diary
-records the numbers it found. The mod's own screen, and its dialogs, are drawn
-from the same measurements.
-
-The screen has no launcher entry of its own. It had one once, as a way in if
-the row ever failed to appear, and it is gone because two icons for one app is
-a poor trade for a fallback that cannot happen quietly: the build refuses to
-write an apk whose `SettingContainerActivity` it cannot find, so an apk that
-exists is one whose row has somewhere to go. Without the launcher entry the
-screen wants no task of its own either, which is what lets the back button
-return to the settings it was opened from.
-</details>
-
-<details>
-<summary><b>The diary</b></summary>
-
-Nobody is going to run logcat against a modded TikTok. So the mod writes down
-the few things worth knowing — the start-up hook ran, this screen came up, the
-style it measured, a rewrite that landed somewhere unexpected — and shows them
-at the foot of its own screen, behind a row with a **Copy** button on it.
-
-It survives the app being killed, which is the point: it is read after
-something went wrong, and that is usually after a restart. Three separate bugs
-in this repository were found by reading it rather than by guessing.
-</details>
-
-<details>
-<summary><b>Where to find the mod, and who made it</b></summary>
-
-The last card on the mod's screen: the channel, the source, the account id you
-would quote when reporting something, and a **Thanks** that opens the names —
-and, for anyone who wants to, a card number and a YooMoney link.
-</details>
-
-<details>
-<summary><b>No root, and no Xposed either</b></summary>
-
-Without root there is no Xposed, and without Xposed there is nothing to hook at
-runtime. So the calls are rewritten in the bytecode instead. Every
-
-```smali
-invoke-virtual {v0}, Landroid/telephony/TelephonyManager;->getSimCountryIso()Ljava/lang/String;
-```
-
-becomes
-
-```smali
-invoke-static {v0}, Lcat/narezany/margyt/Region;->getSimCountryIso(Landroid/telephony/TelephonyManager;)Ljava/lang/String;
-```
-
-The instruction format (35c), the register count and the return type all match,
-so nothing has to be renumbered. The receiver moves to the first argument and is
-handed back the real answer whenever the mod is off. In 46.9.42 telephony alone
-is 26 call sites.
-
-Everything else the mod does is the same rewrite pointed at something else:
-TikTok's own models by their real names — `Video`, `Aweme`, `User`, `Music`,
-`Comment`, `StreakData` — the framework's colour APIs, and a handful of methods
-whose names survived obfuscation on classes whose names did not. Where only the
-shape of a method is stable, the rule matches the shape and the receiver
-arrives as an `Object`; where a class can only be recognised by something it
-carries rather than by what it is called, the build finds it and writes the
-name it found into the mod. A release that moves any of it leaves those rules
-matching nothing, which is a feature that does not appear rather than an app
-that breaks.
-
-Since 2.5 that is half of it. The release builds also carry
-`libmargyhook.so` (`native/margyhook`, with [LSPlant](https://github.com/JingMatrix/LSPlant)
-under `third_party/lsplant`), which hooks methods in ART at runtime from inside
-the app's own process: still no root and no Xposed, since the library ships in
-the apk and TikTok loads it like any other. What can be a hook is a hook, and
-the bytecode is rewritten only where a hook cannot reach, which roughly halved
-the edits to TikTok's code. `MARGYT_ART=1` turns this on in a build.
-
-Nothing patches TikTok's `Application` class either. The mod needs a context to
-read its settings and takes it from `ActivityThread.currentApplication()`, which
-every Android process has and which no release can rename.
-</details>
-
-<details>
-<summary><b>Signing in with Google still works</b></summary>
-
-Resigning an apk changes its certificate, and Google Sign-In through Play
-Services checks the package name against that certificate's SHA-1. For anything
-built here that check can only fail: the package name is still TikTok's and the
-certificate is not. Left alone the button leads to a developer error and no way
-forward.
-
-TikTok has a second way in, though, and it is the one it falls back to when
-Play Services is not around: AppAuth, with a custom-scheme redirect —
-`com.googleusercontent.apps.<client_id>` — and PKCE, in the browser. Google
-does not check package or signature for that kind of client; it only checks
-that whoever claims the scheme receives the redirect. So the build makes the
-Play Services provider report itself unavailable, and the app takes its own
-fallback:
-
-```smali
-# com/bytedance/lobby/google/GoogleAuth
-.method public final isAvailable()Z
-    .registers 1
-    const/4 v0, 0x0
-    return v0
-.end method
-```
-
-which is enough, because the decision reads:
-
-```java
-provider = registry.get("google");
-if (provider != null && provider.isAvailable()) return "google";
-return "google_web";
-```
-
-The class name there is a real one rather than an obfuscated one, which is what
-makes it safe to anchor on — and if a later release moves the method, the build
-stops instead of quietly shipping a dead button.
-</details>
+- **Feed and video**: ad blocking down to TikTok's own ad model, sponsor block
+  for adverts read by authors, a word filter, **Not interested**, video quality
+  and H.264, auto-scroll, picture-in-picture, ambient mode, date filter, a
+  simplified feed, playback speed, brightness and frame rate controls, and
+  screen protection (anti burn-in, motion sickness dots).
+- **Downloads**: video without the watermark, photos without the stamp, audio,
+  a frame from the current moment, avatars and stickers, with quality choices
+  and a download sheet on long-press **Share**.
+- **Appearance**: the phone's own Material palette on Android 12+, AMOLED black,
+  accent colour, typeface and emoji packs, interface animations, text typing
+  animation, motion blur, a custom home-screen shortcut icon, region selection
+  and full-screen mode.
+- **Privacy and chats**: ghost mode, clean links, app lock, chat folders,
+  hidden inbox clutter, read-all, kept deleted messages, long comments, comment
+  selection and copy, poll results without voting, story likes, streak renewal
+  and notification controls.
+- **Profile**: badges after a name, a badge list and order, account ids,
+  profile layout switching and repost cleanup.
+- **Tools**: settings backup and restore, diagnostics, the mod diary, the
+  developer report and GitHub update checks.
+- **Silly things**: Cabbits running along the bottom of the screen, a fake
+  Android "app not responding" prank, the **Narezany vs Selfcoding** mini game
+  and the birthday party preview when enabled. All of it is off by default.
 
 ## How the build works
 
-The short version: **the apk is never taken apart.** No apktool, no aapt2,
-nothing that rebuilds a resource table it did not write. The build edits the
-bytes that have to change and copies everything else across exactly as it found
-it.
+The apk is never taken apart with apktool. The build edits the bytes that have
+to change and copies everything else across exactly as it found it:
 
 | what | how |
 |---|---|
@@ -540,68 +62,42 @@ it.
 | the theme | `margyt/nightly.py` reads the style table to find which colours TikTok itself repaints between light and dark, and writes that set into the mod |
 | the dex | the files that hold something worth rewriting go through baksmali and smali; the rest are copied |
 | the mod | javac and d8, in as the next `classesN.dex` — the run has to be unbroken or the runtime stops reading |
-| the landing sites | every static a rewrite points at is checked against the mod's own dex before the apk is written: smali assembles a call to a method nobody wrote without a word, and the runtime only finds out on the screen that reaches it |
+| the landing sites | every static a rewrite points at is checked against the mod's own dex before the apk is written |
 
-Five files in `inject/java/` are written by the build rather than by hand —
-`Version`, `Baked`, `Nightly`, `Anchors`, `Emblem` and `Icons` — and each says
-so at the top. They hold what only the apk in front of the build can know: what
-it calls itself, what colour it was baked with, which colours are themed, and
-where the methods the mod hands calls back to actually live.
+Files in `inject/java/` written by the build rather than by hand say so at the
+top. They hold what only the apk in front of the build can know: what it calls
+itself, what colour it was baked with, which colours are themed, and where the
+methods the mod hands calls back to actually live.
 
-The package name stays TikTok's. Renaming it is what made the earlier version of
-this repository hard to trust: provider authorities collide with the official
-app, the OAuth redirect scheme ends up claimed twice, and every
-`com.zhiliaoapp.musically.something` string inside fifty-two dex files becomes
-half true. The cost of keeping it is that the two cannot be installed side by
-side — the signature differs, so Android will not put this one over the
-official app, and the official app has to go first.
+The package name stays TikTok's. The cost of keeping it is that the two cannot
+be installed side by side — the signature differs, so Android will not put this
+one over the official app, and the official app has to go first.
 
-The one permission the build adds is `REQUEST_INSTALL_PACKAGES`, and only
-because the mod offers its own updates.
+The one permission the build adds is `REQUEST_INSTALL_PACKAGES`, because the
+mod offers its own updates from GitHub.
 
 ## Building it yourself
 
 You need a JDK (17 or newer) and Python 3. Nothing else: smali, d8, android.jar
 and the signer are downloaded into `tools/` on the first run, each pinned to a
-version. And a **universal** apk of TikTok **47.9.3**, the version the current
-patches are written against — on APKMirror the variant of type **APK**, not
-**BUNDLE**, `arm64-v8a`, `nodpi`. A split has no resource table of its own to
-read.
+version. You also need a **universal** apk of TikTok **47.9.3**, the version the
+current patches are written against — on APKMirror the variant of type **APK**,
+not **BUNDLE**, `arm64-v8a`, `nodpi`. A split has no resource table of its own
+to read.
 
 ```bash
 git clone https://github.com/cabbithub/Cabbit-TikTok
 cd Cabbit-TikTok
-MARGYT_ART=1 ./build.sh path/to/tiktok-47-9-3.apk
+./build.sh path/to/tiktok-47-9-3.apk
 ```
 
-`MARGYT_ART=1` is how the releases are built: with the runtime hooks described
-above. Without it everything is done by rewriting the bytecode, as it was
-before 2.5.
+The apk lands in `build/`. By default everything is done by rewriting the
+bytecode; `MARGYT_ART=1` enables the runtime hook library as well.
 
-The apk lands in `build/`. Reaching the colour where it actually lives means
-opening most of the dex files rather than a handful, so the first build is
-minutes of taking them apart and putting them back, several at a time and as
-many as the machine has memory for.
-
-The builds after it are shorter, because three things are kept in
-`~/.cache/margyt-dex`: every dex taken apart, every patched dex under a name
-made from what was rewritten in it, and which of those a given set of rules
-led to. Change only the mod's Java and no dex is opened at all; change one
-hook and every dex is rewritten again but only the ones that came out
-different are reassembled. `MARGYT_NO_CACHE=1` ignores all of it,
-`MARGYT_WORKERS` says how many dex files to do at once.
-
-```
-==> Opening the apk
-    26151 entries
-    package com.zhiliaoapp.musically, staying as it is
-    minSdk 23, dex 035
-==> The accent colour
-    #FE2C55
-==> Rewriting the bytecode
-    38 of 52 dex files mention it
-    classes22.dex: 21 (getSimCountryIso x1, getSimState x10, ...)
-```
+The first build is minutes of taking dex files apart and putting them back,
+several at a time. Builds after it are shorter because every dex taken apart and
+every patched dex is kept in `~/.cache/margyt-dex`. `MARGYT_NO_CACHE=1` ignores
+all of it, `MARGYT_WORKERS` says how many dex files to do at once.
 
 To move the brand colour everywhere, including the pictures the palette cannot
 reach while the app runs:
@@ -610,43 +106,26 @@ reach while the app runs:
 ./build.sh path/to/tiktok.apk --accent FE2C55
 ```
 
-Everything the build produces is made for the apk's own minSdk, and it checks:
-a dex assembled for a newer api is stamped with a newer format, and an Android
-that does not know that format refuses the whole app rather than the one file.
-TikTok's is dex 035, back to Android 6 — which is not where this would have been
-noticed.
-
-If a rewrite matches nothing where it must match something, the build stops
-rather than handing you an apk that quietly does nothing.
-
 ## Tests
 
 ```bash
 python3 -m unittest discover tests
 ```
 
-No toolchain, no network, about three hundred and forty of them. They run against
-`tests/data/fixture.apk` — seven kilobytes, built by aapt2 from `tests/fixture/`
-and checked in — which has what the real apk has: a label from a string
-resource, an adaptive icon whose layers are vectors, the icon at two densities,
-a launcher entry that is an alias rather than an activity.
-
-Several of them exist because they caught something real: a string-pool insert
-that renumbered a manifest out from under an element being built, a dex
-assembled in a format Android 6 would have refused, a scratch directory that
-collided with the build's own output.
-
-Rebuild the fixture with `tests/make_fixture.sh` if you change it; that is the
-only thing here that wants aapt2.
+The tests run without a toolchain or network against
+`tests/data/fixture.apk`, a small apk built by aapt2 from `tests/fixture/` and
+checked in. Some runtime tests invoke `javac` and are skipped when no JDK is
+installed. Rebuild the fixture with `tests/make_fixture.sh` if you change it.
 
 ## What this repository does not contain
 
 - **TikTok's apk**, and nothing derived from it: not the resources, not the
   smali. It is someone else's proprietary code and it is not ours to
   redistribute. The build needs the apk; you bring your own.
-- **A signing key.** uber-apk-signer uses its own debug one. Ship the result to
-  anyone and they will have to uninstall before they can take an update signed
-  by a different key.
+- **A signing key.** A debug signer uses its own key. Ship the result to anyone
+  and they will have to uninstall before they can take an update signed by a
+  different key.
+- **Donations, payments or supporter tiers.** None are part of CabbitTok 0.4.
 
 ## Files here
 
@@ -660,18 +139,14 @@ only thing here that wants aapt2.
 | `margyt/palette.py` | which colours the accent takes over, and what it turns them into |
 | `margyt/nightly.py` | which colours TikTok itself repaints between light and dark |
 | `margyt/icon.py` | the icon, replaced file by file |
-| `margyt/png.py` | just enough PNG to resize an icon, so Pillow is not needed |
-| `margyt/vector.py` | vector drawables, compiled without aapt2 |
-| `margyt/plugin.py` | packs a folder into an `.mtp`, with the same pinned toolchain |
 | `margyt/delta.py` | makes and applies `.mpatch` updates |
 | `native/margyhook/` | the runtime hook library, built on LSPlant |
 | `third_party/lsplant/` | the built library and the licences of what it links |
-| `server/` | the optional badge server: badges, frames, gifts, coins, codes, hotfixes, the Telegram bot |
-| `patcher/` | the old Margy Patcher, and `catalog.json` |
+| `server/` | the optional badge server: badge lists, panel and Telegram bot |
 | `inject/java/` | the mod itself: its screen, and the methods the rewrites land in |
+| `badges.json` | badge definitions read by the mod from this repository |
 | `version.json` | what the latest release is, read from here by every install |
-| `docs/plugins.md` | the plugin format, the hooks, and the honest part about safety |
-| `examples/hello/` | a plugin small enough to read in a minute |
+| `docs/mtui.md` | interface style note |
 | `icons/` | the Material glyphs the settings screen draws, Apache 2.0; launcher art in `icons/launcher/` |
 | `icon_out/` | the app icon: the 512px master the build scales from, and the density set |
 | `tests/` | the fixture apk and what is asserted about it |
@@ -684,10 +159,10 @@ rewrites are the part that has to find them again in a rebuilt apk.
 
 GPL-3.0-or-later, with additional terms under its section 7 that are in
 [ADDITIONAL-TERMS.md](ADDITIONAL-TERMS.md). The short version: fork it, change
-it, ship it, but leave the screen that names the author and asks for support
-where people can see it, and say that your build is yours rather than his.
+it, ship it, but keep the screen that names the author where people can see it,
+and say that your build is yours rather than his.
 
-Up to 0.23.2 this was MIT and those copies stay MIT.
+Up to 0.23.2 MargyT was MIT and those copies stay MIT.
 
 TikTok's apk is not here and its terms are its own: this repository is patches,
 not a redistribution.

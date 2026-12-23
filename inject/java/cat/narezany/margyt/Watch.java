@@ -40,10 +40,6 @@ public final class Watch implements Application.ActivityLifecycleCallbacks {
             Brightness.apply(activity);
         } catch (Throwable ignored) {
         }
-        try {
-            Tester.mark(activity);
-        } catch (Throwable ignored) {
-        }
         Lag.frames(activity);
         // what follows dresses TikTok's own screens, and Lite's are not those
         if (!Version.LITE) {
@@ -60,17 +56,14 @@ public final class Watch implements Application.ActivityLifecycleCallbacks {
             Ghost.resumed(activity);
             TextAnim.resumed(activity);
             MotionBlur.attach(activity);
-            SponsorBlock.attach(activity);
         }
         Screamer.attach(activity);
         FakeLag.resumed(activity);
         MaterialSlop.resumed(activity);
-        Coins.resumed();
     }
 
     @Override
     public void onActivityPaused(Activity activity) {
-        Coins.paused();
         FakeLag.paused(activity);
         MaterialSlop.paused(activity);
         if (!Version.LITE) Ghost.paused(activity);

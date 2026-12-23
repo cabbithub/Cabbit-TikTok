@@ -28,7 +28,6 @@ import java.lang.ref.WeakReference;
 
 /**
  * Нарезанный's birthday, 24 November: a cake instead of the like button on his own videos, all day, Moscow time.
- * A preview build has it now, and a beta for testers (Version.BETA) all the time, for a look at it.
  */
 final class LikeCake {
     private LikeCake() {}
@@ -40,7 +39,7 @@ final class LikeCake {
 
     static boolean cakeDay() {
         if (Version.LITE) return false;
-        if (Version.PARTY_PREVIEW || Version.BETA) return true;
+        if (Version.PARTY_PREVIEW) return true;
         long now = System.currentTimeMillis();
         return now >= OPENS && now < CAKE_ENDS;
     }

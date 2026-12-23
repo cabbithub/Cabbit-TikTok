@@ -24,6 +24,7 @@ class GlassVideoTest(unittest.TestCase):
             'android/view/TextureView.java': 'package android.view;public class TextureView extends View{public android.graphics.SurfaceTexture texture=new android.graphics.SurfaceTexture();public android.graphics.SurfaceTexture getSurfaceTexture(){return texture;}}',
             'android/view/SurfaceView.java': 'package android.view;public class SurfaceView extends View{public Holder getHolder(){return new Holder();}public static class Holder{public Surface getSurface(){return new Surface();}}}',
             'cat/narezany/margyt/Design.java': 'package cat.narezany.margyt;class Design{static boolean enabled=true;static boolean frosted(){return enabled;}}',
+            'cat/narezany/margyt/Ambient.java': 'package cat.narezany.margyt;class Ambient{static boolean on(){return true;}static void videoChanged(){}}',
             'cat/narezany/margyt/GlassBackdrop.java': 'package cat.narezany.margyt;class GlassBackdrop{static int events,selections,frames;static void textureUpdated(android.graphics.SurfaceTexture t){}static void frameAvailable(){frames++;}static void videoChanged(boolean selected){events++;if(selected)selections++;}}',
             'cat/narezany/margyt/Test.java': HARNESS,
         }

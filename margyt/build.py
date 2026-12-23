@@ -26,7 +26,6 @@ from .toolchain import Toolchain
 
 PACKAGE = "cat.narezany.margyt"
 SETTINGS_ACTIVITY = PACKAGE + ".SettingsActivity"
-STORE_ACTIVITY = PACKAGE + ".StoreActivity"
 STARTUP_PROVIDER = PACKAGE + ".MargyProvider"
 ALARM_RECEIVER = PACKAGE + ".StreakAlarm"
 # What an exact streak alarm needs: the alarm itself, a wake lock while it
@@ -130,8 +129,6 @@ def _java_name(owner: str) -> str:
     return owner[1:-1].replace("/", ".")
 
 
-# a beta for testers and supporters: the birthday game and its letter are not in it at all
-NO_PARTY = os.environ.get("MARGYT_NO_PARTY") == "1"
 ART = os.environ.get("MARGYT_ART") == "1"
 
 
@@ -154,7 +151,7 @@ class Build:
                  accent: Optional[int] = None,
                  keystore_alias: str = "androiddebugkey",
                  keystore_password: str = "android",
-                 key_password: str = "android", test: bool = False):
+                 key_password: str = "android"):
         self.apk_path = apk_path
         self.out_path = out_path
         self.root = root
@@ -164,7 +161,6 @@ class Build:
         self.keystore_alias = keystore_alias
         self.keystore_password = keystore_password
         self.key_password = key_password
-        self.test = test
         self.lite = False
         self.accent = 0xFF0B57D0 if accent is None else accent
         self.started = time.time()
@@ -220,7 +216,7 @@ class Build:
         self.write_baked_colour(moved)
         self.write_emblem()
         self.write_icons()
-        self.write_version(manifest_module.version_name(manifest), self.test)
+        self.write_version(manifest_module.version_name(manifest))
         self.find_anchors(apk)
         self.write_theme(arsc)
         self.write_shots(manifest)
@@ -262,21 +258,10 @@ class Build:
         else:
             manifest_module.add_activity(manifest, SETTINGS_ACTIVITY, SETTINGS_LABEL, theme)
             self.detail("%s declared, reached from TikTok's own settings" % SETTINGS_ACTIVITY)
-        manifest_module.add_activity(manifest, STORE_ACTIVITY, SETTINGS_LABEL, theme)
-        manifest_module.add_activity(manifest, PACKAGE + ".PluginEditorActivity", SETTINGS_LABEL, theme)
         # the birthday game (2.3.1): sideways (6 = sensorLandscape), and a turn or a keyboard does not restart it
-        if not NO_PARTY:
-            manifest_module.add_activity(manifest, PACKAGE + ".PartyActivity", SETTINGS_LABEL,
-                                         self.tools.framework_constant("Theme_Black_NoTitleBar_Fullscreen"),
-                                         orientation=6, config_changes=0x0DA0)
-        # where MargyCode asks to be let in: a window over whatever's on screen, 0x01030010 is Theme.Translucent.NoTitleBar
-        manifest_module.add_activity(manifest, PACKAGE + ".DevLinkActivity", SETTINGS_LABEL, 0x01030010)
-        # a .mtp opened from a file manager comes to the mod (Theme.NoDisplay: it only hands the file on)
-        manifest_module.add_file_opener(manifest, PACKAGE + ".PluginOpenActivity", "Плагин CabbitTok", 0x01030055, "mtp", ["application/octet-stream", "application/zip", "application/x-zip-compressed"])
-        # Margy Store under its new name and its old one: without this Android 11
-        # and later will not tell the mod whether the store is there at all
-        manifest_module.add_queries(manifest, ["cat.narezany.store", "cat.narezany.patcher", "cat.narezany.margycode"])
-        self.detail("%s declared, the plugin store" % STORE_ACTIVITY)
+        manifest_module.add_activity(manifest, PACKAGE + ".PartyActivity", SETTINGS_LABEL,
+                                     self.tools.framework_constant("Theme_Black_NoTitleBar_Fullscreen"),
+                                     orientation=6, config_changes=0x0DA0)
 
         if not self.lite and not manifest_module.has_activity(manifest, TIKTOK_SETTINGS):
             raise RuntimeError(
@@ -518,22 +503,10 @@ class Build:
             return handle.read().strip().replace("\\", "").replace('"', "")
 
     def java_sources(self) -> str:
-        """The mod's sources. A beta for testers (MARGYT_NO_PARTY=1) leaves the birthday out entirely: no Party*
-        class, no game, no letter, no sprite goes in, only an empty Party (inject/beta) for the few calls to it."""
-        full = os.path.join(self.root, "inject", "java")
-        if not NO_PARTY:
-            return full
-        beta = os.path.join(self.workspace, "java-beta")
-        shutil.rmtree(beta, ignore_errors=True)
-        shutil.copytree(full, beta)
-        mod = os.path.join(beta, "cat", "narezany", "margyt")
-        for name in os.listdir(mod):
-            if name.startswith("Party") and name.endswith(".java"):
-                os.remove(os.path.join(mod, name))
-        shutil.copy(os.path.join(self.root, "inject", "beta", "Party.java"), os.path.join(mod, "Party.java"))
-        return beta
+        """The mod's sources."""
+        return os.path.join(self.root, "inject", "java")
 
-    def write_version(self, tiktok: str, test: bool = False) -> None:
+    def write_version(self, tiktok: str) -> None:
         """Both versions, so the app can say what it is and what it patched."""
         mod = self.mod_version()
         name = self.mod_name()
@@ -551,10 +524,6 @@ class Build:
                 " * repository to know whether there is an update; the second is there\n"
                 " * so a person reporting something can say which TikTok it happened on.\n"
                 " *\n"
-                " * TEST marks a build made for the people who paid for the work: it\n"
-                " * carries their account id faintly on screen and opens the mod's\n"
-                " * settings only for them. A release build has it false and none of\n"
-                " * that code ever runs.\n"
                 " */\n"
                 "final class Version {\n\n"
                 "    private Version() {}\n\n"
@@ -562,25 +531,21 @@ class Build:
                 "    /** What the update is called, from VERSION-NAME; empty when it has no name. */\n"
                 "    static final String NAME = \"%s\";\n"
                 "    static final String TIKTOK = \"%s\";\n"
-                "    static final boolean TEST = %s;\n"
                 "    /** A profiling build (MARGYT_PROFILE=1): the mod's probes write to the log. */\n"
                 "    static final boolean PROFILE = %s;\n"
                 "    /** Built into TikTok Lite: only what does not need TikTok's own classes runs. */\n"
                 "    static final boolean LITE = %s;\n"
                 "    /** A preview of the birthday (MARGYT_PARTY_PREVIEW=1): the game, the letter and the cake before the day. */\n"
                 "    static final boolean PARTY_PREVIEW = %s;\n"
-                "    /** A beta for testers (MARGYT_NO_PARTY=1): no game and no letter, the cake on show all the time. */\n"
-                "    static final boolean BETA = %s;\n"
                 "    static final boolean ART = %s;\n"
-                "}\n" % (mod, name, tiktok, "true" if test else "false",
+                "}\n" % (mod, name, tiktok,
                            "true" if os.environ.get("MARGYT_PROFILE") == "1" else "false",
                            "true" if self.lite else "false",
                            "true" if os.environ.get("MARGYT_PARTY_PREVIEW") == "1" else "false",
-                           "true" if NO_PARTY else "false",
                            "true" if ART else "false")
             )
-        self.detail("CabbitTok %s%s%s on TikTok %s%s"
-                    % ("Lite " if self.lite else "", mod, " «%s»" % name if name else "", tiktok, ", a test build" if test else ""))
+        self.detail("CabbitTok %s%s%s on TikTok %s"
+                    % ("Lite " if self.lite else "", mod, " «%s»" % name if name else "", tiktok))
 
     def write_theme(self, arsc: Arsc) -> None:
         """The colours TikTok repaints when its own theme changes."""
@@ -663,16 +628,13 @@ class Build:
         # both from Google Fonts under the OFL, which travels with them
         for font in ("nunito.ttf", "nunito-OFL.txt", "caveat.ttf", "caveat-OFL.txt"):
             entries.append(("assets/margyt/fonts/" + font, os.path.join(asset_root, "fonts", font)))
-        for nick in ("mono", "poster", "lilita", "minecraft", "lobster", "russo"):
-            for part in ("nick_%s.ttf" % nick, "nick_%s-OFL.txt" % nick):
-                entries.append(("assets/margyt/fonts/" + part, os.path.join(asset_root, "fonts", part)))
         # the birthday game (2.3.1): its sprites, its font, its music; music is opened as a file
         # descriptor straight out of the apk, which only works because assets here are stored
         # the cake on his like button (LikeCake): apart from the game, so a beta has it too
         for name in ("cake", "cake_lit_0", "cake_lit_1"):
             entries.append(("assets/margyt/cake/%s.png" % name, os.path.join(asset_root, "party", name + ".png")))
         party_root = os.path.join(asset_root, "party")
-        for folder, _, names in ([] if NO_PARTY else os.walk(party_root)):
+        for folder, _, names in os.walk(party_root):
             for name in sorted(names):
                 path = os.path.join(folder, name)
                 relative = os.path.relpath(path, party_root).replace(os.sep, "/")

@@ -30,7 +30,6 @@ public final class MargyProvider extends ContentProvider {
         if (context == null) return true;
         Margy.attach(context);
         if (Version.ART) ArtHooks.install(context);
-        try { CrashReports.start(context); } catch(Throwable ignored) {}
         if (!Version.LITE) SocialLibrary.start();
         // before TikTok builds the services the ghost stands in front of
         if (!Version.LITE) Ghost.start();
@@ -70,12 +69,6 @@ public final class MargyProvider extends ContentProvider {
         } catch (Throwable error) {
             Diary.note("updates failed to start: " + error);
         }
-        // the mood's tempo, set again for this process
-        try {
-            Mailbox.start();
-        } catch (Throwable error) {
-            Diary.note("mailbox failed to start: " + error);
-        }
         try {
             CacheGuard.start(context);
         } catch (Throwable error) {
@@ -91,21 +84,6 @@ public final class MargyProvider extends ContentProvider {
             if (application instanceof Application) Visits.start((Application) application);
         } catch (Throwable error) {
             Diary.note("visit tracking failed to start: " + error);
-        }
-        try {
-            DevLink.start(context);
-        } catch (Throwable error) {
-            Diary.note("devlink failed to start: " + error);
-        }
-        try {
-            Plugins.startAll(context);
-        } catch (Throwable error) {
-            Diary.note("plugins failed to start: " + error);
-        }
-        try {
-            Patches.sync(context);
-        } catch (Throwable error) {
-            Diary.note("patches failed to start: " + error);
         }
         return true;
     }

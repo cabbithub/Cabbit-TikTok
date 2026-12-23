@@ -1,9 +1,9 @@
 {
   "_comment": "What the app checks to know whether it is out of date. It reads this from GitHub at startup and every five minutes; the badges come from the CabbitTok badge server.",
-  "version": "0.3",
+  "version": "0.4",
   "title": "CabbitTok",
-  "url": "https://github.com/cabbithub/Cabbit-TikTok/releases/download/v0.3/CabbitTok-v0.3.apk",
-  "notes": "CabbitTok 0.3 — without the Music tab, with TikTok's native settings and privacy style",
-  "notes_ru": "CabbitTok 0.3 — без вкладки «Музыка», настройки в нативном стиле TikTok",
-  "notes_uk": "CabbitTok 0.3 — без вкладки «Музика», налаштування в нативному стилі TikTok"
+  "url": "https://github.com/cabbithub/Cabbit-TikTok/releases/download/v0.4/CabbitTok-v0.4.apk",
+  "notes": "CabbitTok 0.4 - without donations, plugins and extra servers; with TikTok's native settings and privacy style",
+  "notes_ru": "CabbitTok 0.4 — без донатов, плагинов и лишних серверов; настройки и приватность в стиле TikTok",
+  "notes_uk": "CabbitTok 0.4 — без донатів, плагінів і зайвих серверів; налаштування й приватність у стилі TikTok"
 }

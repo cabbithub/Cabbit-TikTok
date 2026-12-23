@@ -94,7 +94,6 @@ public final class Account {
             activeId=numeric(uid) ? uid : null;
             remember(KEY_ID, uid);
             rememberProfile(user);
-            BioProof.recover();
             if (uid != null && (!uid.equals(currentUserUid)
                     || now - currentUserCapturedAt >= 120000L)) {
                 currentUserUid = uid;

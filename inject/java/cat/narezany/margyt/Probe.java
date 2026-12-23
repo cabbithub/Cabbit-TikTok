@@ -10,14 +10,14 @@ import android.os.SystemClock;
  * timed, and every couple of seconds the totals go to the system log, where
  * `adb logcat -s CabbitTok` reads them while the phone is simply being used.
  *
- * Only in a test build. TEST is a constant, so in a release every call here
- * is an `if (false)` the compiler has already thrown away.
+ * Only in a profiling build. PROFILE is a constant, so in a release every call
+ * here is an `if (false)` the compiler has already thrown away.
  */
 final class Probe {
 
     private Probe() {}
 
-    static final boolean ON = Version.TEST || Version.PROFILE;
+    static final boolean ON = Version.PROFILE;
 
     static final int THEME = 0, FONTS = 1, DATES = 2, COLOURS = 3, BADGES = 4, ACCENT = 5,
             DIM_PRINT = 6, DIM_PASS = 7, DIM_FRAME = 8, PINK = 9, TEXT = 10, PAINT = 11,

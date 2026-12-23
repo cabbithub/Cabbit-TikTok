@@ -135,7 +135,7 @@ public final class Feed {
         if(!(post instanceof Aweme))return false;
         return ((Aweme)post).isAd() || Boolean.TRUE.equals(NativeRead.field(post,"_isAd"));
     }
-    /** Native getter/ingress hook: does not run plugins or other feed preferences twice. */
+    /** Native getter/ingress hook: does not run the feed preferences twice. */
     public static List withoutAds(List items){
         boolean ads=isEnabled(),words=AdWords.hides();
         if(items==null || !(ads||words))return items;
@@ -216,7 +216,7 @@ public final class Feed {
         boolean others=!Tags.all().isEmpty();
         boolean dated=FeedDates.active();
         if (!ads && !live && !photos && !stories && !suggestions && !authors && !others && !dated) {
-            return Plugins.feed(items);
+            return items;
         }
         try {
             int out=0,index=0;
@@ -232,12 +232,12 @@ public final class Feed {
                 } else if(kept!=null)kept.add(item);
                 index++;
             }
-            if(kept==null)return Plugins.feed(items);
+            if(kept==null)return items;
             synchronized(Feed.class) {
                 dropped+=out;long now=System.currentTimeMillis();
                 if(now-reportedAt>=1000L){reportedAt=now;Diary.note("feed: " + out + " left out, " + dropped + " so far");}
             }
-            return Plugins.feed(kept);
+            return kept;
         } catch (Throwable error) {
             Diary.note("feed: leaving the page alone, " + error);
             return items;

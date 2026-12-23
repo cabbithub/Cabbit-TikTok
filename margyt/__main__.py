@@ -1,7 +1,7 @@
 """MargyT's command line.
 
     python3 -m margyt path/to/tiktok.apk
-    python3 -m margyt --badge supporter 7551880794956989495
+    python3 -m margyt --badge owner 7551880794956989495
 """
 
 from __future__ import annotations
@@ -37,10 +37,6 @@ def main(argv=None) -> int:
                         help="scratch space for the dex files being rewritten")
     parser.add_argument("--tools", default=os.path.join(ROOT, "tools"),
                         help="where the downloaded tools are kept")
-    parser.add_argument("--test", action="store_true",
-                        help="a build for the people who paid for it: their account id "
-                             "faintly on screen, and the mod's settings closed to "
-                             "anyone without the supporter badge")
     parser.add_argument("--keystore", help="sign with this keystore instead of a debug key")
     parser.add_argument("--keystore-alias", default="androiddebugkey",
                         help="key alias (default: androiddebugkey)")
@@ -80,8 +76,7 @@ def main(argv=None) -> int:
 
     tools = Toolchain(args.tools)
     build = Build(args.apk, args.out, ROOT, tools, args.work, args.keystore, accent,
-                  args.keystore_alias, args.keystore_password, args.key_password,
-                  test=args.test)
+                  args.keystore_alias, args.keystore_password, args.key_password)
     try:
         build.run()
     except Exception as error:  # a build failure is a message, not a traceback

@@ -60,8 +60,6 @@ public final class SettingsRow implements Application.ActivityLifecycleCallbacks
         TouchHook.hook(activity);
         Ambient.resumed(activity);
         if (activity.getClass().getName().endsWith(".MainActivity")) { FeedScroll.attach(activity); NoFeed.attach(activity); }
-        Plugins.onActivityResumed(activity);
-        Plugins.screen(activity);
         FlagGuard.shown();
         Rubble.resumed(activity);
         TilcayoRun.resumed(activity);
@@ -84,7 +82,6 @@ public final class SettingsRow implements Application.ActivityLifecycleCallbacks
         }
         Themes.watch(activity);
         PinkButtons.watch(activity);
-        Patches.sync(activity);
         if (!Version.LITE) {
             SocialLibrary.refresh(null);
             Updater.resumed(activity);
@@ -169,7 +166,6 @@ public final class SettingsRow implements Application.ActivityLifecycleCallbacks
 
     @Override
     public void onActivityCreated(Activity activity, Bundle state) {
-        Plugins.onActivityCreated(activity);
     }
 
     @Override
@@ -177,7 +173,6 @@ public final class SettingsRow implements Application.ActivityLifecycleCallbacks
 
     @Override
     public void onActivityPaused(Activity activity) {
-        Plugins.onActivityPaused(activity);
         MotionCues.paused(activity);
         Tutorial.paused(activity);
         MascotTour.paused(activity);

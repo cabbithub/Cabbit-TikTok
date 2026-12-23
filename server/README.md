@@ -10,10 +10,12 @@ anything about their own -- which of theirs to show, and in what order.
     badges.py    the service: the standard library, one sqlite file
     panel.py     the pages the panel is made of
     bot.py       the telegram bot
+    guard.py     rate limiting and cookie checks for the panel
+    tiktok.py    reading TikTok profiles for proof and bot lookup
     seed.py      fills it from badges.json, once
     badgectl     grant, take back, look up
+    postbot.py   a small reader for what was sent to the bot
     icons/       the pictures badges are drawn with
-    plugins/     what the store offers
 
 One secret is written by hand on the server and is not in this repository:
 `bot.txt`, the bot's token. It is read at the moment it is needed, so
@@ -32,9 +34,10 @@ in front for rate limiting; the service listens on localhost only.
     POST /prove/check       the page is read, and the account is given its key
     POST /profile           that account decides what to show and in what order
     POST /old               the badge anyone running the mod before the 24th gets
-    POST /gradient          a supporter's colours
-    POST /crash             a crash report, from a phone whose owner said yes
     GET  /icon/<name>.png   the pictures
+    GET  /face/<id>.jpg     avatars passed on to the bot
+    GET  /health            a liveness check
+    GET  /admin             the badge panel and its 2FA sign-in
 
 `/badges` is the same shape `badges.json` had, so the mod reads it the same
 way. It carries `free_until` and `now` as well, which is how the app knows
@@ -75,12 +78,9 @@ What the server does not trust is anything that decides what is *given*:
 ## The panel
 
 `/admin`, with the name and password kept in the database, and a password
-that can be changed from the page itself. Badges: what exists, who
-wears each one, handing one out to a list of account ids, taking one back, and
-making a new one with a picture uploaded rather than named. Plugins: what the
-store offers, and adding one by uploading the packed `.mtp` -- the manifest and
-the icon are read out of that file rather than typed in, so what the store says
-about a plugin is what the phone will load.
+that can be changed from the page itself. Badges: what exists, who wears each
+one, handing one out to a list of account ids, taking one back, and making a
+new one with a picture uploaded rather than named.
 
 ## The bot
 
@@ -134,9 +134,9 @@ answer in other chats; nothing here can do that.
     journalctl -u margyt-bot -f
 
     badgectl list
-    badgectl grant supporter 7551880794956989495
+    badgectl grant owner 7551880794956989495
     badgectl who   7551880794956989495
-    badgectl take  supporter 7551880794956989495
+    badgectl take  owner 7551880794956989495
 
 ## What is left to do
 

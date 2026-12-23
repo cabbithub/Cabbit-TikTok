@@ -109,8 +109,8 @@ public final class Updater {
                     return;
                 }
                 if (!byHand) return;
-                Screen.say(Text.UPDATE_GET_STORE);
-                downloadStore(context);
+                Screen.say(Text.UPDATE_IN_STORE);
+                openReleases(context);
             }
         });
     }
@@ -185,37 +185,13 @@ public final class Updater {
 
     // ----------------------------------------------------------- GitHub releases
 
-    /** The store as it is called now, then as it was until 2.1, when it moved to its own key. */
-    static final String[] STORE_PACKAGES = {"cat.narezany.store", "cat.narezany.patcher"};
-    private static final String STORE_PAGE = "https://github.com/cabbithub/Cabbit-TikTok/releases/latest";
-    private static final String STORE_APK = "https://github.com/cabbithub/Cabbit-TikTok/releases/latest";
-
-    /** Which of the store's names is on the phone, or null. */
-    static String storePackage(Context context) {
-        for (String name : STORE_PACKAGES) {
-            try {
-                context.getPackageManager().getPackageInfo(name, 0);
-                return name;
-            } catch (Throwable ignored) {
-            }
-        }
-        return null;
-    }
-
-    static boolean storeInstalled(Context context) {
-        return storePackage(context) != null;
-    }
-
-    /** CabbitTok's GitHub releases page, in the browser. */
-    static void openStore(Context context) {
-        downloadStore(context);
-    }
+    private static final String RELEASES = "https://github.com/cabbithub/Cabbit-TikTok/releases/latest";
 
     /** CabbitTok's latest release, in the browser. */
-    static void downloadStore(Context context) {
+    static void openReleases(Context context) {
         try {
-            android.content.Intent get = new android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(STORE_APK));
-            get.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK);
+            Intent get = new Intent(Intent.ACTION_VIEW, Uri.parse(RELEASES));
+            get.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
             context.startActivity(get);
         } catch (Throwable error) {
             Screen.say(Text.NO_BROWSER);

@@ -10,7 +10,7 @@ import android.content.res.Configuration;
  *
  * Some firmware keeps TikTok to a small heap (a 100 MB growth limit was reported on a LineageOS build with an
  * out-of-memory crash a little after start). TikTok itself takes most of that; what the mod keeps -- decoded badges,
- * plugin pictures, sticker thumbnails, friends' avatars -- is all cache and can be drawn again. When Android signals
+ * emoji pictures, sticker thumbnails, friends' avatars -- is all cache and can be drawn again. When Android signals
  * memory pressure, or the heap is small to begin with, those caches are emptied and kept small.
  */
 public final class MemoryGuard implements ComponentCallbacks2 {
@@ -100,7 +100,6 @@ public final class MemoryGuard implements ComponentCallbacks2 {
         try {
             FriendAvatars.trimMemory();
             Launcher.trimMemory();
-            Frames.trimMemory();
             Party.trimMemory();
             LikeCake.trimMemory();
             Diary.note("memory: caches emptied (" + why + ")");

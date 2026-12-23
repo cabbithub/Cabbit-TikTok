@@ -102,9 +102,9 @@ public final class Badge {
      */
     private static String marked(String name, String uid, boolean fromProfile) {
         if (name == null || name.length() == 0) return name;
-        // with badges off and no plugin listening, a name is somebody else's
-        // text and is handed back exactly as it came
-        if (!Badges.isEnabled() && !Plugins.anyRunning()) return name;
+        // with badges off, a name is somebody else's text and is handed
+        // back exactly as it came
+        if (!Badges.isEnabled()) return name;
         try {
             // Cleared first, always. Whatever marks are on the way in are
             // either ones the mod put there a moment ago -- in which case
@@ -112,9 +112,9 @@ public final class Badge {
             // somebody typed into their own name to wear a badge they were
             // never given. Neither survives; only what the account is owed is
             // put back.
-            String own = Plugins.name(uid, strip(name));
+            String own = strip(name);
             remember(uid, own, fromProfile);
-            String marks = Badges.marksFor(uid) + Looks.mark(uid);
+            String marks = Badges.marksFor(uid);
             if (marks.length() > 0) return own + '\u2009' + marks;
             return own;
         } catch (Throwable ignored) {
@@ -196,9 +196,7 @@ public final class Badge {
     private static void remember(String uid, String name, boolean fromProfile) {
         if (!fromProfile || uid == null || name == null || name.length() == 0) return;
         try {
-            // a gradient is reason enough to remember whose profile this is,
-            // badges or not
-            if (Badges.marksFor(uid).length() == 0 && Looks.of(uid) == null) {
+            if (Badges.marksFor(uid).length() == 0) {
                 return;
             }
             lastName = name;
@@ -371,8 +369,6 @@ public final class Badge {
         // the people of the share sheet are named here too: the sheet gets the chat folders
         ShareFolders.named(view);
 
-        Looks.clear(view);
-
         // Every label in the app comes through here, and nearly none of them
         // carries a mark. The marks all live in the private-use area, so one
         // comparison settles most characters before anything is asked.
@@ -380,7 +376,7 @@ public final class Badge {
         for (int i = text.length() - 1; i >= 0 && !any; i--) {
             char c = text.charAt(i);
             if (c < '\uE000' || c > '\uF8FF') continue;
-            any = Badges.isMark(c) || Looks.isMark(c);
+            any = Badges.isMark(c);
         }
         if (!any) return text;
 
@@ -395,17 +391,9 @@ public final class Badge {
             // not yet looked at.
             SpannableStringBuilder out = new SpannableStringBuilder(text);
             boolean drew = false;
-            int[] gradient = null;
-            String fontId = null;
             fold(view, out);
             for (int i = out.length() - 1; i >= 0; i--) {
                 char c = out.charAt(i);
-                if (Looks.isMark(c)) {
-                    if (gradient == null) gradient = Looks.colours(c);
-                    if (fontId == null) fontId = Looks.font(c);
-                    out.delete(i, i + 1);
-                    continue;
-                }
                 if (!Badges.isMark(c)) continue;
                 if (out.getSpans(i, i + 1, Tap.class).length > 0 || out.getSpans(i, i + 1, Dots.class).length > 0) {
                     drew = true;
@@ -423,23 +411,7 @@ public final class Badge {
                 out.setSpan(new Tap(badge), i, i + 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
                 drew = true;
             }
-            boolean typed = false;
-            if (fontId != null && android.os.Build.VERSION.SDK_INT >= 28) {
-                android.graphics.Typeface face = NickFonts.typeface(fontId);
-                if (face != null) {
-                    int end = out.length();
-                    while (end > 0 && (out.charAt(end - 1) == '\u2009' || out.getSpans(end - 1, end, ImageSpan.class).length > 0)) end--;
-                    if (end > 0) {
-                        out.setSpan(new android.text.style.TypefaceSpan(face), 0, end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-                        float scale = NickFonts.scale(fontId);
-                        if (scale != 1f) out.setSpan(new android.text.style.RelativeSizeSpan(scale), 0, end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-                        typed = true;
-                    }
-                }
-            }
-            if (gradient != null) Looks.paint(view, gradient, out);
-            if (!drew && !typed) return tidy(out.toString());
-            if (!drew) return out;
+            if (!drew) return tidy(out.toString());
             listen(view);
             return out;
         } catch (Throwable ignored) {
@@ -477,72 +449,7 @@ public final class Badge {
                 ? name.substring(0, name.length() - 1) : name;
     }
 
-    /** The badge at a size worth looking at, for the window it opens. */
-    static final class GiftPicture extends Drawable {
-        private final Badges.Badge badge;
-        private final Bitmap bitmap;
-        private final android.graphics.Paint paint = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG | android.graphics.Paint.FILTER_BITMAP_FLAG);
-        private final android.graphics.RectF rect = new android.graphics.RectF();
-        private final android.graphics.Rect into = new android.graphics.Rect();
-
-        GiftPicture(Badges.Badge badge, Bitmap bitmap) {
-            this.badge = badge;
-            this.bitmap = bitmap;
-        }
-
-        @Override
-        public void draw(android.graphics.Canvas canvas) {
-            android.graphics.Rect b = getBounds();
-            float side = Math.min(b.width(), b.height());
-            float left = b.left + (b.width() - side) / 2f, top = b.top + (b.height() - side) / 2f;
-            rect.set(left, top, left + side, top + side);
-            paint.setShader(new android.graphics.RadialGradient(rect.centerX(), rect.top + side * 0.4f, Math.max(1f, side * 0.75f),
-                    badge.giftTop, badge.giftBottom, android.graphics.Shader.TileMode.CLAMP));
-            float r = side * 0.28f;
-            canvas.drawRoundRect(rect, r, r, paint);
-            paint.setShader(null);
-            if (bitmap != null) {
-                float pad = side * 0.1f;
-                float bw = bitmap.getWidth(), bh = bitmap.getHeight();
-                float fit = Math.min((side - pad * 2) / bw, (side - pad * 2) / bh);
-                float dw = bw * fit, dh = bh * fit;
-                into.set(Math.round(rect.centerX() - dw / 2), Math.round(rect.centerY() - dh / 2), Math.round(rect.centerX() + dw / 2), Math.round(rect.centerY() + dh / 2));
-                canvas.drawBitmap(bitmap, null, into, paint);
-            }
-        }
-
-        @Override
-        public int getIntrinsicWidth() {
-            return 96;
-        }
-
-        @Override
-        public int getIntrinsicHeight() {
-            return 96;
-        }
-
-        @Override
-        public void setAlpha(int alpha) {
-            paint.setAlpha(alpha);
-        }
-
-        @Override
-        public void setColorFilter(android.graphics.ColorFilter filter) {
-        }
-
-        @Override
-        public int getOpacity() {
-            return android.graphics.PixelFormat.TRANSLUCENT;
-        }
-    }
-
-    static Drawable gift(android.content.Context context, Badges.Badge badge) {
-        Bitmap bitmap = badge.image.length() == 0 ? null : Badges.picture(context, badge.image);
-        return new GiftPicture(badge, bitmap);
-    }
-
     static Drawable large(View view, Badges.Badge badge) {
-        if (badge.gift != null) return gift(view.getContext(), badge);
         try {
             Bitmap bitmap = badge.image.length() == 0
                     ? null : Badges.picture(view.getContext(), badge.image);
@@ -580,9 +487,7 @@ public final class Badge {
                 ? null : Badges.picture(view.getContext(), badge.image);
 
         Drawable drawable;
-        if (badge.gift != null) {
-            drawable = new GiftPicture(badge, bitmap);
-        } else if (bitmap != null) {
+        if (bitmap != null) {
             drawable = new BitmapDrawable(bitmap);
             if (badge.colour != 0) drawable.setColorFilter(badge.colour, PorterDuff.Mode.SRC_IN);
         } else {
@@ -826,25 +731,7 @@ public final class Badge {
 
         @Override
         public void onClick(View widget) {
-            if (Version.TEST || Version.LITE) android.util.Log.i("CabbitTok", "badge: tapped, in " + widget.getContext());
-            if (badge.gift != null) {
-                android.app.Activity activity = null;
-                for (android.content.Context c = widget.getContext(); c != null; c = c instanceof android.content.ContextWrapper ? ((android.content.ContextWrapper) c).getBaseContext() : null) {
-                    if (c instanceof android.app.Activity) {
-                        activity = (android.app.Activity) c;
-                        break;
-                    }
-                    if (!(c instanceof android.content.ContextWrapper)) break;
-                }
-                if (activity == null) activity = Watch.here();
-                if (activity != null) {
-                    final android.app.Activity at = activity;
-                    final Presents.One one = Presents.read(badge.gift);
-                    final String me = Account.id();
-                    Presents.loadKinds(false, () -> GiftSheets.details(at, one, me != null && me.equals(one.owner), null));
-                    return;
-                }
-            }
+            if (Version.LITE) android.util.Log.i("CabbitTok", "badge: tapped, in " + widget.getContext());
             String head = badge.title != null && badge.title.length() > 0
                     ? badge.title : "CabbitTok";
             Popup.show(widget.getContext(), head, badge.text, badge.button,
@@ -913,7 +800,7 @@ public final class Badge {
             int action = event.getAction();
             if (action == MotionEvent.ACTION_DOWN) {
                 pressed = span(v, event) != null;
-                if (Version.TEST || Version.LITE) android.util.Log.i("CabbitTok", "badge: a touch on a name, on the badge: " + pressed);
+                if (Version.LITE) android.util.Log.i("CabbitTok", "badge: a touch on a name, on the badge: " + pressed);
                 return pressed;
             }
             if (!pressed) return false;

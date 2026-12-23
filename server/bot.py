@@ -32,13 +32,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 
 import badges as service
-import chatter
-import giveaway
-import gram
-import margyai
 import panel
-import patcher
-import mc
 import tiktok
 
 TOKEN_FILE = os.path.join(HERE, "bot.txt")
@@ -50,7 +44,6 @@ SITE = "https://margy.narez.xyz"
 OWNER = 7826361017
 
 API = "https://api.telegram.org/bot%s/%s"
-AI = None
 
 BROWSER = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"
            " (KHTML, like Gecko) Chrome/124.0 Safari/537.36")
@@ -67,17 +60,10 @@ bot_token = token
 # ---------------------------------------------------------------- the store
 
 def prepare():
-    global AI
     service.prepare()
-    chatter.prepare()
     db = service.connect()
     db.commit()
     db.close()
-    AI = margyai.Assistant(OWNER, call, myself, lambda chat: chatter.switch(chat, False),
-                          image_loader=lambda ref: margyai.telegram_image(ref, call, token),
-                          uploader=upload)
-    AI.start()
-    giveaway.start(call)
 
 
 def badges_of(uid):
@@ -457,17 +443,9 @@ def known_face(url):
 HELP = (
     "<b>MargyT</b>\n\n"
     "<b>профиль</b> &lt;ник в тиктоке или айди&gt; — ник, аватарка и значки\n"
-    "<b>иконка</b> — пришли картинку документом и свой айди, попадёт владельцу\n"
-    "<b>/mc</b> &lt;ник&gt; — привязать ник в Minecraft для сервера MargyCraft\n"
-    "<b>/chatter</b> — болталка для групп: запоминает слова чата и иногда встревает, включают админы\n\n"
-    "<b>/margyai</b> — ИИ-помощник Margy. Настройки только для Нарезанного: "
-    "<code>/setchat</code> выбирает группу, <code>/margyai on</code> включает, <code>/margyai off</code> выключает.\n\n"
+    "<b>иконка</b> — пришли картинку документом и свой айди, попадёт владельцу\n\n"
     "В любом чате можно написать <code>@%s ник</code> — покажет то же самое."
 )
-
-
-#: private chats the bot has asked for a Minecraft name, and when
-ASKING = {}
 
 
 def on_callback(cb):
@@ -501,11 +479,6 @@ def handle(update):
         return on_callback(update["callback_query"])
     if "inline_query" in update:
         return inline(update["inline_query"])
-    if "my_chat_member" in update:
-        room = giveaway.joined(update["my_chat_member"])
-        if room:
-            say(OWNER, "Розыгрыши теперь в канале «%s»." % html.escape(room.get("title") or str(room["id"])))
-        return
 
     message = update.get("message") or update.get("channel_post")
     if not message:
@@ -518,23 +491,6 @@ def handle(update):
     from_who = message.get("from") or {}
     text = (message.get("text") or message.get("caption") or "").strip()
     low = text.lower()
-    if message["chat"].get("type") == "private" and from_who.get("id"):
-        if low.startswith("/start ga_"):
-            return giveaway.join(say, chat, from_who["id"], from_who.get("first_name") or from_who.get("username") or "",
-                                 text.split("ga_", 1)[1].strip())
-        if re.match(r"^/(ga|gachannel)(@\w+)?(\s|$)", low):
-            return giveaway.command(call, say, myself().get("username", "margy_app"), chat, from_who["id"], text)
-    # Margy Gram quietly hands over a banner or a gradient. The command is
-    # removed at once: it is plumbing, not a conversation, and nobody else
-    # (the AI included) should answer it.
-    # bot_token, not token(): further down this function has its own local
-    # called token, and Python then treats every token here as that local
-    if low.startswith("/gram_") and gram.command(message, call, bot_token()):
-        call("deleteMessage", chat_id=chat, message_id=message["message_id"])
-        return
-    if AI is not None and AI.command(message, text):
-        return
-
     # A picture is an offered icon only where it can be nothing else: in a
     # private chat, or with the word in the caption. In a group every photo
     # anybody posts is not an offer, and answering each one with instructions
@@ -542,73 +498,9 @@ def handle(update):
     if message.get("document") or message.get("photo"):
         icon_caption = low.startswith(("иконка", "icon")) or (
             message["chat"].get("type") == "private" and re.fullmatch(r"\d{6,24}", text))
-        if AI is not None and not icon_caption and AI.hear(message):
-            return
         private = (message["chat"].get("type") == "private")
         if private or low.startswith("иконка") or low.startswith("icon"):
             return offered(message, chat, from_who, text)
-        return
-
-    # Somebody signing in to the patcher app: it opened the bot with a
-    # one-time code, and pressing Start is how the code learns who they are.
-    if low.startswith("/start p_") or low.startswith("/start id_"):
-        is_id = low.startswith("/start id_")
-        code = text.split("id_" if is_id else "p_", 1)[1].strip()
-        name = from_who.get("first_name") or from_who.get("username") or ""
-        if from_who.get("id") and patcher.claim(code, from_who["id"], name):
-            return say(chat, "Готово. Возвращайся в <b>%s</b>." % ("Margy ID" if is_id else "Margy"))
-        return say(chat, "Этот вход уже не действует. Нажми «Войти через Telegram» ещё раз.")
-
-    # MargyCraft: a player ties the name they play under to this Telegram account, once, from
-    # a phone if that is what they have. Only in a private chat, and a bare message is a name
-    # only straight after being asked for one.
-    if message["chat"].get("type") == "private" and from_who.get("id"):
-        word = low.split()[0].split("@")[0] if low else ""
-        rest = text.split(None, 1)[1].strip() if len(text.split(None, 1)) > 1 else ""
-        who, first = from_who["id"], from_who.get("first_name") or from_who.get("username") or ""
-        if word in ("/mc", "/minecraft"):
-            if rest:
-                ASKING.pop(chat, None)
-                return say(chat, mc.bind(who, first, rest))
-            ASKING[chat] = time.time()
-            return say(chat, mc.mine(who) + "\n\nЧтобы привязать ник, пришли его следующим сообщением.")
-        if word == "/mcdel":
-            return say(chat, mc.unbind(who, rest))
-        asked = ASKING.get(chat)
-        if asked and time.time() - asked < 180 and text and not text.startswith("/"):
-            ASKING.pop(chat, None)
-            return say(chat, mc.bind(who, first, text))
-
-    # Somebody opened the link a MargyCraft player was given: pressing Start tells us
-    # who they are, and the answer is the code to type in the game.
-    if low.startswith("/start m_"):
-        token = text.split("m_", 1)[1].strip()
-        if from_who.get("id"):
-            return say(chat, mc.claim(token, from_who["id"], from_who.get("first_name") or from_who.get("username") or ""))
-        return
-
-    # The owner says which group is the supporters' one, from inside it.
-    if low.split("@")[0] == "/supporters":
-        # An admin who posts as the group itself has no name to be known by,
-        # and saying nothing left the owner guessing why nothing happened.
-        if message.get("sender_chat") or from_who.get("id") == 1087968824:
-            return say(chat, "Напиши это от своего имени, не анонимно: "
-                             "я должен видеть, что это владелец.")
-        if from_who.get("id") != OWNER:
-            return
-        if message["chat"].get("type") == "private":
-            return say(chat, "Напиши это в группе поддержавших, куда я добавлен.")
-        patcher.set_group(chat)
-        return say(chat, "Запомнил: это группа поддержавших.")
-
-    group = message["chat"].get("type") in ("group", "supergroup")
-    if group and low and low.split()[0].split("@")[0] == "/chatter":
-        return chatter_command(message, chat, from_who, text)
-
-    # Keep the short legacy lookup/icon shortcuts, but send ordinary questions
-    # (including a bug described as "профиль в Margy Chat ...") to the AI.
-    shortcut = low.startswith("иконка") or (low.startswith("профиль") and len(text.split()) <= 2)
-    if AI is not None and not shortcut and AI.hear(message):
         return
 
     if low in ("/start", "/help", "помощь"):
@@ -632,17 +524,6 @@ def handle(update):
         return say(chat, "Пришли картинку <b>документом</b>, а в подписи — "
                          "свой айди в тиктоке.")
 
-    # Anything else said in a group goes to the chatterbox, which does nothing
-    # there until an admin switches it on.
-    if (message["chat"].get("type") in ("group", "supergroup") and text and not text.startswith("/")
-            and not from_who.get("is_bot")):
-        me = myself()
-        replied = (message.get("reply_to_message") or {}).get("from") or {}
-        spoken_to = replied.get("id") == me.get("id") or ("@" + me.get("username", "-")).lower() in low
-        remark = chatter.hear(chat, text, spoken_to)
-        if remark:
-            return say(chat, html.escape(remark), message["message_id"] if spoken_to else None)
-
 
 _me = {}
 
@@ -652,59 +533,6 @@ def myself():
     if not _me:
         _me.update(call("getMe").get("result", {}))
     return _me
-
-
-def admin(chat, message, from_who):
-    """Whether whoever wrote [message] runs [chat]: its admins, an admin writing as the chat, or the owner."""
-    if from_who.get("id") == OWNER:
-        return True
-    if (message.get("sender_chat") or {}).get("id") == chat:
-        return True
-    member = call("getChatMember", chat_id=chat, user_id=from_who.get("id")).get("result", {})
-    return member.get("status") in ("creator", "administrator")
-
-
-CHATTER_HELP = ("Болталка: запоминаю, что пишут в этом чате, и иногда встреваю фразой из этих же слов. "
-                "Это не нейросеть, просто цепочки слов.\n\n"
-                "<code>/chatter on</code> включить\n<code>/chatter off</code> выключить, память остаётся\n"
-                "<code>/chatter forget</code> стереть всё, что запомнил\n"
-                "<code>/chatter 15</code> как часто встревать, от 1 до 50 процентов\n\n"
-                "Ответь на моё сообщение или упомяни меня, и я отвечу всегда.")
-
-
-def chatter_command(message, chat, from_who, text):
-    parts = text.split()
-    what = parts[1].lower() if len(parts) > 1 else ""
-    on, chance, links = chatter.state(chat)
-    if not what:
-        return say(chat, "Болталка <b>%s</b>, знаю %d связок слов, встреваю примерно в %d%% сообщений.\n\n%s"
-                   % ("включена" if on else "выключена", links, chance, CHATTER_HELP), message["message_id"])
-    if not admin(chat, message, from_who):
-        return say(chat, "Включать и настраивать болталку могут только админы чата.", message["message_id"])
-    if what in ("on", "вкл"):
-        if AI is not None and AI.active_for(chat):
-            return say(chat, "Здесь включён Margy AI. Сначала Нарезанный должен выключить его "
-                             "командой <code>/margyai off</code>.", message["message_id"])
-        chatter.switch(chat, True)
-        note = ""
-        # with privacy mode on and no admin rights a bot sees only commands and replies to it
-        if not myself().get("can_read_all_group_messages"):
-            member = call("getChatMember", chat_id=chat, user_id=myself().get("id")).get("result", {})
-            if member.get("status") != "administrator":
-                note = "\n\nЧтобы я видел все сообщения, а не только команды, сделайте меня админом чата."
-        return say(chat, "Болталка включена. Теперь запоминаю, что тут пишут, и иногда встреваю."
-                   " Выключить: <code>/chatter off</code>." + note, message["message_id"])
-    if what in ("off", "выкл"):
-        chatter.switch(chat, False)
-        return say(chat, "Болталка выключена: не запоминаю и молчу. Память осталась, стереть её: "
-                         "<code>/chatter forget</code>.", message["message_id"])
-    if what in ("forget", "забудь"):
-        chatter.forget(chat)
-        return say(chat, "Стёр всё, что запомнил в этом чате.", message["message_id"])
-    if what.isdigit():
-        return say(chat, "Буду встревать примерно в %d%% сообщений." % chatter.set_chance(chat, int(what)),
-                   message["message_id"])
-    return say(chat, CHATTER_HELP, message["message_id"])
 
 
 def offered(message, chat, from_who, caption):
@@ -795,7 +623,7 @@ def main():
     offset = 0
     while True:
         answer = call("getUpdates", offset=offset, timeout=50,
-                      allowed_updates=["message", "inline_query", "callback_query", "my_chat_member"])
+                      allowed_updates=["message", "inline_query", "callback_query"])
         for update in answer.get("result", []):
             offset = update["update_id"] + 1
             ROOM.acquire()

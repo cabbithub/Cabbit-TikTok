@@ -2145,20 +2145,6 @@ MODEL_SOURCES += [
 RECALL_TARGET = "Lcat/narezany/margyt/Recalled;->arrived(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/String;Ljava/lang/Object;)V"
 RECALL_LABEL = "native recall"
 
-FRAMES = "Lcat/narezany/margyt/Frames;"
-IMAGE_LOADER = "Lcom/bytedance/lighten/loader/FrescoImageLoaderImpl;"
-IMAGE_DISPLAY = ".method public display(LX/08te;)V"
-FRAME_LABEL = "native avatar frame"
-FRAME_HOOK = "    invoke-static {p1}, %s->display(Ljava/lang/Object;)V\n" % FRAMES
-
-# A contact in the messages has its avatar on a model of its own, read through these owners.
-for owner in ("Lcom/ss/android/ugc/aweme/im/contacts/api/model/IMUser;",
-              "Lcom/ss/android/ugc/aweme/im/contacts/api/model/IMContact;",
-              "Lcom/ss/android/ugc/aweme/im/common/model/BaseContact;"):
-    MODEL_SOURCES.append((owner, ("getAvatarThumb", "contact"), "()%s" % URL_MODEL,
-                          "(Ljava/lang/Object;)%s" % URL_MODEL, FRAMES))
-
-
 def rewrite_recall(root: str, dex: Optional[bytes] = None) -> Dict[str, int]:
     """Send the recall updater's one call that marks a message to the mod."""
     if dex is not None and not defines(dex, RECALL_UPDATER):
@@ -2173,28 +2159,6 @@ def rewrite_recall(root: str, dex: Optional[bytes] = None) -> Dict[str, int]:
         with open(path, "w", encoding="utf-8") as handle:
             handle.write(changed)
     return {RECALL_LABEL: hits} if hits else {}
-
-
-def rewrite_frames(root: str, dex: Optional[bytes] = None) -> Dict[str, int]:
-    """Show the mod every picture the image loader is about to put in a view."""
-    if dex is not None and not defines(dex, IMAGE_LOADER):
-        return {}
-    path = _class_file(root, IMAGE_LOADER)
-    if not path or not os.path.isfile(path):
-        return {}
-    with open(path, encoding="utf-8") as handle:
-        text = handle.read()
-    at = text.find(IMAGE_DISPLAY)
-    if at < 0 or FRAMES in text:
-        return {}
-    registers = re.compile(r"(?m)^    \.(registers|locals) \d+\n")
-    found = registers.search(text, at)
-    if not found:
-        return {}
-    changed = text[:found.end()] + "\n" + FRAME_HOOK + text[found.end():]
-    with open(path, "w", encoding="utf-8") as handle:
-        handle.write(changed)
-    return {FRAME_LABEL: 1}
 
 
 def touches_a_model(dex: bytes) -> bool:
@@ -2439,7 +2403,7 @@ def interesting(dex: bytes, literals: Optional[Dict[str, str]] = None) -> bool:
     if GC_BLOCKER_SWITCH.encode() in dex:
         return True
     if (defines(dex, PLAYER_CONFIG) or defines(dex, SETTINGS_ROWS) or defines(dex, SETTINGS_GROUP)
-            or defines(dex, STARTER) or defines(dex, RECALL_UPDATER) or defines(dex, IMAGE_LOADER)):
+            or defines(dex, STARTER) or defines(dex, RECALL_UPDATER)):
         return True
     if opens_the_menu(dex) or defines(dex, URL_DISPATCHER):
         return True
@@ -2738,7 +2702,6 @@ def rewrite_targets() -> List[str]:
     out = ["%s->accent()I" % ACCENT]
     out.extend(port_targets())
     out.append(RECALL_TARGET)
-    out.append("%s->display(Ljava/lang/Object;)V" % FRAMES)
     out.append("%s->setAnimation(Ljava/lang/Object;Ljava/lang/String;)V" % ACCENT)
     for name, _original, replacement in TARGETS:
         out.append("%s->%s%s" % (REGION, name, replacement))
@@ -2968,7 +2931,6 @@ def rewrite_everything(root: str, literals: Optional[Dict[str, str]] = None,
         counts.update(rewrite_loading(root))
     counts.update(rewrite_cards(root))
     counts.update(rewrite_recall(root, dex))
-    counts.update(rewrite_frames(root, dex))
     if dex is None or b"setPrimaryClip" in dex:
         counts.update(rewrite_clipboard(root))
     return counts

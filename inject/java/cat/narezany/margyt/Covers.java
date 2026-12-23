@@ -78,7 +78,7 @@ final class Covers {
         Net.away("cover", () -> {
             Bitmap picture = null;
             try {
-                byte[] raw = url.startsWith(Badges.SERVER) ? Net.bytes(url) : fetch(url);
+                byte[] raw = url.startsWith("https://raw.githubusercontent.com/") ? Net.bytes(url) : fetch(url);
                 if (raw == null) throw new IllegalStateException("no picture");
                 BitmapFactory.Options size = new BitmapFactory.Options();
                 size.inJustDecodeBounds = true;

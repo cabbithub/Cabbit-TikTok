@@ -15,15 +15,12 @@ public final class PlayerTools {
   try{
    Object playing=NativeRead.get(controller,"LLJJLIIIJLLLLLLLZ");String next=NativeRead.aid(playing);if(next.length()==0 || eventAid==null || !next.equals(eventAid))return;
    post=new WeakReference<Object>(playing);
-   try{Coins.video(next,playing);}catch(Throwable ignored){}
    Object manager=NativeRead.get(controller,"getPlayerManager");if(manager==null)return;
    current=new WeakReference<Object>(manager);
    VideoResume.playing(next,manager);
    AdWords.playing(controller,playing,next,manager);
-   if(next.equals(aid)){SponsorBlock.playing(next);return;}
+   if(next.equals(aid))return;
    aid=next;cancelSmooth();
-   VideoStats.report(playing);
-   SponsorBlock.playing(next);
   }catch(Throwable error){Diary.note("default speed: "+error);}
  }
  static void accountChanged(){aid="";current=new WeakReference<Object>(null);cancelSmooth();}
@@ -34,7 +31,7 @@ public final class PlayerTools {
  public static void heard(Object controller,String eventAid){
   if(eventAid==null||eventAid.length()==0)return;
   if(android.os.Looper.myLooper()!=android.os.Looper.getMainLooper()){handler.post(()->heard(controller,eventAid));return;}
-  if(eventAid.equals(aid)&&current.get()!=null){SponsorBlock.playing(eventAid);return;}
+  if(eventAid.equals(aid)&&current.get()!=null)return;
   resumed(controller,eventAid);
  }
  /** For the skipping of adverts: the player of the video playing, which video it is, where it is and how long. */

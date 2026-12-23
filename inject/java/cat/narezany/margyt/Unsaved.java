@@ -25,7 +25,7 @@ import java.util.Set;
  *
  * Two things cannot be read back out of the preferences, and both are settled
  * on the side of asking for the restart. A change that moved nothing here was
- * kept somewhere else -- a font file, a plugin -- and nothing here can tell
+ * kept somewhere else -- a font file, a backup -- and nothing here can tell
  * whether it was undone. And a key that was not there at the start has no
  * value to go back to; for a switch the first value written is the opposite
  * of what it showed, so that much is worked out, and for anything else it is

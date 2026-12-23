@@ -81,11 +81,11 @@ public final class Lag {
 
     /**
      * Whether the app's stalls and frames are watched at all. The watcher wakes twenty times a
-     * second and every frame is timed, which a phone pays for in battery: so only in a test build,
-     * in developer mode, or when switched on for a report.
+     * second and every frame is timed, which a phone pays for in battery: so only in a profiling
+     * build, in developer mode, or when switched on for a report.
      */
     static boolean wanted() {
-        if (Version.TEST || Version.PROFILE || DevMode.isOn()) return true;
+        if (Version.PROFILE || DevMode.isOn()) return true;
         try {
             return AccountAppearance.prefs(Margy.context()).getBoolean(KEY, false);
         } catch (Throwable ignored) {
@@ -145,13 +145,13 @@ public final class Lag {
         }
     }
 
-    // ---------------------------------------------- a test build's profile
+    // ---------------------------------------------- a profiling build's profile
 
     private static final java.util.HashMap<String, int[]> BUSY_IN = new java.util.HashMap<String, int[]>();
     private static int samples, busy, ours;
 
     /**
-     * In a test build only: what the main thread is doing whenever the watcher
+     * In a profiling build only: what the main thread is doing whenever the watcher
      * looks, stalled or not. Twenty looks a second for a few minutes is a fair
      * picture of where its time goes, and how much of that is the mod's.
      */
@@ -211,13 +211,8 @@ public final class Lag {
             if (seen < took / (LOOK * 4)) return;
             String where = where(stack);
             if (where.length() == 0) return;
-            // A plugin's code first: it is called from the app's own machinery
-            // as often as from the mod's, and whoever reads the report wants
-            // to know the stall was a plugin's before knowing where in it.
-            String plugin = plugin(stack);
             String mine = mine(stack);
-            TALLY.stall(plugin != null ? "plugin " + plugin : mine != null ? mine : brief(where), where, took);
-            if (plugin != null) charge(plugin, took);
+            TALLY.stall(mine != null ? mine : brief(where), where, took);
             if (took > worst) worst = took;
             if (took >= BAD && told < ENOUGH) {
                 told++;
@@ -307,49 +302,6 @@ public final class Lag {
 
     private static final long BEGAN = SystemClock.elapsedRealtime();
 
-    /** The plugin whose code is nearest the top of a stack, or null when no plugin's is in it. */
-    static String plugin(StackTraceElement[] stack) {
-        if (stack == null) return null;
-        for (StackTraceElement frame : stack) {
-            String owner = Plugins.owner(frame.getClassName());
-            if (owner != null) return owner;
-        }
-        return null;
-    }
-
-    private static final java.util.HashMap<String, long[]> PLUGIN_COST = new java.util.HashMap<String, long[]>();
-    /** Past this much stalling in one run a plugin is named in the diary. */
-    private static final long TOO_MUCH = 3000L;
-
-    private static void charge(String plugin, long took) {
-        boolean say = false;
-        synchronized (PLUGIN_COST) {
-            long[] cost = PLUGIN_COST.get(plugin);
-            if (cost == null) {
-                cost = new long[2];
-                PLUGIN_COST.put(plugin, cost);
-            }
-            say = cost[0] < TOO_MUCH && cost[0] + took >= TOO_MUCH;
-            cost[0] += took;
-            cost[1]++;
-        }
-        if (say) Diary.note("lag: plugin " + plugin + " has stalled the app for " + TOO_MUCH / 1000 + " s this run");
-    }
-
-    /** How long a plugin has kept the app from drawing this run, in milliseconds. */
-    static long cost(String plugin) {
-        synchronized (PLUGIN_COST) {
-            for (java.util.Map.Entry<String, long[]> one : PLUGIN_COST.entrySet()) {
-                // two plugins that share a package are charged together
-                if (one.getKey().equals(plugin) || one.getKey().contains(plugin + " / ") || one.getKey().endsWith(" / " + plugin)) {
-                    return one.getValue()[0];
-                }
-            }
-            return 0L;
-        }
-    }
-
-    /** The mod's own first frame in a stack, or null when it has none. */
     /** The mod's outermost frame: the hook or listener TikTok called into. */
     static String outermost(StackTraceElement[] stack) {
         String found = null;

@@ -100,7 +100,6 @@ final class ProfileMd3 {
             if (child.getTag(ACTIONS) != null) actions = child;
             else if (ProfileChips.own(child)) ownTools = child;
             else if (head == null && (ProfileHead.isHeader(child) || child.findViewById(headId) != null)) head = child;
-            else if (ProfileVerdict.plate(child)) plates.add(child);
             else if (child == tools || child == bio) { /* identified by the native component */ }
             else if (bio == null && collegeId != 0 && child.findViewById(collegeId) != null) bio = child;
             else if (theirs == null && buttons(child)) theirs = child;
@@ -668,7 +667,6 @@ final class ProfileMd3 {
                 ProfileChips.restore(scroll);
                 if (scroll != child) giveBack(scroll);
             }
-            if (ProfileVerdict.plate(child)) child.setVisibility(View.VISIBLE);
         }
     }
 }

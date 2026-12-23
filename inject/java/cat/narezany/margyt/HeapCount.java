@@ -138,6 +138,5 @@ final class HeapCount {
         out.put("counts", top);
         last = out;
         Diary.note("heap count: " + out);
-        if (Version.TEST) android.util.Log.i("CabbitTok", "heap count: " + out);
     }
 }

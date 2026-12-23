@@ -148,13 +148,11 @@ public final class Accent {
      * Where a rewritten constant lands.
      *
      * `const v1, -0x1d3ab` in TikTok's bytecode becomes a call to this, so it
-     * is the accent as chosen -- and then whatever the plugins make of it.
-     * `colour()` itself stays plain: it is what the mod paints its own screen
-     * with, and a plugin recolouring the settings it is being configured from
-     * would be a poor joke.
+     * is the accent as chosen. `colour()` itself stays plain: it is what the
+     * mod paints its own screen with.
      */
     public static int accent() {
-        return Plugins.colour(colour());
+        return colour();
     }
 
     public static void set(int colour) {
@@ -208,7 +206,7 @@ public final class Accent {
         int translated;
         if(colour!=0 && (int)(pair>>>32)==colour)translated=(int)pair;
         else {translated=translate(colour);table.set(index,((long)colour<<32)|(translated&0xFFFFFFFFL));}
-        int out = Plugins.colour(translated);
+        int out = translated;
         memo = ((long) colour << 32) | (out & 0xFFFFFFFFL);
         return out;
     }

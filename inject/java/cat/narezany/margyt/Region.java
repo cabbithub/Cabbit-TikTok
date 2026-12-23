@@ -18,8 +18,7 @@ import android.telephony.TelephonyManager;
  * the app exactly as it was, down to the exception the real call would have
  * thrown.
  *
- * The answer passes through the plugins on its way out, so a plugin can say
- * something else about where the phone is without touching the call sites.
+
  */
 public final class Region {
 
@@ -29,42 +28,42 @@ public final class Region {
         String answer = !Margy.active()
                 ? (tm == null ? "" : tm.getSimCountryIso())
                 : Margy.current()[Margy.ISO];
-        return Plugins.region("sim_country", answer);
+        return answer;
     }
 
     public static String getNetworkCountryIso(TelephonyManager tm) {
         String answer = !Margy.active()
                 ? (tm == null ? "" : tm.getNetworkCountryIso())
                 : Margy.current()[Margy.ISO];
-        return Plugins.region("network_country", answer);
+        return answer;
     }
 
     public static String getSimOperator(TelephonyManager tm) {
         String answer = !Margy.active()
                 ? (tm == null ? "" : tm.getSimOperator())
                 : Margy.current()[Margy.MCCMNC];
-        return Plugins.region("sim_operator", answer);
+        return answer;
     }
 
     public static String getNetworkOperator(TelephonyManager tm) {
         String answer = !Margy.active()
                 ? (tm == null ? "" : tm.getNetworkOperator())
                 : Margy.current()[Margy.MCCMNC];
-        return Plugins.region("network_operator", answer);
+        return answer;
     }
 
     public static String getSimOperatorName(TelephonyManager tm) {
         String answer = !Margy.active()
                 ? (tm == null ? "" : tm.getSimOperatorName())
                 : Margy.current()[Margy.CARRIER];
-        return Plugins.region("sim_operator_name", answer);
+        return answer;
     }
 
     public static String getNetworkOperatorName(TelephonyManager tm) {
         String answer = !Margy.active()
                 ? (tm == null ? "" : tm.getNetworkOperatorName())
                 : Margy.current()[Margy.CARRIER];
-        return Plugins.region("network_operator_name", answer);
+        return answer;
     }
 
     /**

@@ -9,49 +9,62 @@ import android.os.Looper;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
+import java.io.ByteArrayOutputStream;
 import java.io.File;
+import java.io.InputStream;
+import java.security.MessageDigest;
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.regex.Pattern;
 
 /**
  * The badges, and where they come from.
  *
- * They used to be one account and one picture, written into the code, which
- * meant a new badge was a new build of the mod for everybody. Now they are a
- * file in the repository -- `badges.json` -- read when the app starts and
- * again every five minutes. Adding a badge is editing that file.
+ * The list is `badges.json` in the repository and the pictures live beside it
+ * under `badges/`, as ordinary PNG or JPG files. The app fetches both from
+ * GitHub's raw host and keeps a copy on disk; a seed copy of the same files
+ * travels inside the apk so the badges work on the very first start with no
+ * network at all.
  *
- * What arrives is kept on disk as well, so the badge is there on the next
- * start before the network has answered, and stays there if the server is not
- * reachable at all. Nothing waits on the network: the first draw uses whatever
- * is already known, and a refresh that finds something new simply applies from
- * then on.
+ * Everything arriving from the network is checked before it is used: the URL
+ * must be HTTPS on raw.githubusercontent.com, the manifest and each picture
+ * are bounded in size, picture names stay under `badges/`, pictures have
+ * bounded dimensions, and a picture must match the sha256 written in the
+ * manifest. A file that fails any check is ignored or dropped.
  *
- * Pictures named by a badge are fetched the same way and cached beside the
- * file, by a name made from the path, so the same picture is never fetched
- * twice.
+ * Pictures are cached beside the manifest, by the hash of their content, so
+ * the same picture is never fetched twice and an updated picture is never
+ * confused with an old one.
  */
 public final class Badges {
 
     private Badges() {}
 
-    /**
-     * Where the badges live now.
-     *
-     * They used to be a file in the repository, which worked and cost nothing
-     * and had two limits worth leaving it for: granting one meant a commit,
-     * and nobody could decide anything about their own. So there is a small
-     * service instead, and it answers with the same shape the file had.
-     */
-    public static final String SERVER = "https://cabbittok-badges-default-rtdb.europe-west1.firebasedatabase.app";
+    public static final String REPO = "https://github.com/cabbithub/Cabbit-TikTok";
+    public static final String RAW_BASE =
+            "https://raw.githubusercontent.com/cabbithub/Cabbit-TikTok/main/";
+    private static final String RAW_HOST = "raw.githubusercontent.com";
+    private static final String MANIFEST_PATH = "badges.json";
 
-    private static final String SOURCE = SERVER + "/badges";
-    private static final String FILES = SERVER + "/icon/";
+    private static final int MAX_MANIFEST = 64 * 1024;
+    private static final int MAX_IMAGE = 512 * 1024;
+    private static final int MIN_SIDE = 8;
+    private static final int MAX_SIDE = 512;
 
     private static final long EVERY = 2 * 60 * 1000L;
+    private static final long AGAIN = 60000;
 
-    /** One badge, as the file describes it. */
+    private static final Pattern BADGE_ID = Pattern.compile("[A-Za-z0-9_-]{1,32}");
+    private static final Pattern IMAGE_PATH =
+            Pattern.compile("badges/[A-Za-z0-9][A-Za-z0-9_.-]{0,63}\\.(?:png|jpg|jpeg)");
+    private static final Pattern SHA256 = Pattern.compile("[0-9a-f]{64}");
+
+    /** One badge, as the manifest describes it. */
     public static final class Badge {
         public final String id;
         public final String image;
@@ -59,8 +72,6 @@ public final class Badges {
         public final String title;
         public final String text;
         public final String button;
-        JSONObject gift;
-        int giftTop, giftBottom;
 
         Badge(String id, String image, int colour, String title, String text, String button) {
             this.id = id;
@@ -72,7 +83,23 @@ public final class Badges {
         }
     }
 
-public static final String KEY = "badges_on";
+    /** What the manifest promises about one picture. */
+    private static final class Picture {
+        final String path, sha256, extension;
+        final int bytes, width, height;
+
+        Picture(String path, String sha256, int bytes, int width, int height) {
+            this.path = path;
+            this.sha256 = sha256;
+            this.bytes = bytes;
+            this.width = width;
+            this.height = height;
+            int dot = path.lastIndexOf('.');
+            extension = dot < 0 ? "" : path.substring(dot + 1).toLowerCase(Locale.ROOT);
+        }
+    }
+
+    public static final String KEY = "badges_on";
 
     private static volatile Boolean cached;
 
@@ -80,10 +107,10 @@ public static final String KEY = "badges_on";
         Boolean known = cached;
         if (known != null) return known;
         try {
-            android.content.Context context = Margy.context();
+            Context context = Margy.context();
             if (context == null) return true;  // on until there is somewhere to read from
-            boolean on = context.getSharedPreferences(Margy.PREFS,
-                    android.content.Context.MODE_PRIVATE).getBoolean(KEY, true);
+            boolean on = context.getSharedPreferences(Margy.PREFS, Context.MODE_PRIVATE)
+                    .getBoolean(KEY, true);
             cached = on;
             return on;
         } catch (Throwable ignored) {
@@ -94,76 +121,34 @@ public static final String KEY = "badges_on";
     public static void setEnabled(boolean enabled) {
         cached = enabled;
         try {
-            android.content.Context context = Margy.context();
+            Context context = Margy.context();
             if (context == null) return;
-            context.getSharedPreferences(Margy.PREFS, android.content.Context.MODE_PRIVATE)
+            context.getSharedPreferences(Margy.PREFS, Context.MODE_PRIVATE)
                     .edit().putBoolean(KEY, enabled).apply();
         } catch (Throwable ignored) {
         }
     }
 
-    /**
-     * uid -> every badge that account has, in the order the file lists them.
-     * Replaced wholesale on a refresh, never edited in place.
-     */
-    private static volatile Map<String, Badge[]> known = new HashMap<String, Badge[]>();
+    /** uid -> every badge that account has, in the order the manifest lists them. */
+    private static volatile Map<String, Badge[]> known =
+            Collections.<String, Badge[]>emptyMap();
 
-    /**
-     * The same badges by number, because a name has to carry which one it has.
-     *
-     * The mark left on a name is a single character, and there is nothing else
-     * about it that says whose badge it is -- the view that draws it never sees
-     * the account. So the character *is* the number: the first badge is
-     * U+E000, the second U+E001, and the list here says which is which. They
-     * are private-use codepoints, so nothing else can collide with them, and
-     * the numbering only has to hold for as long as the app is running.
-     */
+    /** The same badges by number, because a name has to carry which one it has. */
     private static volatile Badge[] numbered = new Badge[0];
 
-    /** What the administration says about an account: good or not, and why. */
-    static final class Verdict {
-        final boolean good;
-        final String reason;
-        Verdict(boolean good, String reason) { this.good = good; this.reason = reason; }
-    }
+    /** Every picture path the current manifest names, and what it promises. */
+    private static volatile Map<String, Picture> picturesByPath =
+            Collections.<String, Picture>emptyMap();
 
-    private static volatile Map<String, Verdict> verdicts = new HashMap<String, Verdict>();
-
-    /** The mark the administration put on an account, or null. */
-    static Verdict verdict(String uid) {
-        return uid == null ? null : verdicts.get(uid);
-    }
-
-    /**
-     * Where the marks sit in the private-use area -- and it moves every start.
-     *
-     * A mark used to be U+E000 plus the badge's number, the same on every
-     * phone and every run. Which meant anybody could put that character in
-     * their own name and wear somebody else's badge: the drawing code sees a
-     * character, not an account.
-     *
-     * Two things fix that, and this is the second one. The first is that a
-     * name is stripped of every private-use character before the mod adds its
-     * own, so nothing typed into a name survives. This covers everywhere else
-     * -- a comment, a bio, anything that is not a name: the run picks a random
-     * place in the private-use area, so a character copied out of somebody's
-     * screenshot is not a mark on anybody else's phone, and not on the same
-     * phone tomorrow.
-     */
     private static final char FIRST = pick();
 
     private static final int MOST = 64;
 
     private static char pick() {
-        // U+E000..U+F8FF is the private-use area. Room for the badges and for
-        // the gradients, which take the block straight after.
-        int room = 0xF8FF - 0xE000 - MOST - Looks.MOST;
+        // U+E000..U+F8FF is the private-use area. The room kept free is for
+        // every badge the manifest may name at once.
+        int room = 0xF8FF - 0xE000 - MOST;
         return (char) (0xE000 + (int) (Math.random() * room));
-    }
-
-    /** Where the gradient marks begin, next door to the badges. */
-    static char looksFirst() {
-        return (char) (FIRST + MOST);
     }
 
     /** Anything in the private-use area, ours or not. Names are cleared of it. */
@@ -188,7 +173,7 @@ public static final String KEY = "badges_on";
 
     private static volatile Bitmap ownNote;
 
-    /** One badge by the name the server gives it. */
+    /** One badge by the name the manifest gives it. */
     public static Badge byId(String id) {
         for (Badge badge : numbered) {
             if (badge != null && badge.id.equals(id)) return badge;
@@ -196,49 +181,23 @@ public static final String KEY = "badges_on";
         return null;
     }
 
-    /** Every badge the server knows, in its order: what the owner's admin offers to give. */
+    /** Every badge the manifest knows, in its order. */
     static Badge[] all() {
         return numbered.clone();
     }
 
     public static Badge[] of(String uid) {
         if (uid == null) return null;
-        Badge[] held = known.get(uid);
-        if (held != null && held.length > 1 && uid.equals(Account.id())) {
-            java.util.List<Mine.Held> mine = Mine.heldList();
-            if (held == ownFrom && mine == ownBy && ownSorted != null) return ownSorted;
-            if (!mine.isEmpty()) {
-                JSONArray ids = new JSONArray();
-                for (Mine.Held one : mine) if (one.shown) ids.put(one.id);
-                java.util.List<Badge> list = new java.util.ArrayList<>(java.util.Arrays.asList(held));
-                arrange(list, ids);
-                ownFrom = held;
-                ownBy = mine;
-                ownSorted = list.toArray(new Badge[0]);
-                return ownSorted;
-            }
-        }
-        return held;
-    }
-
-    private static volatile Badge[] ownFrom, ownSorted;
-    private static volatile java.util.List<Mine.Held> ownBy;
-
-    private static void arrange(java.util.List<Badge> list, JSONArray ids) {
-        final java.util.Map<String, Integer> rank = new HashMap<>();
-        for (int i = 0; i < ids.length(); i++) rank.put(ids.optString(i), i);
-        java.util.Collections.sort(list, (a, b) -> {
-            Integer x = rank.get(a.id), y = rank.get(b.id);
-            return Integer.compare(x == null ? 9999 : x, y == null ? 9999 : y);
-        });
+        return known.get(uid);
     }
 
     /**
      * The characters that stand for this account's badges, in order.
      *
-     * An account can hold several -- one for supporting the mod, one for
-     * drawing an icon it ships with -- and each is its own character, so each
-     * becomes its own picture and answers its own tap.
+     * The mark left on a name is a single private-use character, and the
+     * character is the badge's number in this run's list. The base of the
+     * range moves every start, so a character copied from a screenshot is not
+     * a mark on anybody else's phone.
      */
     public static String marksFor(String uid) {
         if (!isEnabled()) return "";
@@ -271,38 +230,44 @@ public static final String KEY = "badges_on";
     // ------------------------------------------------------------- keeping up
 
     /**
-     * Read what is on disk, then ask the server -- now and every five minutes.
-     *
-     * Called from the mod's start-up hook, so the first read happens before
-     * TikTok has drawn anything.
+     * Read the cached list (or the seed bundled in the apk), then ask GitHub
+     * for the current one now and every two minutes.
      */
     public static synchronized void start(Context context) {
         if (started) return;
         started = true;
 
-        byte[] cached = Net.read(file(context));
-        if (cached != null) {
-            apply(cached, false);
-            prefetch(context);
-        }
+        Context application = context.getApplicationContext();
+        if (application == null) application = context;
 
+        boolean loaded = false;
+        byte[] cachedJson = Net.read(file(application));
+        if (cachedJson != null) loaded = apply(cachedJson);
+        if (!loaded) {
+            byte[] seed = readStream(asset(application, MANIFEST_PATH), MAX_MANIFEST);
+            if (seed != null) apply(seed);
+        }
+        prefetch(application);
+
+        final Context app = application;
         final Handler handler = new Handler(Looper.getMainLooper());
-        final Context application = context.getApplicationContext();
+        refresh(app);
         handler.post(new Runnable() {
             @Override
             public void run() {
-                // a TikTok put away keeps running for hours: nothing is fetched for a screen nobody sees
-                if (Watch.here() != null) refresh(application);
+                // a TikTok put away keeps running for hours: nothing is fetched
+                // for a screen nobody sees
+                if (Watch.here() != null) refresh(app);
                 handler.postDelayed(this, EVERY);
             }
         });
     }
 
-    /** What the server said last time, so it need not say it again. */
+    /** What GitHub said last time, so it need not say it again. */
     private static volatile String tag;
 
-    /** Ask the server again now, after something of ours changed there. */
-    static void refresh() {
+    /** Ask GitHub again now. */
+    public static void refresh() {
         Context context = Margy.context();
         if (context != null) refresh(context);
     }
@@ -311,32 +276,23 @@ public static final String KEY = "badges_on";
         Net.away("badges", new Runnable() {
             @Override
             public void run() {
-                // The server answers 304 when nothing has changed, which is
-                // most of the time -- so asking every two minutes costs a few
-                // hundred bytes rather than the whole list.
-                Net.Answer said = Net.fetch(SOURCE, tag);
-                if (said == null || said.unchanged) return;
+                String url = rawUrl(MANIFEST_PATH);
+                if (url == null) return;
+                Net.Answer said = Net.fetch(url, tag);
+                if (said == null || said.unchanged || said.body == null) return;
+                if (said.body.length > MAX_MANIFEST) return;
+                if (!apply(said.body)) return;
                 tag = said.tag;
-                if (said.body == null) return;
-                if (apply(said.body, true)) {
-                    Net.save(file(context), said.body);
-                    prefetch(context);
-                    Diary.note("badges: " + known.size() + " accounts, "
-                            + numbered.length + " badges");
-                    told();
-                }
+                Net.save(file(context), said.body);
+                prefetch(context);
+                Diary.note("badges: " + known.size() + " accounts, "
+                        + numbered.length + " badges");
+                told();
             }
         });
     }
 
-    /**
-     * Somebody waiting to hear that the list has arrived.
-     *
-     * The settings screen, and nothing else: it is built from what is known at
-     * the moment it opens, and on the first run after an update what is known
-     * is a file cached before any of this existed. Without this the free badge
-     * would be offered a minute after the screen it is offered on was drawn.
-     */
+    /** Somebody waiting to hear that the list has arrived. */
     private static volatile Runnable waiting;
 
     public static void tell(Runnable then) {
@@ -348,148 +304,111 @@ public static final String KEY = "badges_on";
         if (waiting == then) waiting = null;
     }
 
-    static void tellNow() {
-        told();
-    }
-
     private static void told() {
         final Runnable then = waiting;
         if (then == null) return;
-        new android.os.Handler(android.os.Looper.getMainLooper()).post(then);
+        new Handler(Looper.getMainLooper()).post(then);
     }
 
-    /** When the free badge stops being given out, as the server reckons it. */
-    private static volatile long freeUntil;
-    private static volatile long serverNow;
-    private static volatile long readAt;
-
-    /** Whether the offer is still open, by the server's clock and not ours. */
-    public static boolean freeStillOpen() {
-        if (serverNow <= 0) return false;
-        long since = (android.os.SystemClock.elapsedRealtime() - readAt) / 1000;
-        return serverNow + since < freeUntil;
-    }
-
-    /**
-     * Fetch every badge's picture now rather than when a name needs it.
-     *
-     * A picture asked for while a name is being drawn cannot be waited on --
-     * the badge falls back to the mod's own note and only becomes itself the
-     * next time that view is drawn, which is why badges used to appear a beat
-     * late or not at all on a profile. There are a handful of pictures and
-     * they are cached on disk, so fetching them all at the start costs one
-     * round trip on the first run and nothing afterwards.
-     */
+    /** Fetch every badge's picture now rather than when a name needs it. */
     private static void prefetch(Context context) {
         try {
-            for (Badge badge : numbered) {
-                if (badge != null && badge.image.length() > 0) {
-                    picture(context, badge.image);
-                }
+            for (Picture picture : picturesByPath.values()) {
+                if (picture != null) picture(context, picture.path);
             }
         } catch (Throwable ignored) {
         }
     }
 
     /**
-     * Read a list of badges. `live` says whether it just came from the server.
+     * Read and validate a badge manifest.
      *
-     * The server's own clock only counts when it is fresh: taken off a file
-     * written days ago it said the free badge was still being given out long
-     * after it was not.
+     * Bad entries make the whole manifest invalid rather than half of it
+     * being shown: a file that was cut short or edited wrongly is ignored
+     * and the last good one stays.
      */
-    private static boolean apply(byte[] json, boolean live) {
+    private static boolean apply(byte[] json) {
+        if (json == null || json.length == 0 || json.length > MAX_MANIFEST) return false;
         try {
-            JSONObject root = new JSONObject(new String(json, "UTF-8"));
+            String text = new String(json, "UTF-8");
+            JSONObject root = new JSONObject(text);
             JSONArray list = root.optJSONArray("badges");
-            if (list == null) return false;
-            long until = root.optLong("free_until", 0);
-            long now = root.optLong("now", 0);
-            if (live && until > 0 && now > 0) {
-                freeUntil = until;
-                serverNow = now;
-                readAt = android.os.SystemClock.elapsedRealtime();
-            }
+            if (list == null || list.length() > MOST) return false;
 
-            Looks.learn(root);
-            Frames.learn(root);
-            NickFonts.learn(root);
+            Map<String, List<Badge>> built = new HashMap<String, List<Badge>>();
+            LinkedHashMap<Badge, Boolean> distinct = new LinkedHashMap<Badge, Boolean>();
+            Map<String, Picture> specs = new HashMap<String, Picture>();
+            Map<String, Boolean> ids = new HashMap<String, Boolean>();
 
-            Map<String, java.util.List<Badge>> built =
-                    new HashMap<String, java.util.List<Badge>>();
-            java.util.LinkedHashMap<Badge, Boolean> distinct =
-                    new java.util.LinkedHashMap<Badge, Boolean>();
             for (int i = 0; i < list.length(); i++) {
                 JSONObject one = list.optJSONObject(i);
-                if (one == null) continue;
-                String badgeId = one.optString("id", "badge" + i);
-                if ("supporter".equals(badgeId) || "margyid".equals(badgeId)
-                        || "margychat".equals(badgeId)
-                        || one.optJSONObject("present") != null) continue;
+                if (one == null) return false;
+                String badgeId = one.optString("id", "");
+                if (!BADGE_ID.matcher(badgeId).matches() || ids.put(badgeId, Boolean.TRUE) != null) {
+                    return false;
+                }
+                String image = one.optString("image", "");
+                if (image.length() > 0) {
+                    if (!validImagePath(image)) return false;
+                    String sha = one.optString("image_sha256", "");
+                    if (!SHA256.matcher(sha).matches()) return false;
+                    int bytes = one.optInt("image_size", 0);
+                    int width = one.optInt("image_width", 0);
+                    int height = one.optInt("image_height", 0);
+                    if (bytes < 1 || bytes > MAX_IMAGE
+                            || width < MIN_SIDE || width > MAX_SIDE
+                            || height < MIN_SIDE || height > MAX_SIDE) {
+                        return false;
+                    }
+                    Picture declared = new Picture(image, sha, bytes, width, height);
+                    Picture already = specs.get(image);
+                    if (already != null && (!already.sha256.equals(declared.sha256)
+                            || already.bytes != declared.bytes
+                            || already.width != declared.width
+                            || already.height != declared.height)) {
+                        return false;
+                    }
+                    specs.put(image, declared);
+                }
+                String title = localised(one, "title");
+                String body = localised(one, "text");
+                String button = buttonLabel(one);
+                if (title.length() > 200 || body.length() > 1000 || button.length() > 60) {
+                    return false;
+                }
                 Badge badge = new Badge(
                         badgeId,
-                        one.optString("image", ""),
+                        image,
                         colour(one.optString("colour", "")),
-                        localised(one, "title"),
-                        localised(one, "text"),
-                        buttonLabel(one));
-                JSONObject gift = one.optJSONObject("present");
-                if (gift != null) {
-                    badge.gift = gift;
-                    JSONArray tones = gift.optJSONArray("backdrop_colours");
-                    badge.giftTop = tones != null ? colour(tones.optString(0, "")) | 0xFF000000 : 0xFF8DD1B0;
-                    badge.giftBottom = tones != null ? colour(tones.optString(1, "")) | 0xFF000000 : 0xFF3E8F6E;
-                }
+                        title,
+                        body,
+                        button);
                 JSONArray users = one.optJSONArray("users");
-                if (users == null) continue;
+                if (users == null) return false;
                 distinct.put(badge, Boolean.TRUE);
                 for (int u = 0; u < users.length(); u++) {
                     String uid = users.optString(u, "");
-                    if (uid.length() == 0) continue;
-                    java.util.List<Badge> theirs = built.get(uid);
+                    if (uid.length() == 0 || uid.length() > 64) return false;
+                    List<Badge> theirs = built.get(uid);
                     if (theirs == null) {
-                        theirs = new java.util.ArrayList<Badge>(2);
+                        theirs = new ArrayList<Badge>(2);
                         built.put(uid, theirs);
                     }
                     if (!theirs.contains(badge)) theirs.add(badge);
                 }
             }
-            Badge[] order = new Badge[Math.min(distinct.size(), MOST)];
+
+            Badge[] order = new Badge[distinct.size()];
             int at = 0;
-            for (Badge badge : distinct.keySet()) {
-                if (at == order.length) break;
-                order[at++] = badge;
-            }
-
-            JSONObject orders = root.optJSONObject("order");
-            if (orders != null) {
-                java.util.Iterator<String> who = orders.keys();
-                while (who.hasNext()) {
-                    String uid = who.next();
-                    java.util.List<Badge> theirs = built.get(uid);
-                    JSONArray ids = orders.optJSONArray(uid);
-                    if (theirs != null && ids != null) arrange(theirs, ids);
-                }
-            }
+            for (Badge badge : distinct.keySet()) order[at++] = badge;
             Map<String, Badge[]> settled = new HashMap<String, Badge[]>(built.size());
-            for (Map.Entry<String, java.util.List<Badge>> entry : built.entrySet()) {
+            for (Map.Entry<String, List<Badge>> entry : built.entrySet()) {
                 settled.put(entry.getKey(), entry.getValue().toArray(new Badge[0]));
-            }
-
-            Map<String, Verdict> said = new HashMap<String, Verdict>();
-            JSONObject marks = root.optJSONObject("verdicts");
-            if (marks != null) {
-                java.util.Iterator<String> keys = marks.keys();
-                while (keys.hasNext()) {
-                    String uid = keys.next();
-                    JSONObject one = marks.optJSONObject(uid);
-                    if (one != null) said.put(uid, new Verdict(one.optBoolean("good", true), one.optString("reason", "")));
-                }
             }
 
             numbered = order;
             known = settled;
-            verdicts = said;
+            picturesByPath = Collections.unmodifiableMap(new HashMap<String, Picture>(specs));
             return true;
         } catch (Throwable error) {
             Diary.note("badges: unreadable, keeping the last ones -- " + error);
@@ -525,8 +444,66 @@ public static final String KEY = "badges_on";
         }
     }
 
+    private static boolean validImagePath(String path) {
+        return path.length() <= 96
+                && IMAGE_PATH.matcher(path).matches()
+                && !path.contains("..");
+    }
+
+    /**
+     * The URL of a path in this repository's raw tree, or null when the path
+     * is not one this class is willing to fetch at all.
+     */
+    static String rawUrl(String path) {
+        try {
+            if (path == null) return null;
+            if (!MANIFEST_PATH.equals(path) && !validImagePath(path)) return null;
+            String url = RAW_BASE + path;
+            java.net.URI uri = new java.net.URI(url);
+            if (!"https".equalsIgnoreCase(uri.getScheme())) return null;
+            if (!RAW_HOST.equalsIgnoreCase(uri.getHost())) return null;
+            if (uri.getUserInfo() != null || uri.getPort() != -1) return null;
+            if (!url.startsWith(RAW_BASE)) return null;
+            return url;
+        } catch (Throwable ignored) {
+            return null;
+        }
+    }
+
     private static File file(Context context) {
         return new File(context.getFilesDir(), "margyt/badges.json");
+    }
+
+    private static File cachedPicture(Context context, Picture picture) {
+        return new File(context.getFilesDir(), "margyt/badges/" + picture.sha256 + "." + picture.extension);
+    }
+
+    private static InputStream asset(Context context, String path) {
+        try {
+            return context.getAssets().open("margyt/" + path);
+        } catch (Throwable ignored) {
+            return null;
+        }
+    }
+
+    private static byte[] readStream(InputStream in, int limit) {
+        if (in == null) return null;
+        try {
+            try {
+                ByteArrayOutputStream out = new ByteArrayOutputStream();
+                byte[] buffer = new byte[8192];
+                int read;
+                while ((read = in.read(buffer)) != -1) {
+                    if (out.size() + read > limit) return null;
+                    out.write(buffer, 0, read);
+                }
+                return out.toByteArray();
+            } finally {
+                in.close();
+            }
+        } catch (Throwable ignored) {
+            return null;
+        }
     }
 
     // -------------------------------------------------------- their pictures
@@ -536,66 +513,94 @@ public static final String KEY = "badges_on";
     /** When each picture was last asked for, so a failure is not forever. */
     private static final Map<String, Long> asked = new HashMap<String, Long>();
 
-    /** How long a picture that did not arrive is left alone. */
-    private static final long AGAIN = 60000;
-
     /**
      * The picture a badge names, or null for the mod's own note.
      *
-     * Answers from memory or from the cache on disk, and never waits: a
-     * picture that is not here yet is fetched on a thread, and the badge draws
-     * the note until the next time it is drawn.
-     *
-     * A fetch that fails is tried again a minute later rather than never: the
-     * marker used to say "asked for" and nothing ever took it off, so one bad
-     * minute of network left a badge as a note until the app was restarted.
+     * Answers from memory, the disk cache, or the seed in the apk, and never
+     * waits: a picture that is not here yet is fetched on a thread, and the
+     * badge draws the note until the next time it is drawn.
      */
     public static Bitmap picture(final Context context, final String path) {
         if (path == null || path.length() == 0) return null;
+        final Picture picture = picturesByPath.get(path);
+        if (picture == null) return null;
+        final String key = picture.path + "@" + picture.sha256;
         long now = android.os.SystemClock.elapsedRealtime();
         synchronized (pictures) {
-            Bitmap known = pictures.get(path);
+            Bitmap known = pictures.get(key);
             if (known != null) return known;
-            Long when = asked.get(path);
+            Long when = asked.get(key);
             if (when != null && now - when.longValue() < AGAIN) return null;
-            asked.put(path, Long.valueOf(now));
+            asked.put(key, Long.valueOf(now));
         }
 
-        final File cache = new File(context.getFilesDir(), "margyt/badges/" + name(path));
+        final File cache = cachedPicture(context, picture);
         byte[] have = Net.read(cache);
         if (have != null) {
-            Bitmap drawn = remember(path, have);
+            Bitmap drawn = remember(key, picture, have);
             if (drawn != null) return drawn;
-            // a cached file that will not decode is not a picture, and keeping
+            // a cached file that fails its check is not a picture, and keeping
             // it meant the real one was never fetched again
             cache.delete();
+        }
+
+        byte[] seed = readStream(asset(context, picture.path), MAX_IMAGE);
+        if (seed != null) {
+            Bitmap drawn = remember(key, picture, seed);
+            if (drawn != null) {
+                Net.save(cache, seed);
+                return drawn;
+            }
         }
 
         Net.away("badge picture", new Runnable() {
             @Override
             public void run() {
-                byte[] raw = Net.bytes(FILES + path);
-                if (raw == null) return;
+                String url = rawUrl(picture.path);
+                if (url == null) return;
+                byte[] raw = Net.bytes(url);
+                if (raw == null || raw.length > MAX_IMAGE) return;
+                Bitmap drawn = remember(key, picture, raw);
+                if (drawn == null) return;
                 Net.save(cache, raw);
-                remember(path, raw);
             }
         });
         return null;
     }
 
-    private static Bitmap remember(String path, byte[] raw) {
+    /**
+     * Check a picture's size, hash and dimensions, then decode and trim it.
+     * A picture that fails any check is not remembered.
+     */
+    private static Bitmap remember(String key, Picture picture, byte[] raw) {
         try {
+            if (raw == null || raw.length == 0 || raw.length > MAX_IMAGE) return null;
+            if (picture.bytes > 0 && raw.length != picture.bytes) return null;
+            if (!picture.sha256.equals(sha256(raw))) return null;
+
+            BitmapFactory.Options bounds = new BitmapFactory.Options();
+            bounds.inJustDecodeBounds = true;
+            BitmapFactory.decodeByteArray(raw, 0, raw.length, bounds);
+            if (bounds.outWidth < MIN_SIDE || bounds.outHeight < MIN_SIDE
+                    || bounds.outWidth > MAX_SIDE || bounds.outHeight > MAX_SIDE) {
+                return null;
+            }
+            if (picture.width > 0 && bounds.outWidth != picture.width) return null;
+            if (picture.height > 0 && bounds.outHeight != picture.height) return null;
+            if (bounds.outMimeType != null) {
+                boolean png = "png".equals(picture.extension);
+                String wanted = png ? "image/png" : "image/jpeg";
+                if (!wanted.equalsIgnoreCase(bounds.outMimeType)) return null;
+            }
+
             Bitmap bitmap = BitmapFactory.decodeByteArray(raw, 0, raw.length);
             if (bitmap == null) return null;
-            // trimmed the way the mod's own note is trimmed. A badge is drawn
-            // into a box the height of the line it sits in, so a picture with
-            // empty margin around it comes out smaller than one without --
-            // which is why the server's badges looked shrunken beside it.
-            // spelled out, because `Badge` inside this class means the one
-            // nested in it rather than the class that draws them
+            if (bitmap.getWidth() != bounds.outWidth || bitmap.getHeight() != bounds.outHeight) {
+                return null;
+            }
             bitmap = cat.narezany.margyt.Badge.crop(bitmap);
             synchronized (pictures) {
-                pictures.put(path, bitmap);
+                pictures.put(key, bitmap);
             }
             return bitmap;
         } catch (Throwable ignored) {
@@ -603,15 +608,19 @@ public static final String KEY = "badges_on";
         }
     }
 
-    /** A file name that is a path's, without being a path. */
-    private static String name(String path) {
-        StringBuilder out = new StringBuilder();
-        for (int i = 0; i < path.length(); i++) {
-            char c = path.charAt(i);
-            out.append(Character.isLetterOrDigit(c) || c == '.' ? c : '_');
+    static String sha256(byte[] raw) {
+        try {
+            MessageDigest digest = MessageDigest.getInstance("SHA-256");
+            byte[] sum = digest.digest(raw);
+            StringBuilder out = new StringBuilder(sum.length * 2);
+            for (byte b : sum) {
+                int value = b & 0xFF;
+                if (value < 16) out.append('0');
+                out.append(Integer.toHexString(value));
+            }
+            return out.toString();
+        } catch (Throwable ignored) {
+            return "";
         }
-        String cleaned = out.toString();
-        // "." and ".." are not names, they are places
-        return cleaned.replace("..", "__");
     }
 }

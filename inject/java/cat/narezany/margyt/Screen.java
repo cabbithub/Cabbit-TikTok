@@ -73,7 +73,7 @@ public final class Screen {
 
     /** A word on the current screen, from any thread. */
     public static void say(String said) {
-        final String message = Mine.PROVE.equals(said) ? Local.of("Сначала подтверди аккаунт: настройки CabbitTok, раздел «Профиль»") : said;
+        final String message = said;
         MAIN.post(new Runnable() {
             @Override
             public void run() {

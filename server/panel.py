@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
-"""The panel: badges and plugins, from a browser.
+"""The panel: badges, from a browser.
 
 Small on purpose. There is one person using it, from one machine, and what it
-does -- hand out a badge, put a plugin in the store -- is what `badgectl` does
-from a shell. It exists because typing account ids into a shell over ssh is a
-poor way to spend an evening.
+does -- hand out a badge -- is what `badgectl` does from a shell. It exists
+because typing account ids into a shell over ssh is a poor way to spend an
+evening.
 
-The pages are written out here rather than served from files: there are four
-of them, they are all form and table, and a template engine would be more
-machinery than the thing it renders.
+The pages are written out here rather than served from files: they are all
+forms and tables, and a template engine would be more machinery than the thing
+it renders.
 
 Signing in is a name and a password, and a signed cookie afterwards. The
 password is in the database as a salted hash rather than beside it in a file
@@ -42,15 +42,9 @@ TFA_LIVES = 300
 ROUNDS = 240000
 DUMMY_SALT = "00" * 16
 
-HELPER_FORBIDDEN_BADGES = frozenset({"supporter", "owner"})
+HELPER_FORBIDDEN_BADGES = frozenset({"owner"})
 HELPER_GIVE_BATCH_MAX = 5
 HELPER_GIVE_DAY_MAX = 15
-HELPER_GIFT_USES_MAX = 20
-HELPER_GIFT_SUPPORTER_USES_MAX = 2
-HELPER_GIFT_COUNT_MAX = 10
-HELPER_GIFT_SUPPORTER_COUNT_MAX = 1
-HELPER_GIFT_DAY_MAX = 40
-HELPER_GIFT_SUPPORTER_DAY_MAX = 3
 
 
 def store():
@@ -211,13 +205,6 @@ def set_password(user, password, role=None, tg_id=None):
 
 def is_owner(actor):
     return bool(actor and actor.get("role") == "owner")
-
-
-NO_PRESENTS = "helper_nogifts"
-
-
-def may_present(actor):
-    return actor is None or actor.get("role") != NO_PRESENTS
 
 
 def secret(user=None):
@@ -507,8 +494,7 @@ FONTS = ("<link rel=preconnect href='https://fonts.gstatic.com' crossorigin>"
          "<link rel=stylesheet href='https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&"
          "family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0..1,0&display=block'>")
 
-TABS = [("badges", "workspace_premium", "Значки"), ("gifts", "redeem", "Коды"),
-        ("people", "group", "Люди"), ("plugins", "extension", "Плагины"), ("more", "more_horiz", "Ещё")]
+TABS = [("badges", "workspace_premium", "Значки"), ("more", "more_horiz", "Ещё")]
 
 SCRIPT = """
 <script>
@@ -538,12 +524,9 @@ document.querySelectorAll('form[data-ask]').forEach(function(f){
 
 def nav(current="", actor=None):
     links = []
-    allowed_tabs = TABS if (actor is None or is_owner(actor)) else [t for t in TABS if t[0] in ("badges", "gifts", "more")]
-    for name, icon, label in allowed_tabs:
-        target = "/admin/gifts" if name == "gifts" else "/admin#" + name
-        links.append("<a href='%s'%s%s><span class=ms>%s</span>%s</a>"
-                     % (target, "" if name == "gifts" else " data-to='%s'" % name,
-                        " class=on" if name == current else "", icon, label))
+    for name, icon, label in TABS:
+        links.append("<a href='/admin#%s' data-to='%s'%s><span class=ms>%s</span>%s</a>"
+                     % (name, name, " class=on" if name == current else "", icon, label))
     return "<nav class=bottom>%s</nav>" % "".join(links)
 
 
@@ -660,55 +643,7 @@ def small_form(action, fields, label, kind="quiet", ask=None, icon=None):
                ("<span class=ms>%s</span>" % icon) if icon else "", label))
 
 
-def frames_block(frames):
-    rows = []
-    for frame in frames:
-        rows.append("<a class=item href='/admin/frame?id=%s' style='color:inherit;text-decoration:none'>"
-                    "<img class=pic src='/icon/%s'><div class=main><div class=title>%s</div>"
-                    "<div class=dim>%s</div><div><span class=chip>#%s</span><span class=chip>%d по значку</span>"
-                    "<span class=chip>%d вручную</span></div></div>"
-                    "<span class=ms style='color:var(--dim)'>chevron_right</span></a>"
-                    % (html.escape(frame["id"]), html.escape(frame["image"]), html.escape(frame["title"]),
-                       html.escape(frame["text"] or ""), html.escape(frame["id"]), frame["by_badge"], frame["by_hand"]))
-    return """
-        <h2>Рамки аватарки</h2>
-        <p class=dim>Рамка, привязанная к значку, приходит вместе с ним. Любую можно выдать и вручную.</p>
-        %s
-    """ % items(rows)
-
-
-def frame_page(frame, holders, by_badge, said=""):
-    rows = [
-        "<div class=item><div class=main><div class='title uid'>%s</div><div><span class=chip>%s</span>"
-        "<span class='chip %s'>%s</span></div></div><div class=side>%s</div></div>"
-        % (html.escape(uid), when(at), "ok" if proved else "", "подтверждён" if proved else "не подтверждён",
-           small_form("/admin/frame/take", [("id", frame["id"]), ("uids", uid)], "Забрать", "quiet",
-                      "Забрать рамку у %s?" % uid))
-        for uid, at, proved in holders]
-    linked = ""
-    if frame.get("badge"):
-        linked = ("<p class=dim>Ещё у %d она приходит вместе со значком "
-                  "<a href='/admin/badge?id=%s' style='color:var(--accent)'>%s</a>, их забирают через значок.</p>"
-                  % (by_badge, html.escape(frame["badge"]), html.escape(frame["badge"])))
-    body = """
-        <div class="item card" style="border-radius:var(--radius)"><img class=pic src='/icon/%s'>
-          <div class=main><div class=title>%s</div><div class=dim>#%s</div></div></div>
-        <h2>Выдать</h2>
-        <form class=card method=post action="/admin/frame/give">
-          <input type=hidden name=id value='%s'>
-          <label>Айди аккаунтов через пробел или с новой строки</label>
-          <textarea name=uids rows=3 placeholder="7551880794956989495" inputmode=numeric></textarea>
-          <div class=actions><button><span class=ms>add</span>Выдать</button></div>
-        </form>
-        <h2>Выдана вручную: %d</h2>
-        %s
-        %s
-    """ % (html.escape(frame["image"]), html.escape(frame["title"]), html.escape(frame["id"]),
-           html.escape(frame["id"]), len(rows), linked, items(rows, "пока ни у кого"))
-    return page(frame["title"], body, said, current="badges", back="/admin#badges")
-
-
-def main_page(badges, plugins, gradients=(), said="", crashes=(), verdicts=(), frames=(), actor=None, admins=(), logs=()):
+def main_page(badges, said="", actor=None, admins=(), logs=()):
     owner = actor is None or is_owner(actor)
     rows = []
     for badge in badges:
@@ -726,9 +661,8 @@ def main_page(badges, plugins, gradients=(), said="", crashes=(), verdicts=(), f
         helper_note = (
             "<div class=card><div class=dim>"
             "Права помощника: выдача обычных значков (до %d за раз, до %d в сутки; "
-            "без <b>supporter</b> и <b>owner</b>) и генерация подарочных кодов "
-            "(до %d активаций на код, для <b>supporter</b> максимум %d активации).</div></div>"
-            % (HELPER_GIVE_BATCH_MAX, HELPER_GIVE_DAY_MAX, HELPER_GIFT_USES_MAX, HELPER_GIFT_SUPPORTER_USES_MAX)
+            "без <b>owner</b>).</div></div>"
+            % (HELPER_GIVE_BATCH_MAX, HELPER_GIVE_DAY_MAX)
         )
         body = """
             <section data-tab=badges>
@@ -749,51 +683,11 @@ def main_page(badges, plugins, gradients=(), said="", crashes=(), verdicts=(), f
         """ % (helper_note, items(rows))
         return page("MargyT", body, said, current="badges", actor=actor)
 
-    packs = []
-    for one in plugins:
-        packs.append(
-            "<div class=item><img class=pic src='%s'><div class=main><div class=title>%s "
-            "<span class=dim>%s</span></div><div class=dim>%s · TikTok %s</div></div><div class=side>%s</div></div>"
-            % (html.escape(one["icon"] or "/icon/note.png"), html.escape(one["name"]), html.escape(one["version"]),
-               html.escape(one["author"]), html.escape(one["tiktok"] or "любой"),
-               small_form("/admin/plugin/drop", [("id", one["id"])], "", "icon quiet",
-                          "Убрать плагин %s из магазина?" % one["name"], "delete")))
-
-    painted = []
-    for one in gradients:
-        strip = ", ".join("#" + c for c in one["colours"])
-        painted.append(
-            "<div class=item><div class=main><div class='title uid'>%s</div>"
-            "<span class=bar style=\"background:linear-gradient(90deg,%s)\"></span></div>"
-            "<div class=side>%s</div></div>"
-            % (html.escape(one["uid"]), html.escape(strip),
-               small_form("/admin/gradient/drop", [("uid", one["uid"])], "Снять", "quiet",
-                          "Снять градиент у %s?" % one["uid"])))
-
-    marked = []
-    for one in verdicts:
-        marked.append(
-            "<div class=item><div class=main><div class='title uid'>%s</div>"
-            "<div><span class='chip %s'>%s</span><span class=chip>%s</span></div>"
-            "<div class=dim>%s</div></div><div class=side>%s</div></div>"
-            % (html.escape(one["uid"]), "ok" if one["good"] else "bad",
-               "Рекомендуемый" if one["good"] else "Не рекомендуемый", when(one["at"]),
-               html.escape(one["reason"]) or "без причины",
-               small_form("/admin/verdict/drop", [("uid", one["uid"])], "Снять", "quiet")))
-
-    fallen = []
-    for one in crashes:
-        fallen.append(
-            "<div class=item><div class=main><div><span class=chip>%s</span><span class=chip>%s</span></div>"
-            "<details><summary>%s</summary><pre>%s</pre></details></div></div>"
-            % (when(one["at"]), html.escape(one["mod"] or "?"), html.escape(one["what"] or "?"),
-               html.escape(one["body"])))
-
     adm_rows = [
         "<div class=item><div class=main><div class=title>%s</div>"
         "<div><span class='chip %s'>%s</span><span class=chip>TG %s</span></div></div></div>"
         % (html.escape(a["user"]), "ok" if a["role"] == "owner" else "",
-           "владелец" if a["role"] == "owner" else ("помощник без подарков" if a["role"] == NO_PRESENTS else "помощник"), html.escape(str(a["tg_id"])))
+           "владелец" if a["role"] == "owner" else "помощник", html.escape(str(a["tg_id"])))
         for a in admins]
     log_rows = [
         "<div class=item><div class=main><div><b>%s</b> <span class=chip>%s</span><span class=chip>%s</span></div>"
@@ -804,22 +698,21 @@ def main_page(badges, plugins, gradients=(), said="", crashes=(), verdicts=(), f
     body = """
         <section data-tab=badges>
           <h1>Значки</h1>
-          %s
           <details class=card>
             <summary><b>Новый значок</b></summary>
             <form method=post action="/admin/badge/new" enctype="multipart/form-data">
               <div class=row>
-                <div><label>id</label><input name=id placeholder="supporter" autocapitalize=off></div>
+                <div><label>id</label><input name=id placeholder="newbadge" autocapitalize=off></div>
                 <div><label>Цвет</label><input name=colour placeholder="FF6FA5" autocapitalize=off></div>
               </div>
               <label>Картинка: png с прозрачным фоном, пусто оставит ноту</label>
               <input type=file name=picture accept="image/png,image/webp">
               <div class=row>
-                <div><label>Название</label><input name=title placeholder="Supporter"></div>
+                <div><label>Название</label><input name=title placeholder="Badge"></div>
                 <div><label>Название (ru)</label><input name=title_ru></div>
                 <div><label>Название (uk)</label><input name=title_uk></div>
               </div>
-              <label>Текст</label><input name=text placeholder="supported MargyT">
+              <label>Текст</label><input name=text placeholder="did something">
               <div class=row>
                 <div><label>Текст (ru)</label><input name=text_ru></div>
                 <div><label>Текст (uk)</label><input name=text_uk></div>
@@ -830,52 +723,11 @@ def main_page(badges, plugins, gradients=(), said="", crashes=(), verdicts=(), f
           %s
         </section>
 
-        <section data-tab=people>
-          <h1>Люди</h1>
-          <h2>Пометки профилей</h2>
-          <p class=dim>Плашка в профиле TikTok у всех, у кого стоит MargyT.</p>
-          <form class=card method=post action="/admin/verdict/set">
-            <label>Айди аккаунтов через пробел или запятую</label>
-            <input name=uids placeholder="6812345678901234567" inputmode=numeric>
-            <label>Какая</label>
-            <select name=good>
-              <option value=1>Рекомендуемый</option>
-              <option value=0>Не рекомендуемый</option>
-            </select>
-            <label>Причина</label><input name=reason maxlength=300>
-            <div class=actions><button><span class=ms>flag</span>Пометить</button></div>
-          </form>
-          %s
-          <h2>Градиенты ников</h2>
-          %s
-        </section>
-
-        <section data-tab=plugins>
-          <h1>Плагины</h1>
-          <form class=card method=post action="/admin/plugin/add" enctype="multipart/form-data">
-            <label>Файл .mtp: манифест и иконка берутся из него</label>
-            <input type=file name=file accept=".mtp,.zip">
-            <div class=actions><button><span class=ms>upload</span>Загрузить</button></div>
-          </form>
-          <div class=list><a class=item href="/admin/patches" style="color:inherit;text-decoration:none">
-            <div class=main><div class=title>Заплатки</div><div class=dim>Ставятся сами, выключить нельзя</div></div>
-            <div class=side><span class=ms>chevron_right</span></div></a></div>
-          %s
-        </section>
-
         <section data-tab=more>
           <h1>Ещё</h1>
-          <div class=list>
-            <a class=item href="/admin/devices" style="color:inherit;text-decoration:none">
-              <span class=ms>smartphone</span><div class=main><div class=title>Устройства админки</div>
-              <div class=dim>Телефоны, с которых работает админка в TikTok</div></div>
-              <span class=ms style="color:var(--dim)">chevron_right</span></a>
-          </div>
           <h2>Аккаунты панели</h2>
           %s
           <h2>Журнал действий</h2>
-          %s
-          <h2>Сбои</h2>
           %s
           <h2>Пароль от панели</h2>
           <form class=card method=post action="/admin/password">
@@ -886,8 +738,7 @@ def main_page(badges, plugins, gradients=(), said="", crashes=(), verdicts=(), f
           </form>
           <div class=actions><a class='button danger' href="/admin/out"><span class=ms>logout</span>Выйти</a></div>
         </section>
-    """ % (items(rows), frames_block(frames) if frames else "", items(marked), items(painted),
-           items(packs), items(adm_rows), items(log_rows, "пока тихо"), items(fallen))
+    """ % (items(rows), items(adm_rows), items(log_rows, "пока тихо"))
     return page("MargyT", body, said, current="badges", actor=actor)
 
 
@@ -928,21 +779,3 @@ def badge_page(badge, wearers, said="", actor=None):
            html.escape(badge["id"]), give_block, len(rows),
            items(rows, "пока ни у кого"))
     return page(badge["id"], body, said, current="badges", back="/admin#badges", actor=actor)
-
-
-def devices_page(devices, said=""):
-    rows = [
-        "<div class=item><span class=ms>smartphone</span><div class=main><div class=title>%s</div>"
-        "<div class=dim>%s · %s</div><div><span class='chip %s'>%s</span><span class=chip>%s</span></div></div>"
-        "<div class=side>%s</div></div>"
-        % (html.escape(name), html.escape(uid), html.escape(which), "ok" if approved else "",
-           "подтверждено" if approved else "ждёт код", when(last) if last else "не заходило",
-           small_form("/admin/device/forget", [("id", which)], "Отключить", "quiet",
-                      "Отключить устройство %s?" % name))
-        for which, uid, name, approved, made, last in devices]
-    body = """
-        <p class=dim>Админка внутри TikTok работает только с этих телефонов. Новый подтверждается кодом
-        из Telegram.</p>
-        %s
-    """ % items(rows, "пока ни одного")
-    return page("Устройства админки", body, said, current="more", back="/admin#more")

@@ -129,7 +129,6 @@ final class LeakTrace {
         out.put("queue", queue());
         last = out;
         Diary.note("leak trace: " + out);
-        if (Version.TEST) android.util.Log.i("CabbitTok", "leak trace: " + out);
     }
 
     private static Activity owner(Object object, IdentityHashMap<Activity, Boolean> leaked) {

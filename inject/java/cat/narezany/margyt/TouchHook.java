@@ -36,11 +36,6 @@ final class TouchHook {
                         if (args != null && args.length == 1 && args[0] instanceof MotionEvent
                                 && method.getName().equals("dispatchTouchEvent")) {
                             try {
-                                if (PresentsTab.touch(activity, (MotionEvent) args[0])) return true;
-                            } catch (Throwable error) {
-                                Diary.note("presents tab touch: " + error);
-                            }
-                            try {
                                 UiMotion.touch(activity, (MotionEvent) args[0]);
                             } catch (Throwable error) {
                                 Diary.note("ui motion: " + error);

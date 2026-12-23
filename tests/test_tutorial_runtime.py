@@ -64,11 +64,6 @@ STUBS = {
         static android.app.Activity current;static android.app.Activity now(){return current;} }''',
     'cat/narezany/margyt/Motion.java': 'package cat.narezany.margyt; class Motion {static void enter(android.view.View v,float d) {}}',
     'cat/narezany/margyt/MascotTour.java': 'package cat.narezany.margyt; class MascotTour {static boolean pending(android.content.Context c){return false;}}',
-    'cat/narezany/margyt/CrashConsent.java': '''package cat.narezany.margyt; class CrashConsent {
-        static boolean asked=true; static int shown; static Runnable pending;
-        static boolean asked(android.content.Context c){return asked;}
-        static void show(android.app.Activity a,Runnable then){shown++;pending=then;}
-        static void paused(android.app.Activity a){} }''',
     'cat/narezany/margyt/Text.java': '''package cat.narezany.margyt; class Text {
         static final String TUTORIAL_NEXT="Next",TUTORIAL_BACK="Back",TUTORIAL_DONE="Done",TUTORIAL_SKIP="Skip";
         static final String[] TUTORIAL_TITLES={"a","b","c","d","e"},TUTORIAL_WORDS={"a","b","c","d","e"}; }''',
@@ -105,14 +100,6 @@ public class TutorialHarness {
         Tutorial.paused(main);check(!Panel.last.dialog.showing&&!android.content.Context.prefs.done,"Pausing does not complete tutorial");
         Tutorial.maybeShow(main);main.window.decor.flush();Panel.last.buttons.get(2).tap();
         check(android.content.Context.prefs.done&&!Panel.last.dialog.showing,"Skip persists and closes");
-        android.content.Context.prefs.done=false;CrashConsent.asked=false;int before=Panel.created;
-        Tutorial.maybeShow(main);main.window.decor.flush();
-        check(CrashConsent.shown==1&&Panel.created==before,"Crash question comes before the tutorial");
-        CrashConsent.asked=true;CrashConsent.pending.run();check(Panel.created==before+1,"Tutorial follows the answer");
-        Panel.last.dialog.cancel();
-        android.content.Context.prefs.done=true;CrashConsent.asked=false;CrashConsent.shown=0;
-        Tutorial.maybeShow(main);main.window.decor.flush();check(CrashConsent.shown==1,"Question is still asked after the tutorial was seen");
-        CrashConsent.asked=true;CrashConsent.pending.run();check(Panel.created==before+1,"A seen tutorial is not repeated after the answer");
         System.out.println("First-run, completion, skip, replay and lifecycle scenarios passed");
     }
 }'''

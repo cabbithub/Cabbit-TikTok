@@ -15,7 +15,7 @@ class FunLocalizationRuntimeTest(unittest.TestCase):
     @unittest.skipUnless(shutil.which('javac') and shutil.which('java'), 'JDK required')
     def test_new_screens_have_english_translations(self):
         labels = {'Подписчики', 'Активность', 'Система', 'Монетизация'}
-        for name in ('SettingsActivity', 'InboxMd3', 'ProfileMd3', 'ThanksSpace'):
+        for name in ('SettingsActivity', 'InboxMd3', 'ProfileMd3'):
             labels.update(re.findall(r'Local\.of\("([^"\n]*)"\)', (JAVA / (name + '.java')).read_text()))
         labels = sorted(label.replace('\\n', '\n') for label in labels if re.search('[А-Яа-яЁё]', label))
         values = ','.join(json.dumps(label, ensure_ascii=False) for label in labels)

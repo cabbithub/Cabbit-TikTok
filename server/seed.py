@@ -27,7 +27,7 @@ EXTRA = {
 }
 
 #: which of the mod's own pictures a badge is drawn with
-PICTURES = {"owner": "owner.png", "supporter": "supporter.png"}
+PICTURES = {"owner": "owner.png"}
 
 
 def main():

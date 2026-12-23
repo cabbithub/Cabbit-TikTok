@@ -71,10 +71,6 @@ final class MascotTour {
                 maybeShow(current);
                 return;
             }
-            if (!CrashConsent.asked(current)) {
-                CrashConsent.show(current, () -> maybeShow(current));
-                return;
-            }
             present(current);
         }, 700L);
     }

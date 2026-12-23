@@ -68,9 +68,6 @@ final class DateInfo {
             Data data = tag instanceof Data ? (Data) tag : Dates.selectedInfo;
             if (data == null || row == null) return;
             // the date opens the video's whole stats now, its time among them
-            Object post = data.post.get();
-            if (post == null && data.aid.equals(PlayerTools.aid())) post = PlayerTools.post();
-            if (post != null) { VideoStats.open(row.getContext(), post); return; }
             show(row.getContext(), data);
         } catch (Throwable error) {
             Diary.note("date info: " + error);

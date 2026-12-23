@@ -42,7 +42,7 @@ public final class Party {
     static boolean preview() { return Version.PARTY_PREVIEW; }
 
     /** The game: from the day on, for good. */
-    static boolean open() { return false; }
+    static boolean open() { return preview() || System.currentTimeMillis() >= OPENS; }
 
     /** The invitation has run out: the game is still there, the hat is not given any more. */
     static boolean expired() { return !preview() && System.currentTimeMillis() >= LETTER_ENDS; }
@@ -53,20 +53,9 @@ public final class Party {
         return !Version.LITE && (preview() || (now >= OPENS && now < CAKE_ENDS));
     }
 
-    /** Into the game; it wants a proved account, as the badges do, and says where to get one. */
+    /** Into the game. */
     static void play(Context c) {
         try {
-            if (!Proof.proved()) {
-                Popup.ask(c, Text.pick("Сначала подтверди аккаунт", "Спочатку підтверди акаунт", "Verify your account first"),
-                        Text.pick("На праздник пускают только с подтверждённым аккаунтом TikTok, как и за значками. Это минута: мод проверит, что аккаунт твой.", "На свято пускають тільки з підтвердженим акаунтом TikTok, як і по значки. Це хвилина: мод перевірить, що акаунт твій.", "The party lets in only verified TikTok accounts, as the badges do. It takes a minute: the mod checks the account is yours."),
-                        Text.pick("Подтвердить", "Підтвердити", "Verify"), () -> {
-                            Intent i = new Intent(c, SettingsActivity.class).putExtra("margyt_prove", true);
-                            if (!(c instanceof Activity)) i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-                            c.startActivity(i);
-                        },
-                        Text.CANCEL, null, null, null);
-                return;
-            }
             Intent i = new Intent(c, PartyActivity.class);
             if (!(c instanceof Activity)) i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
             c.startActivity(i);
@@ -110,7 +99,6 @@ public final class Party {
         close.setOnClickListener(v -> {
             try {
                 a.getSharedPreferences(Margy.PREFS, Context.MODE_PRIVATE).edit().putBoolean(KEY_LETTER, true).apply();
-                Mailbox.markRead(LETTER_ID);
             } catch (Throwable ignored) {
             }
             card.animate().alpha(0f).translationY(-dp(a, 8)).setDuration(180).withEndAction(() -> {
@@ -222,28 +210,10 @@ public final class Party {
 
 
     // ------------------------------------------------------------ what the rest of the mod asks of the party
-    // (a beta for testers is built with an empty Party in place of all of this: MARGYT_NO_PARTY=1, see build.py)
 
     static String title() { return Text.pick("Нарезанный против Селфкодинга", "Нарізаний проти Селфкодингу", "Narezany vs Selfcoding"); }
 
     static String note() { return Text.pick("Мини-игра ко дню рождения Нарезанного", "Міні-гра до дня народження Нарізаного", "A mini game for Narezany's birthday"); }
-
-    /** The invitation among the letters of the mailbox, by its date: the 24th. */
-    static void invitation(java.util.List<Mailbox.Letter> out) {
-        if (!open() || expired()) return;
-        long when = OPENS;
-        Mailbox.Letter party = new Mailbox.Letter(LETTER_ID, Text.pick("Приглашение на день рождения", "Запрошення на день народження", "Birthday invitation"), null, Text.pick("Нарезанный", "Нарізаний", "Narezany"), when);
-        int at = 0;
-        while (at < out.size() && out.get(at).sent > when) at++;
-        out.add(at, party);
-    }
-
-    /** The invitation opened from the mailbox; false for any other letter. */
-    static boolean opened(Activity a, String id) {
-        if (!LETTER_ID.equals(id)) return false;
-        postcard(a);
-        return true;
-    }
 
     static void trimMemory() { PartyDeco.trimMemory(); }
 
@@ -252,7 +222,6 @@ public final class Party {
     // ------------------------------------------------------------ the letter
 
     static void postcard(final Activity a) {
-        Mailbox.markRead(LETTER_ID);
         Paper.show(a, Text.pick("24 ноября", "24 листопада", "24 November"), null,
                 Text.pick("Привет!\n\nУ меня сегодня день рождения, и я зову тебя на праздник. Будут торт, гости со всего района и свинки.\n\n"
                         + "Есть одна проблема: какой-то Селфкодинг забанил меня прямо с утра и, кажется, утащил мой торт. Поможешь разобраться?\n\n"

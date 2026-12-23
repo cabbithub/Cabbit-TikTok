@@ -160,7 +160,7 @@ final class TilcayoRun {
         }
     }
 
-    /** The skin it wears: the one chosen, unless it is gold and the account isn't a supporter's. */
+    /** The skin it wears: the one chosen. */
     static String skin(Context context) {
         SharedPreferences prefs = prefs(context);
         String chosen = prefs == null ? SKINS[0] : prefs.getString(SKIN_KEY, SKINS[0]);

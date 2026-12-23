@@ -62,9 +62,8 @@ public final class Diary {
             new SimpleDateFormat("HH:mm:ss", Locale.US);
 
     public static void note(String line) {
-        DevLink.heard(line);
         if (flooding(line)) return;
-        if (Version.TEST || Version.LITE) android.util.Log.i("CabbitTok", "diary: " + line);
+        if (Version.LITE) android.util.Log.i("CabbitTok", "diary: " + line);
         String stamped = stamp() + "  " + line;
         synchronized (LINES) {
             load();

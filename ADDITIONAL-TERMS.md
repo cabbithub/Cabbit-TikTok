@@ -16,8 +16,8 @@ stay where people can see it.
 ## 1. Keep the author's notices where they are (section 7b)
 
 The mod's own settings screen carries a section that names the author of
-MargyT, links to the project, and carries the author's donation links. That
-section is the **Appropriate Legal Notices** of this program.
+MargyT and links to the project. That section is the **Appropriate Legal
+Notices** of this program.
 
 If you convey a modified version, you must keep that section:
 

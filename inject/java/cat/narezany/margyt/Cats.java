@@ -28,9 +28,8 @@ import java.util.Locale;
 /**
  * A cat, for anyone who taps the title enough times.
  *
- * The same cats Margy has: the list and the photographs are read out of that
- * repository rather than copied into this one, so a cat added there turns up
- * here too, with nobody rebuilding anything.
+ * The cat travels inside the apk: the list and the photographs are local, so
+ * the easter egg works with no network at all.
  *
  * The count is five, and they have to be in a row -- more than a second
  * between two taps and the count starts again. Somebody who taps a heading
@@ -44,9 +43,6 @@ public final class Cats {
     private static final int NEEDED = 5;
     private static final long GAP = 1000;
 
-    private static final String REPOSITORY =
-            "https://cabbittok-badges-default-rtdb.europe-west1.firebasedatabase.app/cats/";
-    private static final String LIST = REPOSITORY + "cats.json";
 
     /** One cat: a photograph, what it is called, and who brought it. */
     private static final class Cat {
@@ -62,6 +58,11 @@ public final class Cats {
     }
 
     private static volatile List<Cat> known = new ArrayList<Cat>();
+    static {
+        List<Cat> local = new ArrayList<Cat>();
+        local.add(new Cat("tilcayo_run.png", "Котозаяц", "MargyT"));
+        known = local;
+    }
     private static int taps;
     private static long lastTap;
 
@@ -141,19 +142,7 @@ public final class Cats {
     // --------------------------------------------------------- the list
 
     private static void fetch(final Context context) {
-        if (!known.isEmpty()) return;
-        final File cache = new File(context.getFilesDir(), "margyt/cats.json");
-        byte[] have = Net.read(cache);
-        if (have != null && apply(have)) return;
-
-        Net.away("cats", new Runnable() {
-            @Override
-            public void run() {
-                byte[] raw = Net.bytes(LIST);
-                if (raw == null) return;
-                if (apply(raw)) Net.save(cache, raw);
-            }
-        });
+        // the cat list is bundled; nothing to ask the network for
     }
 
     private static boolean apply(byte[] json) {
@@ -184,7 +173,6 @@ public final class Cats {
     private static void show(final Context context) {
         final List<Cat> all = known;
         if (all.isEmpty()) {
-            fetch(context);
             Screen.say(Text.CAT_WAIT);
             return;
         }
@@ -206,8 +194,10 @@ public final class Cats {
         });
     }
 
-    /** The fat tilcayo himself, for the widget. Fetched if this phone has not met him. */
+    /** The fat tilcayo himself, for the widget. */
     static byte[] fat(Context context) {
+        byte[] raw = picture(context, "tilcayo_run.png");
+        if (raw != null) return raw;
         return picture(context, "tilcayo.jpg");
     }
 
@@ -215,9 +205,22 @@ public final class Cats {
         File cache = new File(context.getFilesDir(), "margyt/cats/" + name(path));
         byte[] have = Net.read(cache);
         if (have != null) return have;
-        byte[] raw = Net.bytes(REPOSITORY + path);
-        if (raw != null) Net.save(cache, raw);
-        return raw;
+        try {
+            java.io.InputStream in = context.getAssets().open("margyt/" + name(path));
+            try {
+                java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream();
+                byte[] buffer = new byte[8192];
+                int read;
+                while ((read = in.read(buffer)) > 0) out.write(buffer, 0, read);
+                byte[] raw = out.toByteArray();
+                if (raw.length > 0) Net.save(cache, raw);
+                return raw.length > 0 ? raw : null;
+            } finally {
+                in.close();
+            }
+        } catch (Throwable ignored) {
+            return null;
+        }
     }
 
     private static String name(String path) {

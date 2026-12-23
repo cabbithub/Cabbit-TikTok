@@ -128,20 +128,10 @@ public final class PartyActivity extends Activity implements PartyGame.Host {
         finish();
     }
 
-    /** The party hat, from the server; says in words what happened. */
+    /** The party is finished: the game thanks the player. */
     @Override
     public void claimBadge(java.util.function.Consumer<String> answer) {
-        try {
-            Mine.takeParty((ok, trouble) -> {
-                if (ok) answer.accept("Значок «Праздничный колпак» теперь твой! Он уже в профиле CabbitTok.");
-                else if (Mine.PROVE.equals(trouble)) answer.accept("Чтобы получить значок, подтверди свой аккаунт в настройках CabbitTok, раздел «Значки». Потом зайди сюда ещё раз: праздник сохранён.");
-                else if ("early".equals(trouble)) answer.accept("Значок выдают с 24 ноября. Приходи в день рождения!");
-                else answer.accept("Значок не выдался: " + (trouble == null || trouble.isEmpty() ? "нет связи с сервером" : trouble) + ". Зайди сюда ещё раз позже.");
-            });
-        } catch (Throwable error) {
-            Diary.note("party badge: " + error);
-            answer.accept("Значок не выдался. Зайди сюда ещё раз позже.");
-        }
+        answer.accept("Праздник окончен! Спасибо, что играл.");
     }
 
     // ------------------------------------------------------------ the screen

@@ -15,13 +15,11 @@ STUBS={
 'cat/narezany/margyt/Margy.java':'package cat.narezany.margyt;class Margy {static String PREFS="mod";static android.content.Context ctx;static android.content.Context context(){return ctx;}}',
 'cat/narezany/margyt/AppearanceColors.java':'package cat.narezany.margyt;class AppearanceColors {static void reload(){}}',
 'cat/narezany/margyt/Fonts.java':'package cat.narezany.margyt;class Fonts {static void reload(){}}',
-'cat/narezany/margyt/Themes.java':'package cat.narezany.margyt;class Themes {static void forget(){}static void repaintVisible(){}}',
+'cat/narezany/margyt/Themes.java':'package cat.narezany.margyt;class Themes {static int repaints;static void forget(){}static void repaintVisible(){repaints++;}}',
 'cat/narezany/margyt/Accent.java':'package cat.narezany.margyt;class Accent {static void refreshLikeViews(){}}',
 'cat/narezany/margyt/LikeColors.java':'package cat.narezany.margyt;class LikeColors {static void reload(){}}',
 'cat/narezany/margyt/Badge.java':'package cat.narezany.margyt;class Badge {static void refreshProfiles(){}}',
-'cat/narezany/margyt/Plugins.java':'package cat.narezany.margyt;class Plugins {static String uid;static void accountChanged(String value){uid=value;}}',
 'cat/narezany/margyt/Diary.java':'package cat.narezany.margyt;class Diary {static java.util.List<String> said=new java.util.ArrayList<>();static void note(String value){if(value.startsWith("settings: one set"))said.add(value);else throw new AssertionError(value);}}',
-'cat/narezany/margyt/BioProof.java':'package cat.narezany.margyt;class BioProof {static void recover(){}}',
 'cat/narezany/margyt/Avatars.java':'package cat.narezany.margyt;class Avatars {static void rememberCurrent(com.ss.android.ugc.aweme.profile.model.User u){}}',
 'com/ss/android/ugc/aweme/profile/model/User.java':'package com.ss.android.ugc.aweme.profile.model;public class User {public String uid,name,handle;public User(String u,String n,String h){uid=u;name=n;handle=h;}public String getUid(){return uid;}public String getNickname(){return name;}public String getUniqueId(){return handle;}}',
 'com/ss/android/ugc/profile/platform/base/data/UserProfileInfo.java':'package com.ss.android.ugc.profile.platform.base.data;public class UserProfileInfo extends com.ss.android.ugc.aweme.profile.model.User {public UserProfileInfo(String u,String n,String h){super(u,n,h);}}',
@@ -56,7 +54,6 @@ public class AppearanceHarness {
   check(two==one && two.getInt("accent",0)==123 && two.getBoolean("profile_gradient_on",false),"a second account has the same settings");
   check(AccountAppearance.file(ctx,"font").isFile(),"and the same font");
   check(Accent.colour()==123,"the accent does not change with the account");Accent.set(456);
-  check("222".equals(Plugins.uid),"plugin account event");
   Account.getCurUser(a);check(AccountAppearance.prefs(ctx).getInt("accent",0)==456 && Accent.colour()==456,"what one account set, the other has");
   Account.rememberProfile(new com.ss.android.ugc.profile.platform.base.data.UserProfileInfo("111","Wrong1","lolipuzik1"));
   check("Lolipuzik1".equals(Account.canonicalName("111","Wrong1")),"secondary profile model cannot replace authoritative nickname");
@@ -79,11 +76,11 @@ public class AppearanceHarness {
   out.getSharedPreferences("margyt_appearance_guest",0).edit().putBoolean("_initialized",true).putInt("accent",31).apply();
   check(AccountAppearance.prefs(out).getInt("accent",0)==31,"nobody signed in: what the signed-out set had");
   check(!AccountAppearance.appearanceKey("account_id") && !AccountAppearance.appearanceKey("profile_preview_name"),"identity stays outside appearance");
-  android.os.Handler.queued=true;Plugins.uid=null;
+  android.os.Handler.queued=true;Themes.repaints=0;
   AccountAppearance.select("111");AccountAppearance.select("222");AccountAppearance.select("111");
-  android.os.Handler.jobs.get(0).run();check(Plugins.uid==null,"stale account callback must be ignored");
-  android.os.Handler.jobs.get(1).run();check(Plugins.uid==null,"intermediate account callback must be ignored");
-  android.os.Handler.jobs.get(2).run();check("111".equals(Plugins.uid),"only final account dispatches UI/plugin event");
+  android.os.Handler.jobs.get(0).run();check(Themes.repaints==0,"stale account callback must be ignored");
+  android.os.Handler.jobs.get(1).run();check(Themes.repaints==0,"intermediate account callback must be ignored");
+  android.os.Handler.jobs.get(2).run();check(Themes.repaints==1,"only final account dispatches UI event");
   System.out.println("two-account migration, identity and appearance checks passed");
  }
 }'''
@@ -100,7 +97,8 @@ class AppearanceRuntimeTest(unittest.TestCase):
      elif accent[end]=='}':depth-=1
      end+=1
     return accent[start:end]
-   sources['cat/narezany/margyt/Accent.java']='package cat.narezany.margyt;import android.content.*;class Accent {static int cached;static final int BUILT_WITH=99;static final String KEY="accent",KEY_MATERIAL="accent_material";static int fromWallpaper(){return 0;}static void forget(){}static void refreshLikeViews(){}'+''.join(method(sig) for sig in ('static void reload()', 'public static int colour()', 'public static void set(', 'private static boolean follows(', 'private static SharedPreferences prefs()'))+'}'
+   sources['cat/narezany/margyt/Accent.java']='package cat.narezany.margyt;import android.content.*;class Accent {static int cached;static final int BUILT_WITH=99;static final String KEY="accent",KEY_MATERIAL="accent_material";static int fromWallpaper(){return 0;}static void forget(){}static void refreshLikeViews(){}'+''.join(method(sig) for sig in ('static void reload()', 'public static int colour()', 'static int chosen()', 'public static void set(', 'private static boolean follows(', 'private static SharedPreferences prefs()'))+'}'
+   sources['cat/narezany/margyt/Ids.java']=(ROOT/'inject/java/cat/narezany/margyt/Ids.java').read_text(encoding='utf-8')
    for name in ('Account','AccountAppearance'):
     sources['cat/narezany/margyt/'+name+'.java']=(ROOT/('inject/java/cat/narezany/margyt/'+name+'.java')).read_text(encoding='utf-8')
    sources['cat/narezany/margyt/AppearanceHarness.java']=HARNESS
