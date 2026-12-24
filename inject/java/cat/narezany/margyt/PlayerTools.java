@@ -20,7 +20,7 @@ public final class PlayerTools {
    VideoResume.playing(next,manager);
    AdWords.playing(controller,playing,next,manager);
    if(next.equals(aid))return;
-   aid=next;cancelSmooth();
+   aid=next;VideoRest.video(next);cancelSmooth();
   }catch(Throwable error){Diary.note("default speed: "+error);}
  }
  static void accountChanged(){aid="";current=new WeakReference<Object>(null);cancelSmooth();}

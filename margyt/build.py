@@ -616,6 +616,10 @@ class Build:
         asset_root = os.path.join(self.root, "assets")
         entries = emoji_asset_entries(asset_root)
         entries.append(("assets/margyt/meow.ogg", os.path.join(asset_root, "meow.ogg")))
+        # The video break: a compressed 30-second loop, stored so MediaPlayer can
+        # open it through an AssetFileDescriptor, and its static poster fallback.
+        entries.append(("assets/margyt/rest.mp4", os.path.join(asset_root, "rest", "rest_loop.mp4")))
+        entries.append(("assets/margyt/rest_poster.jpg", os.path.join(asset_root, "rest", "rest_poster.jpg")))
         entries.append(("assets/margyt/licenses/liquid-glass-MIT.txt",
                         os.path.join(self.root, "third_party", "liquid-glass", "LICENSE")))
         # the anti-burn eye: two small transparent PNGs, drawn as they are
@@ -624,9 +628,9 @@ class Build:
         # the cabbit cut out of its background, for the running cats (TilcayoRun);
         # only the base tilcayo_run.png is kept, no extra skins
         entries.append(("assets/margyt/tilcayo_run.png", os.path.join(asset_root, "tilcayo_run.png")))
-        # the default font (Nunito, rounded, with Cyrillic) and the chalk hand of the thanks page (Caveat),
+        # the default bold font (Nunito Sans Bold, with Cyrillic) and the chalk hand of the thanks page (Caveat),
         # both from Google Fonts under the OFL, which travels with them
-        for font in ("nunito.ttf", "nunito-OFL.txt", "caveat.ttf", "caveat-OFL.txt"):
+        for font in ("nunitosans-bold.ttf", "nunitosans-OFL.txt", "caveat.ttf", "caveat-OFL.txt"):
             entries.append(("assets/margyt/fonts/" + font, os.path.join(asset_root, "fonts", font)))
         # the birthday game (2.3.1): its sprites, its font, its music; music is opened as a file
         # descriptor straight out of the apk, which only works because assets here are stored

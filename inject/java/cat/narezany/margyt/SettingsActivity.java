@@ -518,6 +518,25 @@ public class SettingsActivity extends Activity {
         look.addView(toggleRow("view_compact", Text.NEW_PROFILE, Text.NEW_PROFILE_NOTE, Flags.isOn(Flags.KEY_NEW_PROFILE), on -> {
             Flags.set(Flags.KEY_NEW_PROFILE, on);
         }));
+        look.addView(line());
+        look.addView(liveToggleRow("account_circle", Text.PROFILE_TIKTOK, Text.PROFILE_TIKTOK_NOTE, ProfileTikTok.on(), on -> {
+            ProfileTikTok.setOn(this, on);
+            rebuildAfterSwitchAnimation();
+        }));
+        look.addView(line());
+        look.addView(noteRow("history", Text.PROFILE_SORT, Text.PROFILE_SORT_NOTE));
+        look.addView(segmented(new String[] {Text.PROFILE_SORT_NEW, Text.PROFILE_SORT_OLD},
+                ProfileTikTok.oldFirst() ? 1 : 0, index -> ProfileTikTok.setOldFirst(this, index == 1)));
+        look.addView(line());
+        look.addView(liveToggleRow("verified", Text.PROFILE_CHECK, Text.PROFILE_CHECK_NOTE, ProfileLocal.checkOn(), on -> {
+            ProfileLocal.setCheck(this, on);
+            rebuildAfterSwitchAnimation();
+        }));
+        look.addView(line());
+        look.addView(liveToggleRow("people", Text.PROFILE_BOOST, Text.PROFILE_BOOST_NOTE, ProfileLocal.boostOn(), on -> {
+            ProfileLocal.setBoost(this, on);
+            rebuildAfterSwitchAnimation();
+        }));
         column.addView(wrap(look));
 
         column.addView(section(Text.REGION));
@@ -621,6 +640,39 @@ public class SettingsActivity extends Activity {
         video.addView(toggleRow("lock", Text.SPEED_LOCK, Local.of("Не сбрасывать скорость"), Flags.isOn(Flags.KEY_SPEED_LOCK), on -> {
             Flags.set(Flags.KEY_SPEED_LOCK, on);
         }));
+
+        video.addView(line());
+        video.addView(toggleRow("schedule", Text.REST, Text.REST_NOTE, VideoRest.enabled(), on -> {
+            VideoRest.setEnabled(this, on);
+            markChanged();
+            rebuildAfterSwitchAnimation();
+        }));
+        if (VideoRest.enabled()) {
+            video.addView(line());
+            video.addView(actionRow("schedule", Text.REST_MODE,
+                    VideoRest.mode() == VideoRest.MODE_TIME ? Text.REST_BY_TIME : Text.REST_BY_VIDEOS,
+                    () -> new ModDialog.Builder(this, skin).setTitle(Text.REST_MODE)
+                            .setSingleChoiceItems(new String[] {Text.REST_BY_VIDEOS, Text.REST_BY_TIME},
+                                    VideoRest.mode(), (dialog, index) -> {
+                                        VideoRest.setMode(index);
+                                        dialog.dismiss();
+                                        rebuild();
+                                    }).setNegativeButton(Text.CANCEL, null).show()));
+            video.addView(line());
+            if (VideoRest.mode() == VideoRest.MODE_VIDEOS) {
+                video.addView(slider("play_circle", Text.REST_VIDEOS,
+                        VideoRest.countTarget() - VideoRest.MIN_VIDEOS,
+                        VideoRest.MAX_VIDEOS - VideoRest.MIN_VIDEOS, VideoRest.MIN_VIDEOS, "",
+                        value -> VideoRest.setCount(VideoRest.MIN_VIDEOS + value)));
+            } else {
+                video.addView(slider("schedule", Text.REST_MINUTES,
+                        VideoRest.minutesTarget() - VideoRest.MIN_MINUTES,
+                        VideoRest.MAX_MINUTES - VideoRest.MIN_MINUTES, VideoRest.MIN_MINUTES, Text.REST_MIN_UNIT,
+                        value -> VideoRest.setMinutes(VideoRest.MIN_MINUTES + value)));
+            }
+            video.addView(line());
+            video.addView(actionRow("download", Text.REST_HD, Text.REST_HD_NOTE, () -> VideoRest.openHd(this)));
+        }
 
         column.addView(wrap(video));
 
@@ -2551,13 +2603,29 @@ public class SettingsActivity extends Activity {
      */
     private View icon(String name, boolean toggle, int sizeDp) {
         int side = Math.min(sizeDp <= 0 ? 40 : sizeDp, 40);
-        ImageView view = new ImageView(this);
-        android.graphics.drawable.Drawable glyph = SettingsGlyph.make(name, iconInk());
+        android.graphics.drawable.Drawable glyph = SettingsGlyph.make(name, 0xFFFFFFFF);
         if (glyph == null) {
             Bitmap picture = pictureFor(name);
             if (picture != null) glyph = new android.graphics.drawable.BitmapDrawable(getResources(), picture);
         }
-        view.setImageDrawable(glyph);
+        if (glyph != null) {
+            // A coloured expressive shape: quiet and tinted off, rich and lit on.
+            int tone = iosColour(name);
+            boolean dark = skin.dark();
+            int soft = Expressive.mix(skin.card, tone, dark ? 0.30f : 0.20f);
+            int strong = Expressive.mix(skin.card, tone, dark ? 0.72f : 0.64f);
+            int inkOff = Expressive.mix(tone, skin.text, dark ? 0.18f : 0.10f);
+            int inkOn = contrastingText(strong);
+            Expressive.Badge badge = new Expressive.Badge(this, shapeFor(name), glyph, side,
+                    soft, strong, inkOff, inkOn);
+            if (!toggle) badge.set(true, false);
+            LinearLayout.LayoutParams at = new LinearLayout.LayoutParams(dp(side), dp(side));
+            at.rightMargin = dp(14);
+            badge.setLayoutParams(at);
+            return badge;
+        }
+        ImageView view = new ImageView(this);
+        view.setImageDrawable(SettingsGlyph.make(name, iconInk()));
         view.setColorFilter(iconInk());
         view.setScaleType(ImageView.ScaleType.CENTER_INSIDE);
         int pad = dp(Math.max(0, (side - 22) / 2));

@@ -9,11 +9,11 @@ class FontCoverageTest(unittest.TestCase):
    'android/graphics/Typeface.java':'''package android.graphics;public class Typeface {public static int NORMAL=0,created;public String name;public int style;public Typeface(String n,int s){name=n;style=s;}public int getStyle(){return style;}public static Typeface create(Typeface base,int style){created++;return new Typeface(base.name,style);}}''',
    'android/view/View.java':'package android.view;public class View {}',
    'android/view/ViewGroup.java':'package android.view;public class ViewGroup extends View {public java.util.List<View> children=new java.util.ArrayList<>();public int getChildCount(){return children.size();}public View getChildAt(int i){return children.get(i);}}',
-   'android/widget/TextView.java':'package android.widget;import android.graphics.Typeface;public class TextView extends android.view.View {public Typeface type;public int writes;public Typeface getTypeface(){return type;}public void setTypeface(Typeface f){type=f;writes++;}public void setTypeface(Typeface f,int style){type=Typeface.create(f,style);writes++;}}',
+   'android/widget/TextView.java':'package android.widget;import android.graphics.Typeface;public class TextView extends android.view.View {public Typeface type;public int writes;public Typeface getTypeface(){return type;}public Object getTag(int k){return null;}public void setTypeface(Typeface f){type=f;writes++;}public void setTypeface(Typeface f,int style){type=Typeface.create(f,style);writes++;}}',
    'Test.java':'''import android.graphics.Typeface;import android.widget.TextView;public class Test {
  static Typeface selected=new Typeface("custom",0);static Typeface chosenFace(){return selected;}
  static class OwnedFont {Typeface original,applied;OwnedFont(Typeface f){original=f;}}
- static java.util.Map<TextView,OwnedFont> ownedFonts=new java.util.WeakHashMap<>();static Typeface styleBase;static Typeface[] styled=new Typeface[4];static class Fonts {}static final java.util.concurrent.ConcurrentHashMap<Class<?>,Boolean> glyphs=new java.util.concurrent.ConcurrentHashMap<>();
+ static java.util.Map<TextView,OwnedFont> ownedFonts=new java.util.WeakHashMap<>();static Typeface styleBase;static Typeface[] styled=new Typeface[4];static class Fonts {}static final int KEEP=0x7e0c0f01;static final java.util.concurrent.ConcurrentHashMap<Class<?>,Boolean> glyphs=new java.util.concurrent.ConcurrentHashMap<>();
  '''+body+'''
  static class IconText extends TextView {}static void check(boolean b,String s){if(!b)throw new AssertionError(s);}
  public static void main(String[] args){
@@ -33,7 +33,7 @@ class FontCoverageTest(unittest.TestCase):
   sources['Probe.java']='class Probe{static final int FONTS=0;static long start(){return 0L;}static void stop(int what,long started){}}'
   sources['android/os/Build.java']='package android.os;public class Build{public static class VERSION{public static int SDK_INT=35;}}'
   sources['android/graphics/Typeface.java']=sources['android/graphics/Typeface.java'].replace('public int getStyle()', 'public int getWeight(){return (style&1)!=0?700:400;}public boolean isItalic(){return (style&2)!=0;}public static Typeface create(Typeface base,int weight,boolean italic){created++;return new Typeface(base.name,(weight>=600?1:0)|(italic?2:0));}public int getStyle()')
-  sources['Test.java']=sources['Test.java'].replace('static class Fonts {}','static final String ROUNDED="rounded";static String name(){return "custom";}static java.util.Map<Integer,Typeface> weights=new java.util.HashMap<>();static Typeface weightBase;\n'+safety.method('Fonts.java','    private static Typeface weighted')+'\n static class Fonts {}')
+  sources['Test.java']=sources['Test.java'].replace('static class Fonts {}','static final String ROUNDED="rounded";static String name(){return "custom";}\n static class Fonts {}')
   safety.SafetyRuntimeTest().run_java(sources)
  def test_resource_and_hint_hooks(self):
   for owner in (dexpatch.TEXT_VIEW,dexpatch.TUX_TEXT,'Landroid/widget/EditText;','Landroid/widget/Button;'):

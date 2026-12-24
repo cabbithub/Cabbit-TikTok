@@ -65,11 +65,9 @@ public final class Fonts {
     public static final String MONOSPACE = "monospace";
     public static final String CURSIVE = "cursive";
     public static final String FILE = "file";
-    /** Nunito, inside the apk: rounded, the way Material 3 looks, with Cyrillic. The default since 2.2.2. */
+    /** Nunito Sans Bold, inside the apk with Cyrillic. The default since 0.5. */
     public static final String ROUNDED = "nunito";
-    static final String ROUNDED_ASSET = "margyt/fonts/nunito.ttf";
-    /** The weights the rounded font is built at; a label asks for the nearest. */
-    private static final int[] ROUNDED_WEIGHTS = {400, 500, 600, 700, 800};
+    static final String ROUNDED_ASSET = "margyt/fonts/nunitosans-bold.ttf";
 
     public static final String[] EMOJI_PACKS = {SYSTEM, TWEMOJI, NOTO, BLOBMOJI};
 
@@ -293,6 +291,11 @@ public final class Fonts {
         } catch (Throwable error) {
             Diary.note("font: " + error);
         }
+        if (plain == null && ROUNDED.equals(letters)) {
+            // The bundled bold face is the default; if its asset is damaged or
+            // unavailable, keep the app readable with the phone's own bold font.
+            plain = Typeface.create(SANS, Typeface.BOLD);
+        }
 
         if (context == null || SYSTEM.equals(emoji)
                 || android.os.Build.VERSION.SDK_INT < 29) {
@@ -343,27 +346,13 @@ public final class Fonts {
         }
     }
 
-    /**
-     * The rounded font as a family of weights.
-     *
-     * It is one variable file. Built once per weight, a label that asks for
-     * medium or bold gets that weight drawn by the font itself rather than a
-     * regular one smeared thicker.
-     */
+    /** The static Nunito Sans Bold face as a one-font family for emoji fallback. */
     private static android.graphics.fonts.FontFamily roundedFamily(Context context) throws java.io.IOException {
-        android.graphics.fonts.FontFamily.Builder family = null;
-        for (int weight : ROUNDED_WEIGHTS) {
-            android.graphics.fonts.Font font = new android.graphics.fonts.Font.Builder(context.getAssets(), ROUNDED_ASSET)
-                    .setWeight(weight)
-                    .setFontVariationSettings("'wght' " + weight)
-                    .build();
-            if (family == null) family = new android.graphics.fonts.FontFamily.Builder(font);
-            else family.addFont(font);
-        }
-        return family.build();
+        android.graphics.fonts.Font font = new android.graphics.fonts.Font.Builder(context.getAssets(), ROUNDED_ASSET).build();
+        return new android.graphics.fonts.FontFamily.Builder(font).build();
     }
 
-    /** The rounded font on its own, without emoji of another pack after it. */
+    /** The bundled bold face on its own, without emoji of another pack after it. */
     static Typeface rounded(Context context) {
         if (context == null) return null;
         try {
@@ -372,7 +361,7 @@ public final class Fonts {
             return Typeface.createFromAsset(context.getAssets(), ROUNDED_ASSET);
         } catch (Throwable error) {
             Diary.note("rounded font: " + error);
-            return null;
+            return Typeface.create(SANS, Typeface.BOLD);
         }
     }
 
@@ -525,12 +514,10 @@ public final class Fonts {
         return paint.setTypeface(wanted == null ? face : keep(wanted, face));
     }
 
-    /** Ours, at the weight theirs was going to be. */
+    /** Ours, with the style theirs was going to have. */
     private static Typeface keep(Typeface wanted, Typeface theirs) {
         try {
             int style=theirs==null?Typeface.NORMAL:theirs.getStyle();
-            // a font with weights of its own (the rounded one) gets the weight asked for, medium included
-            if(android.os.Build.VERSION.SDK_INT>=28 && theirs!=null && ROUNDED.equals(name()))return weighted(wanted,theirs.getWeight(),theirs.isItalic());
             if(style==Typeface.NORMAL)return wanted;
             if(style<0 || style>=4)return Typeface.create(wanted,style);
             synchronized(Fonts.class){
@@ -540,20 +527,6 @@ public final class Fonts {
             }
         } catch (Throwable ignored) {
             return wanted;
-        }
-    }
-
-    private static final java.util.Map<Integer,Typeface> weights=new java.util.HashMap<Integer,Typeface>();
-    private static Typeface weightBase;
-
-    private static Typeface weighted(Typeface wanted,int weight,boolean italic){
-        if(weight==400 && !italic)return wanted;
-        synchronized(Fonts.class){
-            if(weightBase!=wanted){weightBase=wanted;weights.clear();}
-            int key=weight*2+(italic?1:0);
-            Typeface known=weights.get(key);
-            if(known==null){known=Typeface.create(wanted,weight,italic);weights.put(key,known);}
-            return known;
         }
     }
 

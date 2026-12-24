@@ -1,9 +1,9 @@
 {
   "_comment": "What the app checks to know whether it is out of date. It reads this from GitHub at startup and every five minutes; the badges come from the CabbitTok badge server.",
-  "version": "0.4",
+  "version": "0.5",
   "title": "CabbitTok",
-  "url": "https://github.com/cabbithub/Cabbit-TikTok/releases/download/v0.4/CabbitTok-v0.4.apk",
-  "notes": "CabbitTok 0.4 - without donations, plugins and extra servers; with TikTok's native settings and privacy style",
-  "notes_ru": "CabbitTok 0.4 — без донатов, плагинов и лишних серверов; настройки и приватность в стиле TikTok",
-  "notes_uk": "CabbitTok 0.4 — без донатів, плагінів і зайвих серверів; налаштування й приватність у стилі TikTok"
+  "url": "https://github.com/cabbithub/Cabbit-TikTok/releases/download/v0.5/CabbitTok-v0.5.apk",
+  "notes": "CabbitTok 0.5 - Nunito Sans Bold by default, themed settings, a calm video break after videos or time, TikTok-style profile with oldest-first sort and local-only name mark and counters",
+  "notes_ru": "CabbitTok 0.5 — Nunito Sans Bold по умолчанию, оформленные настройки, спокойный видео-перерыв после видео или времени, профиль в стиле TikTok с сортировкой «Старые» и локальными галочкой и счётчиками",
+  "notes_uk": "CabbitTok 0.5 — Nunito Sans Bold за замовчуванням, оформлені налаштування, спокійна відео-перерва після відео або часу, профіль у стилі TikTok із сортуванням «Старі» та локальними галочкою й лічильниками"
 }

@@ -688,7 +688,12 @@ final class Md3 {
             looked = SystemClock.uptimeMillis();
             try {
                 names(view.getContext());
-                visit(view, 0, false);
+                ProfileTikTok.beginLook();
+                try {
+                    visit(view, 0, false);
+                } finally {
+                    ProfileTikTok.endLook();
+                }
                 FeedRail.restyle();
             } catch (Throwable error) {
                 Diary.detail("md3: " + error);
@@ -785,8 +790,12 @@ final class Md3 {
                     return;
                 }
                 if (id == profileHead && view instanceof ViewGroup) head((ViewGroup) view);
-                if (id == profileColumn && view instanceof ViewGroup) ProfileMd3.column((ViewGroup) view, on(PROFILE), profileHead,
-                        profileEdit, profileHandle, profileCollege, profileTabs);
+                if (id == profileColumn && view instanceof ViewGroup) {
+                    if (on(PROFILE)) ProfileMd3.column((ViewGroup) view, true, profileHead,
+                            profileEdit, profileHandle, profileCollege, profileTabs);
+                    ProfileTikTok.visit((ViewGroup) view, profileHead, profileEdit, profileHandle,
+                            profileCollege, profileTabs);
+                }
                 if (id == inboxList && view instanceof ViewGroup) InboxMd3.list((ViewGroup) view, on(INBOX));
             }
             if (BurnEye.eye(view)) {

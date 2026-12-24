@@ -19,7 +19,7 @@ public class Resources {
  public android.content.res.Resources getResources(){return new android.content.res.Resources();}
  public String getPackageName(){return "test";}
 }""",
-    "android/view/Gravity.java": "package android.view; public class Gravity {public static final int START=3,CENTER_VERTICAL=16;}",
+    "android/view/Gravity.java": "package android.view; public class Gravity {public static final int START=3,CENTER=17,CENTER_HORIZONTAL=1,CENTER_VERTICAL=16;}",
     "android/view/View.java": """package android.view;
 public class View {
  private final android.content.Context context; public ViewGroup parent;
@@ -36,11 +36,12 @@ public class View {
  public ViewGroup.LayoutParams getLayoutParams(){return params;}
  public void setLayoutParams(ViewGroup.LayoutParams p){params=p;}
  public void setAlpha(float a){alpha=a;}
+ public void setBackground(android.graphics.drawable.GradientDrawable d){}
 }""",
     "android/view/ViewGroup.java": """package android.view;
 public class ViewGroup extends View {
  public static class LayoutParams {
-  public static final int MATCH_PARENT=-1,WRAP_CONTENT=-2;public int width,height;
+  public static final int MATCH_PARENT=-1,WRAP_CONTENT=-2;public int width,height,gravity;
   public LayoutParams(int w,int h){width=w;height=h;}
   public LayoutParams(LayoutParams p){this(p.width,p.height);}
  }
@@ -60,14 +61,17 @@ public class ViewGroup extends View {
 public class LinearLayout extends android.view.ViewGroup {
  public static final int HORIZONTAL=0,VERTICAL=1;private int gravity;
  public static class LayoutParams extends android.view.ViewGroup.LayoutParams {
-  public float weight;public int leftMargin,rightMargin,topMargin,bottomMargin;
+  public float weight;public int gravity,leftMargin,rightMargin,topMargin,bottomMargin;
   public LayoutParams(int w,int h){super(w,h);}public LayoutParams(int w,int h,float x){super(w,h);weight=x;}
-  public LayoutParams(LayoutParams p){super(p);weight=p.weight;leftMargin=p.leftMargin;rightMargin=p.rightMargin;topMargin=p.topMargin;bottomMargin=p.bottomMargin;}
+  public LayoutParams(LayoutParams p){super(p);weight=p.weight;gravity=p.gravity;leftMargin=p.leftMargin;rightMargin=p.rightMargin;topMargin=p.topMargin;bottomMargin=p.bottomMargin;}
   public void setMargins(int l,int t,int r,int b){leftMargin=l;topMargin=t;rightMargin=r;bottomMargin=b;}
  }
  public LinearLayout(android.content.Context c){super(c);}public void setOrientation(int n){}
  public void setGravity(int n){gravity=n;}public int getGravity(){return gravity;}
 }""",
+    "android/graphics/drawable/GradientDrawable.java": """package android.graphics.drawable;
+public class GradientDrawable {public void setColors(int[] c){}public void setCornerRadius(float r){}}
+""",
     "android/widget/TextView.java": """package android.widget;
 public class TextView extends android.view.View {
  private int gravity=17,maxLines=4;private float size=22;

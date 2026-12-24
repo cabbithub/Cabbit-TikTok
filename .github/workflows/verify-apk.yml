@@ -6,7 +6,7 @@ on:
       tag:
         description: Release tag to verify
         required: false
-        default: v0.4
+        default: v0.5
 
 permissions:
   contents: read

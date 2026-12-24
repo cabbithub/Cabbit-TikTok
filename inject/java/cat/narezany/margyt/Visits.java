@@ -77,9 +77,11 @@ final class Visits implements Application.ActivityLifecycleCallbacks {
         }
         AppLock.resumed(activity);
         BeatHaptics.screen(activity);
+        VideoRest.came(activity);
     }
 
     @Override public void onActivityPaused(Activity activity) {
+        VideoRest.paused();
         VideoResume.remember();
         AppLock.paused(activity);
     }

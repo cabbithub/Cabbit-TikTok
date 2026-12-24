@@ -50,7 +50,7 @@ STUBS.update({
  public ConstantState getConstantState(){return new ConstantState();}public Drawable mutate(){return this;}
 }''',
     'android/graphics/drawable/GradientDrawable.java': '''package android.graphics.drawable;public class GradientDrawable extends Drawable{
- public int fill;public void setColor(int c){fill=c;}public void setCornerRadius(float r){}public void setCornerRadii(float[] r){}
+ public int fill;public void setColor(int c){fill=c;}public void setColors(int[] c){}public void setCornerRadius(float r){}public void setCornerRadii(float[] r){}
  public android.content.res.ColorStateList getColor(){return new android.content.res.ColorStateList(fill);}
 }''',
     'android/graphics/drawable/LayerDrawable.java': '''package android.graphics.drawable;public class LayerDrawable extends Drawable{
@@ -59,7 +59,7 @@ STUBS.update({
 }''',
     'android/graphics/drawable/InsetDrawable.java': 'package android.graphics.drawable;public class InsetDrawable extends Drawable{public Drawable getDrawable(){return null;}}',
     'android/graphics/drawable/RippleDrawable.java': 'package android.graphics.drawable;public class RippleDrawable extends LayerDrawable{public RippleDrawable(Drawable d){super(new Drawable[]{d,new GradientDrawable()});}}',
-    'android/view/Gravity.java': 'package android.view;public class Gravity{public static int START=3,CENTER=17,CENTER_VERTICAL=16;}',
+    'android/view/Gravity.java': 'package android.view;public class Gravity{public static int START=3,CENTER=17,CENTER_HORIZONTAL=1,CENTER_VERTICAL=16;}',
     'android/view/MotionEvent.java': '''package android.view;public class MotionEvent{public static int ACTION_DOWN=0,ACTION_UP=1;
  public static MotionEvent obtain(long a,long b,int c,float x,float y,int d){return new MotionEvent();}public void recycle(){}
 }''',
@@ -90,7 +90,7 @@ STUBS.update({
  public void setContentDescription(CharSequence s){description=s;}public CharSequence getContentDescription(){return description;}
 }''',
     'android/view/ViewGroup.java': '''package android.view;public class ViewGroup extends View{
- public static class LayoutParams{public static final int MATCH_PARENT=-1,WRAP_CONTENT=-2;public int width,height;
+ public static class LayoutParams{public static final int MATCH_PARENT=-1,WRAP_CONTENT=-2;public int width,height,gravity;
  public LayoutParams(int w,int h){width=w;height=h;}public LayoutParams(LayoutParams p){this(p.width,p.height);}}
  public static class MarginLayoutParams extends LayoutParams{public int leftMargin,topMargin,rightMargin,bottomMargin;
  public MarginLayoutParams(int w,int h){super(w,h);}public MarginLayoutParams(LayoutParams p){super(p);}}

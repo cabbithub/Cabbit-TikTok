@@ -51,13 +51,13 @@ jobs:
           set -euo pipefail
           chmod +x build.sh
           if [ -n "$KEY_ALIAS" ] && [ -n "$KEYSTORE_PASS" ] && [ -n "$KEY_PASS" ]; then
-            ./build.sh tiktok-base.apk -o CabbitTok-v0.4.apk \
+            ./build.sh tiktok-base.apk -o CabbitTok-v0.5.apk \
               --keystore release.jks \
               --keystore-alias "$KEY_ALIAS" \
               --keystore-password "$KEYSTORE_PASS" \
               --key-password "$KEY_PASS"
           else
-            ./build.sh tiktok-base.apk -o CabbitTok-v0.4.apk
+            ./build.sh tiktok-base.apk -o CabbitTok-v0.5.apk
           fi
 
       - name: Verify alignment and signature
@@ -65,21 +65,22 @@ jobs:
           set -euo pipefail
           SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
           TOOLS_DIR="$(find "$SDK/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -n 1)"
-          "$TOOLS_DIR/zipalign" -c -v 4 CabbitTok-v0.4.apk
-          "$TOOLS_DIR/apksigner" verify --verbose CabbitTok-v0.4.apk
+          "$TOOLS_DIR/zipalign" -c -v 4 CabbitTok-v0.5.apk
+          "$TOOLS_DIR/apksigner" verify --verbose CabbitTok-v0.5.apk
 
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
           name: CabbitTok
-          path: CabbitTok-v0.4.apk
+          path: CabbitTok-v0.5.apk
 
-      - name: Upload APK to Release v0.4
+      - name: Upload APK and HD video to Release v0.5
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          if ! gh release view v0.4 >/dev/null 2>&1; then
-            gh release create v0.4 --title "CabbitTok v0.4" --generate-notes
+          cp assets/rest.mp4 rest-hd.mp4
+          if ! gh release view v0.5 >/dev/null 2>&1; then
+            gh release create v0.5 --title "CabbitTok v0.5" --generate-notes
           fi
-          gh release upload v0.4 CabbitTok-v0.4.apk --clobber
+          gh release upload v0.5 CabbitTok-v0.5.apk rest-hd.mp4 --clobber

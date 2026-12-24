@@ -6,12 +6,15 @@ ROOT=pathlib.Path(__file__).resolve().parents[1]
 class AdFilterTest(unittest.TestCase):
  @unittest.skipUnless(shutil.which('javac') and shutil.which('java'),'JDK required')
  def test_filter_preserves_organic_posts_and_native_list(self):
-  body='\n'.join(method('Feed.java',m) for m in ['    static boolean advert','    public static List withoutAds','    public static List searchItems'])
+  body='\n'.join(method('Feed.java',m) for m in ['    static boolean advert','    private static boolean mine','    public static List withoutAds','    public static List searchItems'])
   sources={
    'cat/narezany/margyt/NativeRead.java':(ROOT/'inject/java/cat/narezany/margyt/NativeRead.java').read_text(encoding='utf-8'),
-   'com/ss/android/ugc/aweme/feed/model/Aweme.java':'package com.ss.android.ugc.aweme.feed.model;public class Aweme{public boolean _isAd;public Object raw;public boolean isAd(){return _isAd&&raw!=null;}}',
+   'com/ss/android/ugc/aweme/feed/model/Aweme.java':'package com.ss.android.ugc.aweme.feed.model;public class Aweme{public boolean _isAd;public Object raw;public String uid="";public boolean isAd(){return _isAd&&raw!=null;}public String getAuthorUid(){return uid;}}',
+   'cat/narezany/margyt/Account.java':'package cat.narezany.margyt;class Account{static String id(){return "me";}}',
    'com/ss/android/ugc/aweme/search/pages/result/topsearch/core/model/SearchMixFeedList.java':(ROOT/'inject/stubs/com/ss/android/ugc/aweme/search/pages/result/topsearch/core/model/SearchMixFeedList.java').read_text(),
    'cat/narezany/margyt/Diary.java':'package cat.narezany.margyt;class Diary{static java.util.List<String> said=new java.util.ArrayList<>();static void note(String line){said.add(line);}}',
+   'cat/narezany/margyt/AdWords.java':'package cat.narezany.margyt;class AdWords{static boolean hides(){return false;}static boolean hidesPost(Object p){return false;}}',
+   'cat/narezany/margyt/ProfileTikTok.java':'package cat.narezany.margyt;class ProfileTikTok{static java.util.List sorted(java.util.List l){return l;}}',
    'cat/narezany/margyt/Test.java':'''package cat.narezany.margyt;
 import java.util.*;import com.ss.android.ugc.aweme.feed.model.Aweme;
 public class Test {static boolean enabled=true;static boolean isEnabled(){return enabled;}

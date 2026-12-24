@@ -1,5 +1,6 @@
 package cat.narezany.margyt;
 
+import android.graphics.drawable.GradientDrawable;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
@@ -90,9 +91,19 @@ final class ProfileHead {
     }
 
     static void prepare(ViewGroup column, int modernHeadId) {
-        if (column.getTag(STATE) instanceof State || column.findViewById(modernHeadId) != null) return;
+        prepare(column, modernHeadId, false);
+    }
+
+    /** Centered TikTok-style head: banner on top, avatar, name and counters in the middle. */
+    static void prepare(ViewGroup column, int modernHeadId, boolean centered) {
+        if (column.getTag(STATE) instanceof State || (modernHeadId != 0 && column.findViewById(modernHeadId) != null)) return;
         View avatar = null, info = null;
-        int avatarId = id(column, "bti"), nameId = id(column, "t75"), statId = id(column, "tl6");
+        int avatarId = id(column, "bti");
+        if (avatarId == 0) avatarId = id(column, "bms");
+        int nameId = id(column, "t75"), statId = id(column, "tl6");
+        if (statId == 0) statId = id(column, "t7t");
+        int labelId = id(column, "tl5");
+        if (labelId == 0) labelId = id(column, "t7s");
         for (int i = 0; i < column.getChildCount(); i++) {
             View child = column.getChildAt(i);
             if (avatarId != 0 && child.findViewById(avatarId) != null) avatar = child;
@@ -103,39 +114,61 @@ final class ProfileHead {
         float d = column.getResources().getDisplayMetrics().density;
         LinearLayout header = new LinearLayout(column.getContext());
         header.setTag(HEADER, Boolean.TRUE);
-        header.setOrientation(LinearLayout.HORIZONTAL);
-        header.setGravity(Gravity.CENTER_VERTICAL);
+        header.setOrientation(centered ? LinearLayout.VERTICAL : LinearLayout.HORIZONTAL);
+        header.setGravity(centered ? Gravity.CENTER_HORIZONTAL : Gravity.CENTER_VERTICAL);
         header.setClipChildren(false);
         header.setClipToPadding(false);
         LinearLayout.LayoutParams place = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        place.setMargins(Math.round(8 * d), 0, Math.round(12 * d), Math.round(4 * d));
+        place.setMargins(Math.round((centered ? 0 : 8) * d), 0, Math.round((centered ? 0 : 12) * d), Math.round(4 * d));
         header.setLayoutParams(place);
-        State state = new State(avatar, info, header, info.findViewById(id(column, "tms")), info.findViewById(id(column, "tmm")));
+        int editId = id(column, "tms"), handleId = id(column, "tmm");
+        View edit = info.findViewById(editId);
+        if (edit == null) edit = info.findViewById(id(column, "t9f"));
+        View handle = info.findViewById(handleId);
+        if (handle == null) handle = info.findViewById(id(column, "t9_"));
+        if (handle == null) handle = info.findViewById(id(column, "tg5"));
+        State state = new State(avatar, info, header, edit, handle);
         column.setTag(STATE, state);
         column.removeView(avatar);
         column.removeView(info);
-        int width = state.avatar.params.width > 0 ? state.avatar.params.width : Math.round(128 * d);
-        LinearLayout.LayoutParams portrait = new LinearLayout.LayoutParams(width, state.avatar.params.height);
-        portrait.rightMargin = Math.round(4 * d);
+        int width = state.avatar.params.width > 0 ? state.avatar.params.width : Math.round((centered ? 96 : 128) * d);
+        if (centered) {
+            View banner = new View(column.getContext());
+            GradientDrawable shade = new GradientDrawable();
+            shade.setColors(new int[] {0xFFFE2C55, 0xFF7C5CFC, 0xFF25F4EE});
+            shade.setCornerRadius(Math.round(22 * d));
+            banner.setBackground(shade);
+            LinearLayout.LayoutParams shadePlace = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, Math.round(118 * d));
+            shadePlace.bottomMargin = Math.round(12 * d);
+            header.addView(banner, shadePlace);
+        }
+        LinearLayout.LayoutParams portrait = new LinearLayout.LayoutParams(width, state.avatar.params.height > 0 ? state.avatar.params.height : (centered ? width : ViewGroup.LayoutParams.WRAP_CONTENT));
+        if (centered) {
+            portrait.gravity = Gravity.CENTER_HORIZONTAL;
+            portrait.bottomMargin = Math.round(8 * d);
+        } else portrait.rightMargin = Math.round(4 * d);
         header.addView(avatar, portrait);
         LinearLayout details = new LinearLayout(column.getContext());
         details.setOrientation(LinearLayout.VERTICAL);
-        details.setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
-        header.addView(details, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        details.setGravity(centered ? Gravity.CENTER_HORIZONTAL : (Gravity.START | Gravity.CENTER_VERTICAL));
+        header.addView(details, new LinearLayout.LayoutParams(centered ? ViewGroup.LayoutParams.MATCH_PARENT : 0, ViewGroup.LayoutParams.WRAP_CONTENT, centered ? 0f : 1f));
         View name = info.findViewById(id(column, "tmr"));
         if (name == null) name = info.findViewById(nameId);
         LinearLayout nameLine = new LinearLayout(column.getContext());
-        nameLine.setGravity(Gravity.CENTER_VERTICAL);
+        nameLine.setGravity(centered ? Gravity.CENTER : Gravity.CENTER_VERTICAL);
         details.addView(nameLine, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         move(name, nameLine, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f), state);
+        if (centered) centre(name, state.alignments);
         if (state.edit != null) move(state.edit, nameLine,
                 new LinearLayout.LayoutParams(Math.round(42 * d), Math.round(36 * d)), state);
         if (state.handle != null) {
             move(state.handle, details, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT), state);
-            align(state.handle, state.alignments);
+            if (centered) centre(state.handle, state.alignments); else align(state.handle, state.alignments);
         }
         LinearLayout stats = new LinearLayout(column.getContext());
         stats.setOrientation(LinearLayout.HORIZONTAL);
+        if (centered) stats.setGravity(Gravity.CENTER_HORIZONTAL);
         LinearLayout.LayoutParams statsPlace = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, Math.round(44 * d));
         statsPlace.topMargin = Math.round(8 * d);
         details.addView(stats, statsPlace);
@@ -143,8 +176,8 @@ final class ProfileHead {
         counters(info, statId, counters);
         for (View counter : counters) {
             move(counter, stats, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f), state);
-            align(counter, state.alignments);
-            fitStat(counter, statId, id(column, "tl5"));
+            if (centered) centre(counter, state.alignments); else align(counter, state.alignments);
+            fitStat(counter, statId, labelId);
         }
         column.addView(header, Math.min(state.avatar.index, column.getChildCount()));
     }
@@ -185,6 +218,20 @@ final class ProfileHead {
         } else if (view instanceof ViewGroup) {
             ViewGroup group = (ViewGroup) view;
             for (int i = 0; i < group.getChildCount(); i++) fitStat(group.getChildAt(i), numberId, labelId);
+        }
+    }
+
+    private static void centre(View view, List<Alignment> saved) {
+        if (view instanceof LinearLayout) {
+            saved.add(new Alignment(view));
+            ((LinearLayout) view).setGravity(Gravity.CENTER_HORIZONTAL);
+        } else if (view instanceof TextView) {
+            saved.add(new Alignment(view));
+            ((TextView) view).setGravity(Gravity.CENTER);
+        }
+        if (view instanceof ViewGroup) {
+            ViewGroup group = (ViewGroup) view;
+            for (int i = 0; i < group.getChildCount(); i++) centre(group.getChildAt(i), saved);
         }
     }
 

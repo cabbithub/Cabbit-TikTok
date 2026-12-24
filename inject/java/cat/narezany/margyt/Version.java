@@ -13,7 +13,7 @@ final class Version {
 
     private Version() {}
 
-    static final String MOD = "0.4";
+    static final String MOD = "0.5";
     /** What the update is called, from VERSION-NAME; empty when it has no name. */
     static final String NAME = "CabbitTok";
     static final String TIKTOK = "47.9.3";

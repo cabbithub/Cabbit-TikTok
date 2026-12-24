@@ -211,7 +211,7 @@ final class Text {
     static final String FONT_SANS = pick("Обычный", "Звичайний", "Sans");
     static final String FONT_SANS_LIGHT = pick("Тонкий", "Тонкий", "Light");
     static final String FONT_SANS_CONDENSED = pick("Узкий", "Вузький", "Condensed");
-    static final String FONT_ROUNDED = pick("Закруглённый", "Заокруглений", "Rounded");
+    static final String FONT_ROUNDED = pick("Nunito Sans Bold", "Nunito Sans Bold", "Nunito Sans Bold");
     static final String FONT_SERIF = pick("С засечками", "Із засічками", "Serif");
     static final String FONT_MONOSPACE = pick("Моноширинный", "Моноширинний", "Monospace");
     static final String FONT_CURSIVE = pick("Рукописный", "Рукописний", "Cursive");
@@ -743,6 +743,37 @@ final class Text {
         return pick("Сохранено " + saved + " из " + total + " фото", "Збережено " + saved + " із " + total + " фото", "Saved " + saved + " of " + total + " photos");
     }
 
+
+    // Video rest (0.5).
+    static final String REST = pick("Видео-перерыв", "Відео-перерва", "Video break");
+    static final String REST_NOTE = pick("Спокойная пауза с котозаем после просмотра", "Спокійна пауза з котозаєм після перегляду", "A calm break with the cabbit after watching");
+    static final String REST_MODE = pick("Когда делать перерыв", "Коли робити перерву", "When to take a break");
+    static final String REST_BY_VIDEOS = pick("После 100–300 видео", "Після 100–300 відео", "After 100–300 videos");
+    static final String REST_BY_TIME = pick("Через 1–2 часа", "Через 1–2 години", "After 1–2 hours");
+    static final String REST_VIDEOS = pick("Видео до перерыва", "Відео до перерви", "Videos before a break");
+    static final String REST_MINUTES = pick("Минут до перерыва", "Хвилин до перерви", "Minutes before a break");
+    static final String REST_MIN_UNIT = pick(" мин", " хв", " min");
+    static final String REST_HD = pick("Скачать HD-версию", "Завантажити HD-версію", "Download the HD version");
+    static final String REST_HD_NOTE = pick("Оригинал rest.mp4 на GitHub", "Оригінал rest.mp4 на GitHub", "The original rest.mp4 on GitHub");
+    static final String REST_CONTINUE = pick("Продолжить", "Продовжити", "Continue");
+
+    // TikTok-style profile, old-first sort and local decorations (0.5).
+    static final String PROFILE_TIKTOK = pick("Профиль в стиле TikTok", "Профіль у стилі TikTok", "TikTok-style profile");
+    static final String PROFILE_TIKTOK_NOTE = pick("Баннер сверху, аватарка, имя и био по центру.", "Банер зверху, аватарка, ім'я та біо по центру.", "Banner on top, avatar, name and bio centred.");
+    static final String PROFILE_SORT = pick("Порядок видео и репостов", "Порядок відео та репостів", "Videos and reposts order");
+    static final String PROFILE_SORT_NEW = pick("Новые", "Нові", "Newest");
+    static final String PROFILE_SORT_OLD = pick("Старые", "Старі", "Oldest");
+    static final String PROFILE_SORT_NOTE = pick("«Старые» — сначала давние видео и репосты.", "«Старі» — спочатку давні відео та репости.", "Oldest puts older videos and reposts first.");
+    static final String PROFILE_CHECK = pick("Галочка у имени", "Галочка біля імені", "Checkmark by the name");
+    static final String PROFILE_CHECK_NOTE = pick("Локальная отметка в своём профиле. Видна только на этом телефоне.", "Локальна позначка у своєму профілі. Видна лише на цьому телефоні.", "A local mark on your own profile. Shown only on this phone.");
+    static final String PROFILE_BOOST = pick("Увеличить подписчиков и лайки", "Збільшити підписників і лайки", "Boost followers and likes");
+    static final String PROFILE_BOOST_NOTE = pick("Меняет только числа на экране. Аккаунт и данные в TikTok не меняются.", "Змінює лише числа на екрані. Акаунт і дані в TikTok не змінюються.", "Changes only the numbers on screen. Your TikTok account and data stay untouched.");
+
+    static String restBreak(int seconds) {
+        int left = Math.max(0, seconds);
+        String clock = String.format(Locale.ROOT, "%d:%02d", left / 60, left % 60);
+        return pick("Перерыв " + clock, "Перерва " + clock, "Break " + clock);
+    }
 
     // The walkthrough.
     static final String TUTORIAL_NEXT = pick("Далее", "Далі", "Next");

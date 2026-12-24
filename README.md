@@ -16,10 +16,13 @@ Everything the mod adds is under **Settings and privacy → CabbitTok**, the fir
 row, and a long press on **Home** opens its quick settings. There is no second
 icon on the home screen.
 
-CabbitTok 0.4 removes the donation, payment and supporter features, plugins,
-gifts and coins, Margy Chat/Margy ID, Margy AI, avatar frames, name fonts,
-the mailbox, hotfixes and test-build gating. The mod is free and has no paid
-tiers.
+CabbitTok 0.5 adds Nunito Sans Bold as the default typeface, themed settings
+with a Video break card, a calm video break with the cabbit after 100–300
+videos or 1–2 hours, and a TikTok-style profile with an oldest-first sort and
+local-only checkmark and follower/like display options. It keeps the 0.4
+cleanup: no donations, payments, supporter tiers, plugins, gifts and coins,
+Margy Chat/Margy ID, Margy AI, avatar frames, name fonts, the mailbox,
+hotfixes or test-build gating. The mod is free and has no paid tiers.
 
 ## What it adds
 
@@ -125,7 +128,7 @@ installed. Rebuild the fixture with `tests/make_fixture.sh` if you change it.
 - **A signing key.** A debug signer uses its own key. Ship the result to anyone
   and they will have to uninstall before they can take an update signed by a
   different key.
-- **Donations, payments or supporter tiers.** None are part of CabbitTok 0.4.
+- **Donations, payments or supporter tiers.** None are part of CabbitTok 0.5.
 
 ## Files here
 

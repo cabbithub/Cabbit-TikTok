@@ -138,7 +138,8 @@ public final class Feed {
     /** Native getter/ingress hook: does not run the feed preferences twice. */
     public static List withoutAds(List items){
         boolean ads=isEnabled(),words=AdWords.hides();
-        if(items==null || !(ads||words))return items;
+        if(items==null)return null;
+        if(!(ads||words))return items;
         ArrayList kept=null;
         for(int i=0;i<items.size();i++){
             Object item=items.get(i);
@@ -198,7 +199,7 @@ public final class Feed {
         // the video left off last time goes first, once (VideoResume)
         VideoResume.into(page);
         long probe = Probe.start();
-        List out = without(page.getItems());
+        List out = ProfileTikTok.sorted(without(page.getItems()));
         Probe.stop(Probe.FEED, probe);
         return out;
     }
